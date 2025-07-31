@@ -47,7 +47,7 @@ export default function Header() {
             
             <div className="flex items-center space-x-8">
               <a href="/" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
-              <a href="/ilanlar" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
+              <a href="/properties" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
               
               {/* KURUMSAL Dropdown */}

@@ -38,7 +38,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/home" component={Home} />
       <Route path="/ekibimiz" component={Team} />
-      <Route path="/ilanlar" component={Properties} />
+      <Route path="/properties" component={Properties} />
       <Route component={NotFound} />
     </Switch>
   );
