@@ -12,6 +12,7 @@ import { X, Upload, ImagePlus } from "lucide-react";
 import { Property, Consultant, insertPropertySchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
 
 interface PropertyFormProps {
   property?: Property | null;
@@ -21,6 +22,8 @@ interface PropertyFormProps {
 export default function PropertyForm({ property, onClose }: PropertyFormProps) {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(property?.city || "Konya");
+  const [selectedDistrict, setSelectedDistrict] = useState(property?.district || "");
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -37,9 +40,14 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       description: property?.description || "",
       price: property?.price || 0,
       location: property?.location || "",
+      city: property?.city || "Konya",
+      district: property?.district || "",
+      neighborhood: property?.neighborhood || "",
       brutArea: property?.brutArea || 0,
       netArea: property?.netArea || 0,
       propertyType: property?.propertyType || "",
+      listingType: property?.listingType || "satılık",
+      roomConfiguration: property?.roomConfiguration || "",
       status: property?.status || "active",
       imageUrl: property?.imageUrl || "",
       consultantId: property?.consultantId || "",
@@ -218,18 +226,139 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
 
                 <FormField
                   control={form.control}
-                  name="location"
+                  name="listingType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Konum</FormLabel>
-                      <FormControl>
-                        <Input {...field} className="bg-gray-800 border-gray-700 text-white" />
-                      </FormControl>
+                      <FormLabel className="text-white">İlan Türü</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="İlan türü seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="satılık">Satılık</SelectItem>
+                          <SelectItem value="kiralık">Kiralık</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
+
+              {/* Konum Seçimi */}
+              <div className="grid grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="city"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">İl</FormLabel>
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          setSelectedCity(value);
+                          form.setValue("district", "");
+                          form.setValue("neighborhood", "");
+                          setSelectedDistrict("");
+                        }}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="İl seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {getAllCities().map((city) => (
+                            <SelectItem key={city} value={city}>
+                              {city}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="district"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">İlçe</FormLabel>
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          setSelectedDistrict(value);
+                          form.setValue("neighborhood", "");
+                        }}
+                        defaultValue={field.value}
+                        disabled={!selectedCity}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="İlçe seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {getDistrictsOfCity(selectedCity).map((district) => (
+                            <SelectItem key={district} value={district}>
+                              {district}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="neighborhood"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Mahalle</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        disabled={!selectedDistrict}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Mahalle seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {getNeighborhoodsOfDistrict(selectedDistrict).map((neighborhood) => (
+                            <SelectItem key={neighborhood} value={neighborhood}>
+                              {neighborhood}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Detay Adres</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Sokak, bina no vb. detaylar" className="bg-gray-800 border-gray-700 text-white" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -271,7 +400,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
                   name="propertyType"
@@ -290,6 +419,35 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           <SelectItem value="office">Ofis</SelectItem>
                           <SelectItem value="land">Arsa</SelectItem>
                           <SelectItem value="commercial">Ticari</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="roomConfiguration"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Oda Sayısı</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Oda sayısı seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1+1">1+1</SelectItem>
+                          <SelectItem value="2+1">2+1</SelectItem>
+                          <SelectItem value="3+1">3+1</SelectItem>
+                          <SelectItem value="4+1">4+1</SelectItem>
+                          <SelectItem value="4+2">4+2</SelectItem>
+                          <SelectItem value="5+1">5+1</SelectItem>
+                          <SelectItem value="5+2">5+2</SelectItem>
+                          <SelectItem value="6+1">6+1</SelectItem>
+                          <SelectItem value="7+1">7+1</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

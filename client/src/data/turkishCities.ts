@@ -73,16 +73,32 @@ export const turkishCities = {
   "Zonguldak": ["Merkez", "Alaplı", "Çaycuma", "Devrek", "Gökçebey", "Kilimli", "Kozlu"]
 };
 
-// Konya'ya özel mahalle listesi (örnek)
+// Konya'ya özel güncel mahalle listesi (2025)
 export const konyaDistricts = {
+  "Selçuklu": [
+    "Akademi", "Akıncılar", "Akpınar", "Akşemsettin", "Ardıçlı", "Aşağıpınarbaşı", "Aydınlıkevler", 
+    "Bağrıkurt", "Başarakavak", "Bedir", "Beyhekim", "Biçer", "Bilecik", "Binkonutlar", "Bosna Hersek", 
+    "Buhara", "Büyükkayacık", "Cumhuriyet", "Çaldere", "Çaltı", "Çandır", "Dağdere", "Dokuz", 
+    "Dumlupınar", "Eğribayat", "Erenköy", "Esenler", "Fatih", "Ferhuniye", "Feritpaşa", "Güvenç", 
+    "Hacıkaymak", "Hanaybaşı", "Hocacihan", "Horozluhan", "Hüsamettin Çelebi", "Işıklar", "İhsaniye", 
+    "Kaleköy", "Karaömerler", "Kervan", "Kılınçarslan", "Kınık", "Kızılcakuyu", "Kosova", "Küçükmuhsine", 
+    "Malazgirt", "Mehmet Akif", "Meydanköy", "Musalla Bağları", "Nişantaş", "Parsana", "Sakarya", 
+    "Salahattin", "Sancak", "Sarayköy", "Sarıcalar", "Selahaddin-i Eyyubi", "Selçuk", "Sızma", 
+    "Sille", "Sille Ak", "Sulutaş", "Şeker", "Şeyh Şamil", "Tatköy", "Tepekent", "Tömek", 
+    "Ulumuhsine", "Yazıbelen", "Yazır", "Yukarıpınarbaşı"
+  ],
   "Karatay": [
-    "Akabe", "Akçeşme", "Aksinne", "Alemdar", "Alparslan", "Aziziye", "Bedir", "Bosna Hersek", "Büyükçiçek", "Cumhuriyet", "Çelebi", "Dedekorkut", "Fetihkent", "Fethiye", "Gaziosmanpaşa", "Hacı Fettah", "Hacıömerbey", "Hamidiye", "Hanaybaşı", "Hilal", "İhsaniye", "İsmet Paşa", "Kalenderağa", "Karacaşehir", "Karapınar", "Küçükçiçek", "Medrese", "Mehmet Akif Ersoy", "Musalla", "Nişantaş", "Özer", "Paradenya", "Parıltı", "Pırıltı", "Piabet", "Sabuni", "Şehriye", "Şemsitebrizi", "Şükran", "Tahrip", "Terbiyeci", "Uysal", "Vatan", "Yazır", "Yeşiltaş", "Yuvam", "Zafer"
+    "Akabe", "Akçeşme", "Alemdar", "Alparslan", "Anbar", "Aziziye", "Bedir", "Bosna Hersek", 
+    "Büyükçiçek", "Cumhuriyet", "Çelebi", "Dedekorkut", "Emirgazi", "Fetihkent", "Fethiye", 
+    "Gaziosmanpaşa", "Hacı Fettah", "Hamidiye", "Hanaybaşı", "Hilal", "İhsaniye", "İsmetpaşa", 
+    "Kalenderağa", "Karacaşehir", "Karapınar", "Küçükçiçek", "Medrese", "Mehmet Akif Ersoy", 
+    "Musalla", "Nişantaş", "Özkent", "Paradenya", "Pırıltı", "Sabuni", "Şehriye", "Şemsitebrizi", 
+    "Şükran", "Terbiyeci", "Uysal", "Vatan", "Yazır", "Yeşiltaş", "Yuvam", "Zafer"
   ],
   "Meram": [
-    "Aydoğdu", "Çayır", "Dumlupınar", "Erenköy", "Gevrekli", "Hakim", "Konya", "Lalebahçe", "Meram", "Ovakavağı", "Parsana", "Sadıklar", "Tatlıcak", "Yenişehir"
-  ],
-  "Selçuklu": [
-    "Abdulhamid Han", "Akabe", "Akıncılar", "Aksinne", "Aladedin", "Alemdar", "Alkent 2000", "Alparslan", "Ankay", "Arden", "Aşkan", "Atapark", "Aziziye", "Bahçeşehir", "Başakşehir", "Binkonut", "Bosna Hersek", "Cumhuriyet", "Çatalkışla", "Çaybaşı", "Çukurçayır", "Darülmülk", "Duykent", "Dutlu", "Fethiye", "Hatira", "Horozluhan", "İhsaniye", "Kalkınma", "Karataş", "Konya Teknokent", "Kosova", "Lala Mustafa Paşa", "Malazgirt", "Maltepe", "Musalla", "Necmettin Erbakan", "Paradenya", "Pınarbaşı", "Sabuni", "Saraçoğlu", "Saykent", "Sille Ak", "Şeker", "Şehit Şenay", "Şemsitebrizi", "Şeyh Şamil", "Şükran", "Uğurevler", "Uysal", "Vatan", "Yazır", "Yenikent", "Zafer"
+    "Aşağıpınarbaşı", "Aydoğdu", "Çayır", "Dumlupınar", "Erenköy", "Gevrekli", "Hakim", 
+    "Konya", "Lalebahçe", "Meram", "Ovakavağı", "Parsana", "Sadıklar", "Tatlıcak", 
+    "Yenişehir", "Yukarıpınarbaşı"
   ]
 };
 

@@ -43,9 +43,14 @@ export const properties = pgTable("properties", {
   description: text("description"),
   price: integer("price").notNull(),
   location: varchar("location").notNull(),
+  city: varchar("city"),
+  district: varchar("district"),
+  neighborhood: varchar("neighborhood"),
   brutArea: integer("brut_area"),
   netArea: integer("net_area"),
   propertyType: varchar("property_type").notNull(),
+  listingType: varchar("listing_type").notNull().default("satılık"), // satılık/kiralık
+  roomConfiguration: varchar("room_configuration"), // 1+1, 2+1, vs.
   status: varchar("status").notNull().default("active"),
   imageUrl: varchar("image_url"),
   images: text("images").array(), // Çoklu fotoğraf desteği
