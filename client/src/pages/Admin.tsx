@@ -84,6 +84,9 @@ export default function Admin() {
     order: 1
   });
   const [editingHeroImage, setEditingHeroImage] = useState<string | null>(null);
+  const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
+  const [heroImagePreview, setHeroImagePreview] = useState<string | null>(null);
+  const [uploadingHeroImage, setUploadingHeroImage] = useState(false);
 
   // Hero video form state
   const [heroVideoForm, setHeroVideoForm] = useState({
@@ -250,7 +253,22 @@ export default function Admin() {
   // Hero image mutations
   const createHeroImageMutation = useMutation({
     mutationFn: async (data: Omit<HeroImageInterface, "id">) => {
-      const response = await apiRequest("POST", "/api/hero-images", data);
+      let finalData = { ...data };
+      
+      // Upload image if file is selected
+      if (heroImageFile) {
+        setUploadingHeroImage(true);
+        try {
+          const uploadResult = await uploadImageMutation.mutateAsync(heroImageFile);
+          finalData.imageUrl = uploadResult.url;
+        } catch (error: any) {
+          throw new Error("Görsel yüklenemedi: " + (error?.message || error));
+        } finally {
+          setUploadingHeroImage(false);
+        }
+      }
+
+      const response = await apiRequest("POST", "/api/hero-images", finalData);
       return await response.json();
     },
     onSuccess: () => {
@@ -373,6 +391,18 @@ export default function Admin() {
       order: 1
     });
     setEditingHeroImage(null);
+    setHeroImageFile(null);
+    setHeroImagePreview(null);
+  };
+
+  const handleHeroImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setHeroImageFile(file);
+      const imageUrl = URL.createObjectURL(file);
+      setHeroImagePreview(imageUrl);
+      // Don't set the form imageUrl here since we'll use the uploaded URL
+    }
   };
 
   const resetHeroVideoForm = () => {
@@ -898,11 +928,31 @@ export default function Admin() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleHeroImageSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Görsel Dosyası</label>
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleHeroImageFileChange}
+                      className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-mvm-yellow file:text-black hover:file:bg-yellow-300"
+                    />
+                    {heroImagePreview && (
+                      <div className="mt-2">
+                        <img 
+                          src={heroImagePreview} 
+                          alt="Preview"
+                          className="w-full max-w-sm h-32 object-cover rounded border"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-center text-gray-500 text-sm">veya</div>
+
                   <Input
-                    placeholder="Görsel URL"
+                    placeholder="Görsel URL (isteğe bağlı)"
                     value={heroImageForm.imageUrl}
                     onChange={(e) => setHeroImageForm({...heroImageForm, imageUrl: e.target.value})}
-                    required
                   />
                   <Input
                     placeholder="Başlık (isteğe bağlı)"
@@ -919,8 +969,11 @@ export default function Admin() {
                     required
                   />
                   <div className="flex gap-2">
-                    <Button type="submit" disabled={createHeroImageMutation.isPending || updateHeroImageMutation.isPending}>
-                      {editingHeroImage ? "Güncelle" : "Ekle"}
+                    <Button 
+                      type="submit" 
+                      disabled={createHeroImageMutation.isPending || updateHeroImageMutation.isPending || uploadingHeroImage}
+                    >
+                      {uploadingHeroImage ? "Görsel Yükleniyor..." : editingHeroImage ? "Güncelle" : "Ekle"}
                     </Button>
                     {editingHeroImage && (
                       <Button type="button" variant="outline" onClick={resetHeroImageForm}>
