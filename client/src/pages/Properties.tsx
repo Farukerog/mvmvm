@@ -24,6 +24,7 @@ export default function Properties() {
 
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [cardImageIndexes, setCardImageIndexes] = useState<{[key: string]: number}>({});
   
   // Filtreleme state'leri
   const [selectedCity, setSelectedCity] = useState<string>("");
@@ -72,6 +73,34 @@ export default function Properties() {
       return property.images;
     }
     return property.imageUrl ? [property.imageUrl] : [];
+  };
+
+  // Property kartı için fotoğraf navigation
+  const nextCardImage = (propertyId: string, images: string[], e: React.MouseEvent) => {
+    e.stopPropagation(); // Card click'ini engelle
+    setCardImageIndexes(prev => {
+      const currentIndex = prev[propertyId] || 0;
+      return {
+        ...prev,
+        [propertyId]: currentIndex === images.length - 1 ? 0 : currentIndex + 1
+      };
+    });
+  };
+
+  const prevCardImage = (propertyId: string, images: string[], e: React.MouseEvent) => {
+    e.stopPropagation(); // Card click'ini engelle
+    setCardImageIndexes(prev => {
+      const currentIndex = prev[propertyId] || 0;
+      return {
+        ...prev,
+        [propertyId]: currentIndex === 0 ? images.length - 1 : currentIndex - 1
+      };
+    });
+  };
+
+  const getCurrentCardImage = (propertyId: string, images: string[]) => {
+    const currentIndex = cardImageIndexes[propertyId] || 0;
+    return images[currentIndex] || images[0];
   };
 
   if (propertiesLoading) {
@@ -265,7 +294,7 @@ export default function Properties() {
                           {/* Property Image */}
                           <div className="relative w-80 h-48">
                             <img 
-                              src={images[0] || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
+                              src={getCurrentCardImage(property.id, images) || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
                               alt={property.title}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                             />
@@ -273,10 +302,16 @@ export default function Properties() {
                             {/* Navigation arrows */}
                             {images.length > 1 && (
                               <>
-                                <button className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full">
+                                <button 
+                                  onClick={(e) => prevCardImage(property.id, images, e)}
+                                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100"
+                                >
                                   <ChevronLeft className="w-4 h-4" />
                                 </button>
-                                <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full">
+                                <button 
+                                  onClick={(e) => nextCardImage(property.id, images, e)}
+                                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100"
+                                >
                                   <ChevronRight className="w-4 h-4" />
                                 </button>
                               </>
@@ -285,7 +320,7 @@ export default function Properties() {
                             {/* Image counter */}
                             {images.length > 1 && (
                               <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                                1 / {images.length}
+                                {(cardImageIndexes[property.id] || 0) + 1} / {images.length}
                               </div>
                             )}
                             
@@ -294,6 +329,22 @@ export default function Properties() {
                               <span>❤️</span>
                               <span>{Math.floor(Math.random() * 10) + 1}</span>
                             </div>
+
+                            {/* Image dots indicator */}
+                            {images.length > 1 && (
+                              <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-1">
+                                {images.map((_, index) => (
+                                  <div 
+                                    key={index}
+                                    className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                                      index === (cardImageIndexes[property.id] || 0) 
+                                        ? 'bg-white' 
+                                        : 'bg-white/50'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            )}
                           </div>
 
                           {/* Property Info */}
