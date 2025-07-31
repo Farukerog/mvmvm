@@ -151,12 +151,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/consultants', async (req, res) => {
     try {
+      console.log("Request body:", req.body);
       const validatedData = insertConsultantSchema.parse(req.body);
+      console.log("Validated data:", validatedData);
       const consultant = await storage.createConsultant(validatedData);
+      console.log("Created consultant:", consultant);
       res.status(201).json(consultant);
     } catch (error) {
       console.error("Error creating consultant:", error);
-      res.status(400).json({ message: "Failed to create consultant" });
+      console.error("Error details:", error.message);
+      if (error.issues) {
+        console.error("Validation issues:", error.issues);
+      }
+      res.status(400).json({ 
+        message: "Failed to create consultant",
+        error: error.message,
+        details: error.issues || error
+      });
     }
   });
 
