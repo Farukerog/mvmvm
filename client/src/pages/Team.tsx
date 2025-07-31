@@ -25,14 +25,24 @@ export default function Team() {
       
       <main className="pt-20">
         {/* Hero Section */}
-        <section className="py-16 bg-gradient-to-r from-black to-gray-900">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+        <section 
+          className="py-12 relative"
+          style={{
+            background: `
+              radial-gradient(circle at 20% 50%, rgba(234, 216, 37, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 50%, rgba(234, 216, 37, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 40% 30%, rgba(50, 50, 50, 0.8) 0%, transparent 60%),
+              linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #000000 100%)
+            `
+          }}
+        >
+          <div className="absolute inset-0 bg-black/70"></div>
+          <div className="container mx-auto px-4 text-center relative z-10">
+            <h1 className="text-3xl md:text-5xl font-bold mb-4">
               <span className="text-mvm-yellow">EKİBİMİZ</span>
             </h1>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              MVM Gayrimenkul ailesi olarak, gayrimenkul sektöründe uzman kadromuzla 
-              size en iyi hizmeti sunmak için buradayız.
+            <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+              Gayrimenkul sektöründe uzman kadromuzla size en iyi hizmeti sunuyoruz.
             </p>
           </div>
         </section>
