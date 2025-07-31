@@ -85,6 +85,14 @@ export default function Admin() {
   });
   const [editingHeroImage, setEditingHeroImage] = useState<string | null>(null);
 
+  // Hero video form state
+  const [heroVideoForm, setHeroVideoForm] = useState({
+    videoUrl: "",
+    title: "",
+    description: ""
+  });
+  const [editingHeroVideo, setEditingHeroVideo] = useState<string | null>(null);
+
   // Check if already logged in
   useEffect(() => {
     const adminToken = localStorage.getItem('adminToken');
@@ -106,6 +114,11 @@ export default function Admin() {
   // Fetch hero images
   const { data: heroImages = [] } = useQuery<HeroImageInterface[]>({
     queryKey: ["/api/hero-images"],
+  });
+
+  // Fetch hero videos
+  const { data: heroVideos = [] } = useQuery<any[]>({
+    queryKey: ["/api/hero-videos"],
   });
 
   // Upload image mutation
@@ -260,6 +273,50 @@ export default function Admin() {
     },
   });
 
+  // Hero video mutations
+  const createHeroVideoMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/hero-videos", data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      resetHeroVideoForm();
+      toast({ title: "Video başarıyla eklendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Video eklenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const updateHeroVideoMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("PUT", `/api/hero-videos/${data.id}`, data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      resetHeroVideoForm();
+      toast({ title: "Video başarıyla güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Video güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const deleteHeroVideoMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/hero-videos/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      toast({ title: "Video başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Video silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
   const resetConsultantForm = () => {
     setConsultantForm({
       name: "",
@@ -282,6 +339,15 @@ export default function Admin() {
       order: 1
     });
     setEditingHeroImage(null);
+  };
+
+  const resetHeroVideoForm = () => {
+    setHeroVideoForm({
+      videoUrl: "",
+      title: "",
+      description: ""
+    });
+    setEditingHeroVideo(null);
   };
 
   const handleConsultantSubmit = (e: React.FormEvent) => {
@@ -328,6 +394,27 @@ export default function Admin() {
       order: heroImage.order
     });
     setEditingHeroImage(heroImage.id);
+  };
+
+  const handleHeroVideoSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingHeroVideo) {
+      updateHeroVideoMutation.mutate({
+        id: editingHeroVideo,
+        ...heroVideoForm
+      });
+    } else {
+      createHeroVideoMutation.mutate(heroVideoForm);
+    }
+  };
+
+  const editHeroVideo = (video: any) => {
+    setHeroVideoForm({
+      videoUrl: video.videoUrl,
+      title: video.title || "",
+      description: video.description || ""
+    });
+    setEditingHeroVideo(video.id);
   };
 
   // Property helper functions
@@ -475,10 +562,11 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="properties" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
             <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
             <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
+            <TabsTrigger value="hero-videos">Ana Sayfa Videoları</TabsTrigger>
           </TabsList>
 
           {/* Properties Tab */}
@@ -831,6 +919,95 @@ export default function Admin() {
                     </div>
                   ))}
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Hero Videos Tab */}
+          <TabsContent value="hero-videos" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingHeroVideo ? "Video Düzenle" : "Yeni Video Ekle"}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleHeroVideoSubmit} className="space-y-4">
+                  <Input
+                    placeholder="Video URL"
+                    value={heroVideoForm.videoUrl}
+                    onChange={(e) => setHeroVideoForm({...heroVideoForm, videoUrl: e.target.value})}
+                    required
+                  />
+                  <Input
+                    placeholder="Başlık (isteğe bağlı)"
+                    value={heroVideoForm.title}
+                    onChange={(e) => setHeroVideoForm({...heroVideoForm, title: e.target.value})}
+                  />
+                  <Input
+                    placeholder="Açıklama (isteğe bağlı)"
+                    value={heroVideoForm.description}
+                    onChange={(e) => setHeroVideoForm({...heroVideoForm, description: e.target.value})}
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={createHeroVideoMutation.isPending || updateHeroVideoMutation.isPending}>
+                      {editingHeroVideo ? "Güncelle" : "Ekle"}
+                    </Button>
+                    {editingHeroVideo && (
+                      <Button type="button" variant="outline" onClick={resetHeroVideoForm}>
+                        İptal
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Ana Sayfa Videoları</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {heroVideos.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    Henüz video eklenmemiş.
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {heroVideos.map((video) => (
+                      <div key={video.id} className="border rounded-lg overflow-hidden">
+                        <div className="aspect-video">
+                          <video 
+                            src={video.videoUrl} 
+                            className="w-full h-full object-cover"
+                            controls
+                            muted
+                          />
+                        </div>
+                        <div className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              {video.title && <p className="font-semibold">{video.title}</p>}
+                              {video.description && <p className="text-sm text-gray-600 mt-1">{video.description}</p>}
+                              <p className="text-xs text-gray-400 mt-1">URL: {video.videoUrl}</p>
+                            </div>
+                            <div className="flex space-x-2">
+                              <Button size="sm" variant="outline" onClick={() => editHeroVideo(video)}>
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="destructive" 
+                                onClick={() => deleteHeroVideoMutation.mutate(video.id)}
+                                disabled={deleteHeroVideoMutation.isPending}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
