@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { Instagram, Linkedin, Facebook } from "lucide-react";
 import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
 export default function Header() {
@@ -22,13 +23,13 @@ export default function Header() {
           {/* Social media icons only */}
           <div className="flex items-center space-x-4">
             <a href="https://instagram.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <i className="fab fa-instagram text-lg"></i>
+              <Instagram size={18} />
             </a>
             <a href="https://linkedin.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <i className="fab fa-linkedin text-lg"></i>
+              <Linkedin size={18} />
             </a>
             <a href="https://facebook.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <i className="fab fa-facebook text-lg"></i>
+              <Facebook size={18} />
             </a>
           </div>
         </div>
