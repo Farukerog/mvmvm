@@ -69,15 +69,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/properties', isAuthenticated, async (req: any, res) => {
+  app.post('/api/properties', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertPropertySchema.parse(req.body);
       const property = await storage.createProperty(validatedData);
       res.status(201).json(property);
@@ -87,15 +80,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/properties/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/properties/:id', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertPropertySchema.partial().parse(req.body);
       const property = await storage.updateProperty(req.params.id, validatedData);
       res.json(property);
@@ -105,15 +91,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/properties/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/properties/:id', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       await storage.deleteProperty(req.params.id);
       res.status(204).send();
     } catch (error) {
