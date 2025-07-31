@@ -11,8 +11,8 @@ export default function Landing() {
       <Header />
       <main className="main-content">
         <HeroSection />
-        <CompanyMessage />
         <PromoVideo />
+        <CompanyMessage />
         <PropertyListings />
         <Footer />
       </main>
