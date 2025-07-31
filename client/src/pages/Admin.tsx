@@ -92,6 +92,9 @@ export default function Admin() {
     description: ""
   });
   const [editingHeroVideo, setEditingHeroVideo] = useState<string | null>(null);
+  const [heroVideoFile, setHeroVideoFile] = useState<File | null>(null);
+  const [heroVideoPreview, setHeroVideoPreview] = useState<string | null>(null);
+  const [uploadingHeroVideo, setUploadingHeroVideo] = useState(false);
 
   // Check if already logged in
   useEffect(() => {
@@ -125,13 +128,29 @@ export default function Admin() {
   const uploadImageMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('file', file);
       const response = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });
       if (!response.ok) {
         throw new Error('Upload failed');
+      }
+      return await response.json();
+    }
+  });
+
+  // Upload video mutation
+  const uploadVideoMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) {
+        throw new Error('Video upload failed');
       }
       return await response.json();
     }
@@ -276,7 +295,22 @@ export default function Admin() {
   // Hero video mutations
   const createHeroVideoMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest("POST", "/api/hero-videos", data);
+      let finalData = { ...data };
+      
+      // Upload video if file is selected
+      if (heroVideoFile) {
+        setUploadingHeroVideo(true);
+        try {
+          const uploadResult = await uploadVideoMutation.mutateAsync(heroVideoFile);
+          finalData.videoUrl = uploadResult.url;
+        } catch (error: any) {
+          throw new Error("Video yüklenemedi: " + (error?.message || error));
+        } finally {
+          setUploadingHeroVideo(false);
+        }
+      }
+
+      const response = await apiRequest("POST", "/api/hero-videos", finalData);
       return await response.json();
     },
     onSuccess: () => {
@@ -348,6 +382,18 @@ export default function Admin() {
       description: ""
     });
     setEditingHeroVideo(null);
+    setHeroVideoFile(null);
+    setHeroVideoPreview(null);
+  };
+
+  const handleHeroVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setHeroVideoFile(file);
+      const videoUrl = URL.createObjectURL(file);
+      setHeroVideoPreview(videoUrl);
+      // Don't set the form videoUrl here since we'll use the uploaded URL
+    }
   };
 
   const handleConsultantSubmit = (e: React.FormEvent) => {
@@ -931,11 +977,32 @@ export default function Admin() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleHeroVideoSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Video Dosyası</label>
+                    <Input
+                      type="file"
+                      accept="video/*"
+                      onChange={handleHeroVideoFileChange}
+                      className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-mvm-yellow file:text-black hover:file:bg-yellow-300"
+                    />
+                    {heroVideoPreview && (
+                      <div className="mt-2">
+                        <video 
+                          src={heroVideoPreview} 
+                          className="w-full max-w-sm h-40 object-cover rounded border"
+                          controls
+                          muted
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-center text-gray-500 text-sm">veya</div>
+
                   <Input
-                    placeholder="Video URL"
+                    placeholder="Video URL (isteğe bağlı)"
                     value={heroVideoForm.videoUrl}
                     onChange={(e) => setHeroVideoForm({...heroVideoForm, videoUrl: e.target.value})}
-                    required
                   />
                   <Input
                     placeholder="Başlık (isteğe bağlı)"
@@ -948,8 +1015,11 @@ export default function Admin() {
                     onChange={(e) => setHeroVideoForm({...heroVideoForm, description: e.target.value})}
                   />
                   <div className="flex gap-2">
-                    <Button type="submit" disabled={createHeroVideoMutation.isPending || updateHeroVideoMutation.isPending}>
-                      {editingHeroVideo ? "Güncelle" : "Ekle"}
+                    <Button 
+                      type="submit" 
+                      disabled={createHeroVideoMutation.isPending || updateHeroVideoMutation.isPending || uploadingHeroVideo}
+                    >
+                      {uploadingHeroVideo ? "Video Yükleniyor..." : editingHeroVideo ? "Güncelle" : "Ekle"}
                     </Button>
                     {editingHeroVideo && (
                       <Button type="button" variant="outline" onClick={resetHeroVideoForm}>

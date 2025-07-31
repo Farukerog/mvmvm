@@ -1,15 +1,33 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+interface HeroImage {
+  id: string;
+  imageUrl: string;
+  title?: string;
+  order: number;
+}
 
 export default function HeroSection() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
-  const backgroundImages = [
+  const { data: heroImages = [] } = useQuery<HeroImage[]>({
+    queryKey: ["/api/hero-images"],
+  });
+
+  // Fallback images if no admin images are set
+  const fallbackImages = [
     'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
     'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
     'https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
     'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080',
     'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080'
   ];
+
+  // Use admin images if available, otherwise use fallback
+  const backgroundImages = heroImages.length > 0 
+    ? heroImages.sort((a, b) => a.order - b.order).map(img => img.imageUrl)
+    : fallbackImages;
 
   useEffect(() => {
     const interval = setInterval(() => {
