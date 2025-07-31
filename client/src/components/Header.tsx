@@ -45,6 +45,7 @@ export default function Header() {
             
             <div className="flex items-center space-x-8">
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
+              <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
               
               {/* KURUMSAL Dropdown */}
               <div className="relative group">
@@ -59,7 +60,6 @@ export default function Header() {
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Hakkımızda</a>
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Vizyonumuz</a>
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Misyonumuz</a>
-                    <a href="/ekibimiz" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Ekibimiz</a>
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Referanslarımız</a>
                   </div>
                 </div>
