@@ -69,6 +69,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/properties/:id', async (req, res) => {
+    try {
+      const property = await storage.getProperty(req.params.id);
+      if (!property) {
+        return res.status(404).json({ message: "Property not found" });
+      }
+      res.json(property);
+    } catch (error) {
+      console.error("Error fetching property:", error);
+      res.status(500).json({ message: "Failed to fetch property" });
+    }
+  });
+
   app.post('/api/properties', async (req: any, res) => {
     try {
       const validatedData = insertPropertySchema.parse(req.body);
@@ -111,6 +124,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching consultants:", error);
       res.status(500).json({ message: "Failed to fetch consultants" });
+    }
+  });
+
+  app.get('/api/consultants/:id', async (req, res) => {
+    try {
+      const consultant = await storage.getConsultant(req.params.id);
+      if (!consultant) {
+        return res.status(404).json({ message: "Consultant not found" });
+      }
+      res.json(consultant);
+    } catch (error) {
+      console.error("Error fetching consultant:", error);
+      res.status(500).json({ message: "Failed to fetch consultant" });
     }
   });
 

@@ -9,8 +9,11 @@ import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed, Phone, Mail, Sear
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
+import { useLocation } from "wouter";
 
 export default function Properties() {
+  const [, setLocation] = useLocation();
+  
   const { data: properties = [], isLoading: propertiesLoading } = useQuery<Property[]>({
     queryKey: ["/api/properties"],
   });
@@ -254,11 +257,8 @@ export default function Properties() {
                   return (
                     <Card 
                       key={property.id} 
-                      className="bg-white border border-gray-200 hover:shadow-lg transition-shadow duration-300 cursor-pointer group overflow-hidden"
-                      onClick={() => {
-                        setSelectedProperty(property);
-                        setCurrentImageIndex(0);
-                      }}
+                      className="bg-white border border-gray-200 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
+                      onClick={() => setLocation(`/property/${property.id}`)}
                     >
                       <CardContent className="p-0">
                         <div className="flex">
@@ -267,7 +267,7 @@ export default function Properties() {
                             <img 
                               src={images[0] || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
                               alt={property.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                             />
                             
                             {/* Navigation arrows */}

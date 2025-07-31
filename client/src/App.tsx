@@ -9,6 +9,7 @@ import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
 import Team from "@/pages/Team";
 import Properties from "@/pages/Properties";
+import PropertyDetail from "@/pages/PropertyDetail";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/home" component={Home} />
       <Route path="/ekibimiz" component={Team} />
       <Route path="/properties" component={Properties} />
+      <Route path="/property/:id" component={PropertyDetail} />
       <Route component={NotFound} />
     </Switch>
   );
