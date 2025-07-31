@@ -97,43 +97,40 @@ export default function Team() {
                                 <User className="w-16 h-16 text-gray-400" />
                               </div>
                             </div>
-
-                            {/* Default Content Section */}
-                            <div className="bg-gradient-to-t from-black via-black/95 to-transparent p-6 text-white">
-                              {/* Name */}
-                              <h3 className="text-xl font-bold mb-1 text-center">
-                                {consultant.name.toUpperCase()}
-                              </h3>
-
-                              {/* Title */}
-                              <p className="text-gray-300 text-sm text-center mb-4">
-                                {consultant.title}
-                              </p>
-
-                              {/* Contact Info */}
-                              <div className="space-y-2">
-                                {consultant.phone && (
-                                  <div className="text-center">
-                                    <p className="text-white font-bold text-lg">
-                                      {consultant.phone}
-                                    </p>
-                                  </div>
-                                )}
-                                
-                                {consultant.email && (
-                                  <div className="text-center">
-                                    <p className="text-gray-300 text-sm">
-                                      {consultant.email}
-                                    </p>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Decorative corner element */}
-                            <div className="absolute bottom-4 right-4 w-8 h-8 border-2 border-yellow-400 rounded transform rotate-45"></div>
                           </div>
                         )}
+
+                        {/* Content Section - Always at bottom regardless of image */}
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/95 to-transparent p-6 text-white">
+                          {/* Name */}
+                          <h3 className="text-xl font-bold mb-1 text-center">
+                            {consultant.name.toUpperCase()}
+                          </h3>
+
+                          {/* Title */}
+                          <p className="text-gray-300 text-sm text-center mb-4">
+                            {consultant.title}
+                          </p>
+
+                          {/* Contact Info */}
+                          <div className="space-y-2">
+                            {consultant.phone && (
+                              <div className="text-center">
+                                <p className="text-white font-bold text-lg">
+                                  {consultant.phone}
+                                </p>
+                              </div>
+                            )}
+                            
+                            {consultant.email && (
+                              <div className="text-center">
+                                <p className="text-gray-300 text-sm">
+                                  {consultant.email}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
