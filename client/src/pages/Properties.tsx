@@ -33,6 +33,48 @@ export default function Properties() {
   const [priceRange, setPriceRange] = useState<string>("");
   const [propertyType, setPropertyType] = useState<string>("");
 
+  // Filtrelenmiş properties
+  const filteredProperties = properties.filter(property => {
+    // City filter
+    if (selectedCity && selectedCity !== "all" && property.city !== selectedCity) {
+      return false;
+    }
+    
+    // District filter
+    if (selectedDistrict && selectedDistrict !== "all" && property.district !== selectedDistrict) {
+      return false;
+    }
+    
+    // Neighborhood filter
+    if (selectedNeighborhood && selectedNeighborhood !== "all" && property.neighborhood !== selectedNeighborhood) {
+      return false;
+    }
+    
+    // Price range filter
+    if (priceRange && priceRange !== "all") {
+      const price = property.price;
+      if (priceRange === "0-500000" && price > 500000) return false;
+      if (priceRange === "500000-1000000" && (price < 500000 || price > 1000000)) return false;
+      if (priceRange === "1000000-2000000" && (price < 1000000 || price > 2000000)) return false;
+      if (priceRange === "2000000-5000000" && (price < 2000000 || price > 5000000)) return false;
+      if (priceRange === "5000000+" && price < 5000000) return false;
+    }
+    
+    // Property type filter
+    if (propertyType && propertyType !== "all") {
+      const typeMap: { [key: string]: string } = {
+        "daire": "Daire",
+        "villa": "Villa", 
+        "ofis": "Ofis",
+        "arsa": "Arsa",
+        "isyeri": "İş Yeri"
+      };
+      if (property.propertyType !== typeMap[propertyType]) return false;
+    }
+    
+    return true;
+  });
+
   // Fotoğraf carousel kontrolü
   const nextImage = () => {
     if (selectedProperty?.images && selectedProperty.images.length > 0) {
@@ -148,138 +190,156 @@ export default function Properties() {
       <Header />
       
       <main className="pt-20">
-        {/* Filtreleme Bölümü */}
-        <section className="py-8 bg-black/40 backdrop-blur-sm border-b border-gray-700">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center gap-2 mb-6">
-              <Filter className="w-5 h-5 text-mvm-yellow" />
-              <h2 className="text-xl font-semibold text-white">Filtrele</h2>
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex gap-6">
+            {/* Sol Sidebar - Filtreler */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gray-900 rounded-lg p-6 sticky top-24">
+                <div className="flex items-center gap-3 mb-6">
+                  <Filter className="w-5 h-5 text-mvm-yellow" />
+                  <h2 className="text-xl font-semibold text-mvm-yellow">Filtrele</h2>
+                </div>
+                
+                <div className="space-y-6">
+                  {/* Şehir Seçimi */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Şehir</label>
+                    <Select value={selectedCity} onValueChange={handleCityChange}>
+                      <SelectTrigger className="bg-black border-gray-700 text-white">
+                        <SelectValue placeholder="Şehir Seçin" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="all" className="text-white">Tüm Şehirler</SelectItem>
+                        {getAllCities().map((city) => (
+                          <SelectItem key={city} value={city} className="text-white">
+                            {city}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* İlçe Seçimi */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">İlçe</label>
+                    <Select 
+                      value={selectedDistrict} 
+                      onValueChange={handleDistrictChange}
+                      disabled={!selectedCity || selectedCity === "all"}
+                    >
+                      <SelectTrigger className="bg-black border-gray-700 text-white disabled:bg-gray-800 disabled:text-gray-500">
+                        <SelectValue placeholder="İlçe Seçin" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="all" className="text-white">Tüm İlçeler</SelectItem>
+                        {selectedCity && selectedCity !== "all" && getDistrictsOfCity(selectedCity).map((district) => (
+                          <SelectItem key={district} value={district} className="text-white">
+                            {district}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Mahalle Seçimi */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Mahalle</label>
+                    <Select 
+                      value={selectedNeighborhood} 
+                      onValueChange={setSelectedNeighborhood}
+                      disabled={!selectedDistrict || selectedDistrict === "all"}
+                    >
+                      <SelectTrigger className="bg-black border-gray-700 text-white disabled:bg-gray-800 disabled:text-gray-500">
+                        <SelectValue placeholder="Mahalle Seçin" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="all" className="text-white">Tüm Mahalleler</SelectItem>
+                        {selectedDistrict && selectedDistrict !== "all" && getNeighborhoodsOfDistrict(selectedDistrict).map((neighborhood) => (
+                          <SelectItem key={neighborhood} value={neighborhood} className="text-white">
+                            {neighborhood}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Fiyat Aralığı */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Fiyat Aralığı</label>
+                    <Select value={priceRange} onValueChange={setPriceRange}>
+                      <SelectTrigger className="bg-black border-gray-700 text-white">
+                        <SelectValue placeholder="Fiyat Aralığı" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="all" className="text-white">Tüm Fiyatlar</SelectItem>
+                        <SelectItem value="0-500000" className="text-white">500.000 TL'ye kadar</SelectItem>
+                        <SelectItem value="500000-1000000" className="text-white">500.000 - 1.000.000 TL</SelectItem>
+                        <SelectItem value="1000000-2000000" className="text-white">1.000.000 - 2.000.000 TL</SelectItem>
+                        <SelectItem value="2000000-5000000" className="text-white">2.000.000 - 5.000.000 TL</SelectItem>
+                        <SelectItem value="5000000+" className="text-white">5.000.000 TL üzeri</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Emlak Tipi */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Emlak Tipi</label>
+                    <Select value={propertyType} onValueChange={setPropertyType}>
+                      <SelectTrigger className="bg-black border-gray-700 text-white">
+                        <SelectValue placeholder="Emlak Tipi" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-700">
+                        <SelectItem value="all" className="text-white">Tüm Tipler</SelectItem>
+                        <SelectItem value="daire" className="text-white">Daire</SelectItem>
+                        <SelectItem value="villa" className="text-white">Villa</SelectItem>
+                        <SelectItem value="ofis" className="text-white">Ofis</SelectItem>
+                        <SelectItem value="arsa" className="text-white">Arsa</SelectItem>
+                        <SelectItem value="isyeri" className="text-white">İşyeri</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="space-y-3 pt-4">
+                    <Button 
+                      className="w-full bg-mvm-yellow text-black font-semibold hover:bg-yellow-500"
+                      onClick={() => {
+                        // Apply filters logic
+                      }}
+                    >
+                      Filtrele
+                    </Button>
+                    <Button 
+                      onClick={clearFilters}
+                      variant="outline" 
+                      className="w-full border-gray-600 text-gray-300 hover:bg-gray-800"
+                    >
+                      Filtreleri Temizle
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              {/* Şehir Seçimi */}
-              <div>
-                <Select value={selectedCity} onValueChange={handleCityChange}>
-                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
-                    <SelectValue placeholder="Şehir Seçin" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-gray-300">
-                    <SelectItem value="all" className="text-gray-900">Tüm Şehirler</SelectItem>
-                    {getAllCities().map((city) => (
-                      <SelectItem key={city} value={city} className="text-gray-900">
-                        {city}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
 
-              {/* İlçe Seçimi */}
-              <div>
-                <Select 
-                  value={selectedDistrict} 
-                  onValueChange={handleDistrictChange}
-                  disabled={!selectedCity || selectedCity === "all"}
-                >
-                  <SelectTrigger className="bg-white border-gray-300 text-gray-900 disabled:bg-gray-100 disabled:text-gray-500">
-                    <SelectValue placeholder="İlçe Seçin" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-gray-300">
-                    <SelectItem value="all" className="text-gray-900">Tüm İlçeler</SelectItem>
-                    {selectedCity && selectedCity !== "all" && getDistrictsOfCity(selectedCity).map((district) => (
-                      <SelectItem key={district} value={district} className="text-gray-900">
-                        {district}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {/* Sağ İçerik Alanı - İlanlar */}
+            <div className="flex-1">
+              <div className="mb-6">
+                <h1 className="text-2xl font-bold text-white mb-2">İlanlar</h1>
+                <p className="text-gray-400">{filteredProperties.length} ilan bulundu</p>
               </div>
-
-              {/* Mahalle Seçimi */}
-              <div>
-                <Select 
-                  value={selectedNeighborhood} 
-                  onValueChange={setSelectedNeighborhood}
-                  disabled={!selectedDistrict || selectedDistrict === "all"}
-                >
-                  <SelectTrigger className="bg-white border-gray-300 text-gray-900 disabled:bg-gray-100 disabled:text-gray-500">
-                    <SelectValue placeholder="Mahalle Seçin" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-gray-300">
-                    <SelectItem value="all" className="text-gray-900">Tüm Mahalleler</SelectItem>
-                    {selectedDistrict && selectedDistrict !== "all" && getNeighborhoodsOfDistrict(selectedDistrict).map((neighborhood) => (
-                      <SelectItem key={neighborhood} value={neighborhood} className="text-gray-900">
-                        {neighborhood}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Fiyat Aralığı */}
-              <div>
-                <Select value={priceRange} onValueChange={setPriceRange}>
-                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
-                    <SelectValue placeholder="Fiyat Aralığı" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-gray-300">
-                    <SelectItem value="all" className="text-gray-900">Tüm Fiyatlar</SelectItem>
-                    <SelectItem value="0-500000" className="text-gray-900">500.000 TL'ye kadar</SelectItem>
-                    <SelectItem value="500000-1000000" className="text-gray-900">500.000 - 1.000.000 TL</SelectItem>
-                    <SelectItem value="1000000-2000000" className="text-gray-900">1.000.000 - 2.000.000 TL</SelectItem>
-                    <SelectItem value="2000000-5000000" className="text-gray-900">2.000.000 - 5.000.000 TL</SelectItem>
-                    <SelectItem value="5000000+" className="text-gray-900">5.000.000 TL üzeri</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Emlak Tipi */}
-              <div>
-                <Select value={propertyType} onValueChange={setPropertyType}>
-                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
-                    <SelectValue placeholder="Emlak Tipi" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-gray-300">
-                    <SelectItem value="all" className="text-gray-900">Tüm Tipler</SelectItem>
-                    <SelectItem value="daire" className="text-gray-900">Daire</SelectItem>
-                    <SelectItem value="villa" className="text-gray-900">Villa</SelectItem>
-                    <SelectItem value="ofis" className="text-gray-900">Ofis</SelectItem>
-                    <SelectItem value="arsa" className="text-gray-900">Arsa</SelectItem>
-                    <SelectItem value="isyeri" className="text-gray-900">İşyeri</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Temizle Butonu */}
-            <div className="mt-4 flex justify-end">
-              <Button 
-                onClick={clearFilters}
-                variant="outline" 
-                className="border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black"
-              >
-                Filtreleri Temizle
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Properties Grid */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            {properties.length === 0 ? (
-              <div className="text-center py-16">
-                <div className="text-mvm-yellow text-6xl mb-4">🏠</div>
-                <h3 className="text-xl font-semibold text-white mb-2">
-                  Henüz ilan eklenmemiş
-                </h3>
-                <p className="text-gray-300">
-                  Yakında burada ilanlarımızı görüntüleyebileceksiniz.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {properties.map((property) => {
+              {filteredProperties.length === 0 ? (
+                <div className="text-center py-16">
+                  <div className="text-mvm-yellow text-6xl mb-4">🏠</div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    {properties.length === 0 ? "Henüz ilan eklenmemiş" : "Arama kriterlerinize uygun ilan bulunamadı"}
+                  </h3>
+                  <p className="text-gray-300">
+                    {properties.length === 0 ? "Yakında burada ilanlarımızı görüntüleyebileceksiniz." : "Filtreleri değiştirerek tekrar deneyebilirsiniz."}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {filteredProperties.map((property) => {
                   const images = getPropertyImages(property);
                   const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
                   
@@ -423,10 +483,11 @@ export default function Properties() {
                     </Card>
                   );
                 })}
-              </div>
-            )}
+                </div>
+              )}
+            </div>
           </div>
-        </section>
+        </div>
       </main>
 
       {/* Property Detail Modal */}
