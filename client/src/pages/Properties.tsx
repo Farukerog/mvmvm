@@ -106,16 +106,22 @@ export default function Properties() {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div 
+      className="min-h-screen"
+      style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23404040' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='m0 40h40v-40h-40z'/%3E%3Cpath d='m20 0c11.046 0 20 8.954 20 20s-8.954 20-20 20-20-8.954-20-20 8.954-20 20-20zm0 2c-9.941 0-18 8.059-18 18s8.059 18 18 18 18-8.059 18-18-8.059-18-18-18z'/%3E%3C/g%3E%3C/svg%3E")`,
+        backgroundColor: "#1a1a1a"
+      }}
+    >
       <Header />
       
       <main className="pt-20">
         {/* Filtreleme Bölümü */}
-        <section className="py-8 bg-white border-b border-gray-200">
+        <section className="py-8 bg-black/40 backdrop-blur-sm border-b border-gray-700">
           <div className="container mx-auto px-4">
             <div className="flex items-center gap-2 mb-6">
               <Filter className="w-5 h-5 text-mvm-yellow" />
-              <h2 className="text-xl font-semibold text-gray-800">Filtrele</h2>
+              <h2 className="text-xl font-semibold text-white">Filtrele</h2>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -218,7 +224,7 @@ export default function Properties() {
               <Button 
                 onClick={clearFilters}
                 variant="outline" 
-                className="border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                className="border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black"
               >
                 Filtreleri Temizle
               </Button>
@@ -232,10 +238,10 @@ export default function Properties() {
             {properties.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-mvm-yellow text-6xl mb-4">🏠</div>
-                <h3 className="text-xl font-semibold text-gray-600 mb-2">
+                <h3 className="text-xl font-semibold text-white mb-2">
                   Henüz ilan eklenmemiş
                 </h3>
-                <p className="text-gray-500">
+                <p className="text-gray-300">
                   Yakında burada ilanlarımızı görüntüleyebileceksiniz.
                 </p>
               </div>
