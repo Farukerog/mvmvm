@@ -9,7 +9,7 @@ export default function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height">
       {/* Top header bar */}
       <div className="bg-black border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 py-1 flex items-center justify-between">
           {/* Contact info */}
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-3">
@@ -41,11 +41,14 @@ export default function Header() {
                 </Button>
               </div>
             )}
-            <a href="#" className="text-white hover:text-mvm-yellow transition-colors">
+            <a href="https://instagram.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
               <i className="fab fa-instagram text-lg"></i>
             </a>
-            <a href="#" className="text-white hover:text-mvm-yellow transition-colors">
+            <a href="https://linkedin.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
               <i className="fab fa-linkedin text-lg"></i>
+            </a>
+            <a href="https://facebook.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
+              <i className="fab fa-facebook text-lg"></i>
             </a>
           </div>
         </div>
@@ -54,9 +57,9 @@ export default function Header() {
       {/* Navigation bar */}
       <nav className="mvm-yellow">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-center py-3 relative">
-            <div className="absolute left-0">
-              <img src={mvmLogo} alt="MVM Logo" className="h-6" />
+          <div className="flex items-center justify-center py-4 relative">
+            <div className="absolute left-8">
+              <img src={mvmLogo} alt="MVM Logo" className="h-8" />
             </div>
             <div className="flex items-center space-x-8">
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
