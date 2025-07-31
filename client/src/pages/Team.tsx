@@ -78,63 +78,112 @@ export default function Team() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {consultants.map((consultant) => (
-                  <Card key={consultant.id} className="bg-gray-900 border-gray-800 hover:border-mvm-yellow transition-colors group">
-                    <CardContent className="p-6">
-                      {/* Profile Image */}
-                      <div className="relative mb-6">
-                        {consultant.imageUrl ? (
-                          <img
-                            src={consultant.imageUrl}
-                            alt={consultant.name}
-                            className="w-full h-48 object-cover rounded-lg"
-                          />
-                        ) : (
-                          <div className="w-full h-48 bg-gray-800 rounded-lg flex items-center justify-center">
-                            <User className="w-16 h-16 text-gray-600" />
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/20 rounded-lg group-hover:bg-black/10 transition-colors"></div>
+                {consultants.map((consultant, index) => (
+                  <div key={consultant.id} className="group relative">
+                    {/* Animated gradient border effect */}
+                    <div className="absolute -inset-0.5 bg-gradient-to-r from-mvm-yellow via-yellow-400 to-mvm-yellow rounded-2xl blur opacity-0 group-hover:opacity-100 transition-all duration-500 animate-pulse"></div>
+                    
+                    {/* Main card */}
+                    <Card className="relative bg-gradient-to-br from-black via-gray-900 to-black border-gray-800 rounded-2xl overflow-hidden transform transition-all duration-500 group-hover:scale-[1.02] group-hover:-translate-y-2">
+                      {/* Background geometric pattern */}
+                      <div className="absolute inset-0 opacity-5">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-mvm-yellow rotate-45 transform translate-x-16 -translate-y-16"></div>
+                        <div className="absolute bottom-0 left-0 w-24 h-24 bg-mvm-yellow/30 rotate-12 transform -translate-x-12 translate-y-12"></div>
                       </div>
-
-                      {/* Name and Title */}
-                      <div className="text-center mb-4">
-                        <h3 className="text-xl font-bold text-white mb-1">
-                          {consultant.name}
-                        </h3>
-                        <p className="text-mvm-yellow font-medium">
-                          {consultant.title}
-                        </p>
-                      </div>
-
-                      {/* Bio */}
-                      {consultant.bio && (
-                        <p className="text-gray-300 text-sm mb-4 overflow-hidden" style={{ 
-                          display: '-webkit-box',
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: 'vertical' 
-                        }}>
-                          {consultant.bio}
-                        </p>
-                      )}
-
-                      {/* Contact Info */}
-                      <div className="space-y-2">
-                        {consultant.phone && (
-                          <div className="flex items-center gap-2 text-sm text-gray-400">
-                            <Phone className="w-4 h-4 text-mvm-yellow" />
-                            <span>{consultant.phone}</span>
+                      
+                      <CardContent className="relative p-0">
+                        {/* Profile Image Section */}
+                        <div className="relative h-64 overflow-hidden">
+                          {consultant.imageUrl ? (
+                            <img
+                              src={consultant.imageUrl}
+                              alt={consultant.name}
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-gray-800 via-gray-900 to-black flex items-center justify-center">
+                              <User className="w-20 h-20 text-gray-600" />
+                            </div>
+                          )}
+                          
+                          {/* Gradient overlay */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                          
+                          {/* Floating contact badges */}
+                          <div className="absolute top-4 right-4 flex flex-col gap-2">
+                            {consultant.phone && (
+                              <div className="bg-black/70 backdrop-blur-sm p-2 rounded-full border border-mvm-yellow/30 transition-all duration-300 hover:bg-mvm-yellow/20">
+                                <Phone className="w-4 h-4 text-mvm-yellow" />
+                              </div>
+                            )}
+                            {consultant.email && (
+                              <div className="bg-black/70 backdrop-blur-sm p-2 rounded-full border border-mvm-yellow/30 transition-all duration-300 hover:bg-mvm-yellow/20">
+                                <Mail className="w-4 h-4 text-mvm-yellow" />
+                              </div>
+                            )}
                           </div>
-                        )}
-                        {consultant.email && (
-                          <div className="flex items-center gap-2 text-sm text-gray-400">
-                            <Mail className="w-4 h-4 text-mvm-yellow" />
-                            <span>{consultant.email}</span>
+                          
+                          {/* Name overlay */}
+                          <div className="absolute bottom-0 left-0 right-0 p-6">
+                            <div className="transform transition-transform duration-500 group-hover:translate-y-0">
+                              <h3 className="text-2xl font-bold text-white mb-1 drop-shadow-lg">
+                                {consultant.name}
+                              </h3>
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-0.5 bg-mvm-yellow"></div>
+                                <p className="text-mvm-yellow font-semibold text-sm uppercase tracking-wide">
+                                  {consultant.title}
+                                </p>
+                              </div>
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        </div>
+
+                        {/* Content Section */}
+                        <div className="p-6 space-y-4">
+                          {/* Bio with animated expand */}
+                          {consultant.bio && (
+                            <div className="relative">
+                              <p className="text-gray-300 text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300">
+                                {consultant.bio}
+                              </p>
+                              <div className="absolute bottom-0 right-0 bg-gradient-to-l from-black via-black to-transparent w-16 h-6 group-hover:opacity-0 transition-opacity"></div>
+                            </div>
+                          )}
+
+                          {/* Contact Details */}
+                          <div className="flex justify-between items-center pt-4 border-t border-gray-800">
+                            <div className="flex gap-4">
+                              {consultant.phone && (
+                                <div className="group/contact cursor-pointer">
+                                  <div className="flex items-center gap-2 text-sm text-gray-400 group-hover/contact:text-mvm-yellow transition-colors">
+                                    <Phone className="w-4 h-4" />
+                                    <span className="font-mono">{consultant.phone}</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                            
+                            {consultant.email && (
+                              <div className="group/contact cursor-pointer">
+                                <div className="flex items-center gap-2 text-sm text-gray-400 group-hover/contact:text-mvm-yellow transition-colors">
+                                  <Mail className="w-4 h-4" />
+                                  <span className="truncate max-w-32">{consultant.email}</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Hover action */}
+                          <div className="absolute inset-x-6 bottom-6 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                            <div className="bg-mvm-yellow text-black text-center py-2 px-4 rounded-lg font-semibold text-sm shadow-lg">
+                              İletişime Geç
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
                 ))}
               </div>
             )}
