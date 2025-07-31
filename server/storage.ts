@@ -111,7 +111,7 @@ export class DatabaseStorage implements IStorage {
     const allConsultants = await db.select().from(consultants);
     
     // Belirtilen pozisyon ve sonrasındaki tüm danışmanları 1 pozisyon ileri kaydır
-    const toUpdate = allConsultants.filter(c => c.position >= consultant.position);
+    const toUpdate = allConsultants.filter(c => c.position >= (consultant.position || 0));
     
     for (const cons of toUpdate) {
       await db
@@ -135,7 +135,7 @@ export class DatabaseStorage implements IStorage {
         
         // Yeni pozisyon ve sonrasındaki danışmanları 1 pozisyon ileri kaydır (kendisi hariç)
         const toUpdate = allConsultants.filter(c => 
-          c.position >= consultant.position && c.id !== id
+          c.position >= (consultant.position || 0) && c.id !== id
         );
         
         for (const cons of toUpdate) {
