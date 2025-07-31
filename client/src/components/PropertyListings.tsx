@@ -13,36 +13,10 @@ export default function PropertyListings() {
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="mvm-yellow-text text-3xl font-bold text-center mb-12">İLANLARIMIZ</h2>
           
-          <div className="flex flex-col items-center justify-center py-16">
-            {/* MVM Logo Animation */}
-            <div className="relative mb-8">
-              <div className="w-20 h-20 border-4 border-gray-700 rounded-full animate-spin">
-                <div className="absolute top-0 left-0 w-5 h-5 bg-mvm-yellow rounded-full animate-bounce"></div>
-              </div>
-              <div className="absolute inset-0 w-20 h-20 border-4 border-mvm-yellow/30 rounded-full animate-pulse"></div>
-            </div>
-            
-            {/* Loading Text */}
+          <div className="flex items-center justify-center py-16">
             <div className="text-center">
-              <h3 className="text-xl font-bold text-white mb-2">
-                <span className="text-mvm-yellow">İlanlar</span> Yükleniyor
-              </h3>
-              <div className="flex items-center gap-1 justify-center">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="w-2 h-2 bg-mvm-yellow rounded-full animate-bounce"
-                    style={{ animationDelay: `${i * 0.2}s` }}
-                  ></div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Background Animation */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute top-1/4 left-1/4 w-6 h-6 bg-mvm-yellow/10 rounded-full animate-ping"></div>
-              <div className="absolute top-3/4 right-1/4 w-4 h-4 bg-mvm-yellow/20 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-              <div className="absolute bottom-1/4 left-3/4 w-5 h-5 bg-mvm-yellow/15 rounded-full animate-ping" style={{ animationDelay: '2s' }}></div>
+              <div className="w-16 h-16 border-4 border-gray-700 border-t-mvm-yellow rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-mvm-yellow font-semibold">İlanlar yükleniyor...</p>
             </div>
           </div>
         </div>

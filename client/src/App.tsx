@@ -9,7 +9,8 @@ import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
 import Team from "@/pages/Team";
 import { useAuth } from "@/hooks/useAuth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import PageLoader from "@/components/PageLoader";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -42,9 +43,21 @@ function Router() {
 }
 
 function App() {
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+
+  useEffect(() => {
+    // Sayfa ilk yüklendiğinde loader'ı göster
+    const timer = setTimeout(() => {
+      setIsInitialLoading(false);
+    }, 1500); // 1.5 saniye loader göster
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <PageLoader isLoading={isInitialLoading} />
         <Toaster />
         <Router />
       </TooltipProvider>
