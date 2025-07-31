@@ -38,10 +38,11 @@ export default function Header() {
       {/* Navigation bar */}
       <nav className="mvm-yellow yellow-header">
         <div className="max-w-7xl mx-auto px-4 h-full">
-          <div className="flex items-center justify-center h-full relative">
-            <div className="absolute left-12">
-              <img src={mvmLogo} alt="MVM Logo" className="h-10" />
+          <div className="flex items-center justify-between h-full">
+            <div className="flex items-center">
+              <img src={mvmLogo} alt="MVM Logo" className="h-10 ml-8" />
             </div>
+            
             <div className="flex items-center space-x-8">
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">KURUMSAL</a>
@@ -50,6 +51,18 @@ export default function Header() {
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
+            </div>
+
+            <div className="flex items-center">
+              <Button 
+                className="bg-black text-mvm-yellow hover:bg-gray-800 font-semibold text-sm px-6 py-2 mr-8"
+                onClick={() => {
+                  // Scroll to footer contact section
+                  document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                BİZE ULAŞIN
+              </Button>
             </div>
           </div>
         </div>
