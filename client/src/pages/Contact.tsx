@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const contactFormSchema = z.object({
   name: z.string().min(2, "Ad en az 2 karakter olmalıdır"),
@@ -64,32 +66,38 @@ export default function Contact() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800 flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center">
-          <div className="bg-white rounded-2xl p-8 shadow-2xl">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Send className="w-8 h-8 text-green-600" />
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
+        <Header />
+        <div className="pt-20 flex items-center justify-center px-4 py-16">
+          <div className="max-w-md w-full text-center">
+            <div className="bg-white rounded-2xl p-8 shadow-2xl">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Send className="w-8 h-8 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Mesajınız Alındı!</h2>
+              <p className="text-gray-600 mb-6">
+                Mesajınız için teşekkür ederiz. En kısa sürede size dönüş yapacağız.
+              </p>
+              <Button 
+                onClick={() => setIsSubmitted(false)}
+                className="w-full bg-mvm-yellow hover:bg-yellow-300 text-black"
+              >
+                Yeni Mesaj Gönder
+              </Button>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Mesajınız Alındı!</h2>
-            <p className="text-gray-600 mb-6">
-              Mesajınız için teşekkür ederiz. En kısa sürede size dönüş yapacağız.
-            </p>
-            <Button 
-              onClick={() => setIsSubmitted(false)}
-              className="w-full bg-mvm-yellow hover:bg-yellow-300 text-black"
-            >
-              Yeni Mesaj Gönder
-            </Button>
           </div>
         </div>
+        <Footer />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
-      {/* Header */}
-      <div className="relative py-20 bg-gradient-to-r from-mvm-yellow to-yellow-400">
+      <Header />
+      
+      {/* Hero Section */}
+      <div className="relative py-20 bg-gradient-to-r from-mvm-yellow to-yellow-400 mt-20">
         <div className="absolute inset-0 bg-black bg-opacity-20"></div>
         <div className="relative max-w-7xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">
@@ -283,6 +291,8 @@ export default function Contact() {
           </div>
         </div>
       </div>
+      
+      <Footer />
     </div>
   );
 }
