@@ -89,7 +89,7 @@ export default function PropertyListings() {
             <p className="text-sm mt-2">Yakında yeni ilanlar eklenecektir.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
             {latestProperties.map((property) => {
               const images = getPropertyImages(property);
               const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
@@ -97,13 +97,13 @@ export default function PropertyListings() {
               return (
                 <Card 
                   key={property.id} 
-                  className="bg-white border border-gray-200 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
+                  className="bg-white border border-gray-200 hover:shadow-xl hover:scale-[1.01] transition-all duration-300 cursor-pointer group overflow-hidden h-fit"
                   onClick={() => setLocation(`/property/${property.id}`)}
                 >
                   <CardContent className="p-0">
-                    <div className="flex">
+                    <div className="flex flex-col lg:flex-row">
                       {/* Property Image */}
-                      <div className="relative w-80 h-48">
+                      <div className="relative w-full lg:w-64 h-40 lg:h-36 flex-shrink-0">
                         <img 
                           src={getCurrentCardImage(property.id, images) || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
                           alt={property.title}
@@ -159,60 +159,59 @@ export default function PropertyListings() {
                       </div>
 
                       {/* Property Info */}
-                      <div className="flex-1 p-4 flex">
-                        <div className="flex-1">
-                          {/* Price */}
-                          <div className="text-2xl font-bold text-black mb-2">
-                            ₺ {property.price.toLocaleString('tr-TR')}
-                          </div>
-                          
-                          {/* Title and Location */}
-                          <h3 className="text-lg font-semibold text-black mb-1">{property.title}</h3>
-                          <div className="flex items-center text-gray-600 mb-3">
-                            <MapPin className="w-4 h-4 mr-1" />
-                            <span className="text-sm">{property.location}</span>
-                          </div>
-                          
-                          {/* Property details */}
-                          <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                            {property.brutArea && (
-                              <div>
-                                <span className="font-medium">Brüt:</span> {property.brutArea} m²
-                              </div>
-                            )}
-                            {property.netArea && (
-                              <div>
-                                <span className="font-medium">Net:</span> {property.netArea} m²
-                              </div>
-                            )}
-                            {property.rooms && (
-                              <div className="flex items-center">
-                                <span>{property.rooms}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        
-                        {/* Consultant Info */}
-                        {consultant && (
-                          <div className="flex flex-col items-center text-center w-24">
-                            <img 
-                              src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
-                              alt={consultant.name}
-                              className="w-12 h-12 rounded-full border-2 border-orange-500 object-cover mb-2"
-                            />
-                            <div className="text-xs font-medium text-black">{consultant.name}</div>
-                            <div className="text-xs text-gray-500">{consultant.title}</div>
-                            {consultant.phone && (
-                              <div className="text-xs text-gray-500 mt-1">{consultant.phone}</div>
-                            )}
-                            <div className="mt-2">
-                              <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
-                                <span className="text-white text-xs font-bold">MK</span>
-                              </div>
+                      <div className="flex-1 p-4">
+                        <div className="flex flex-col lg:flex-row lg:justify-between h-full">
+                          <div className="flex-1 lg:pr-4">
+                            {/* Price */}
+                            <div className="text-xl lg:text-2xl font-bold text-black mb-2">
+                              ₺ {property.price.toLocaleString('tr-TR')}
+                            </div>
+                            
+                            {/* Title and Location */}
+                            <h3 className="text-base lg:text-lg font-semibold text-black mb-1 line-clamp-1">{property.title}</h3>
+                            <div className="flex items-center text-gray-600 mb-3">
+                              <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
+                              <span className="text-sm line-clamp-1">{property.location}</span>
+                            </div>
+                            
+                            {/* Property details */}
+                            <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                              {property.brutArea && (
+                                <div>
+                                  <span className="font-medium">Brüt:</span> {property.brutArea} m²
+                                </div>
+                              )}
+                              {property.netArea && (
+                                <div>
+                                  <span className="font-medium">Net:</span> {property.netArea} m²
+                                </div>
+                              )}
+                              {property.rooms && (
+                                <div className="col-span-2">
+                                  <span className="font-medium">Oda:</span> {property.rooms}
+                                </div>
+                              )}
                             </div>
                           </div>
-                        )}
+                          
+                          {/* Consultant Info */}
+                          {consultant && (
+                            <div className="flex lg:flex-col items-center lg:text-center mt-4 lg:mt-0 lg:w-20">
+                              <img 
+                                src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
+                                alt={consultant.name}
+                                className="w-10 h-10 lg:w-12 lg:h-12 rounded-full border-2 border-orange-500 object-cover mr-3 lg:mr-0 lg:mb-2"
+                              />
+                              <div className="flex-1 lg:flex-none">
+                                <div className="text-xs font-medium text-black line-clamp-1">{consultant.name}</div>
+                                <div className="text-xs text-gray-500 line-clamp-1">{consultant.title}</div>
+                                <div className="w-6 h-6 lg:w-8 lg:h-8 bg-orange-500 rounded flex items-center justify-center mt-1 lg:mt-2 lg:mx-auto">
+                                  <span className="text-white text-xs font-bold">MK</span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </CardContent>
