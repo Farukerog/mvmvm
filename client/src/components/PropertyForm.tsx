@@ -50,6 +50,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       roomConfiguration: property?.roomConfiguration || "",
       status: property?.status || "active",
       imageUrl: property?.imageUrl || "",
+      images: property?.images || [],
       consultantId: property?.consultantId || "",
       rooms: property?.rooms || 0,
       bathrooms: property?.bathrooms || 0,
