@@ -96,20 +96,30 @@ export default function Admin() {
   // Consultant mutations
   const createConsultantMutation = useMutation({
     mutationFn: async (data: Omit<ConsultantInterface, "id">) => {
+      console.log("Creating consultant with data:", data);
+      
       let finalData = { ...data };
       
       // Upload image if file is selected
       if (consultantImageFile) {
         setUploadingConsultantImage(true);
         try {
+          console.log("Uploading image file:", consultantImageFile.name);
           const uploadResult = await uploadImageMutation.mutateAsync(consultantImageFile);
+          console.log("Image upload result:", uploadResult);
           finalData.imageUrl = uploadResult.url;
+        } catch (error) {
+          console.error("Image upload failed:", error);
+          throw new Error("Resim yüklenemedi: " + error.message);
         } finally {
           setUploadingConsultantImage(false);
         }
       }
 
-      return apiRequest("/api/consultants", "POST", finalData);
+      console.log("Sending final data to API:", finalData);
+      const result = await apiRequest("/api/consultants", "POST", finalData);
+      console.log("API response:", result);
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
@@ -117,8 +127,15 @@ export default function Admin() {
       setConsultantImageFile(null);
       toast({ title: "Danışman başarıyla eklendi" });
     },
-    onError: () => {
-      toast({ title: "Hata", description: "Danışman eklenirken hata oluştu", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Create consultant error:", error);
+      const errorMessage = error?.message || "Danışman eklenirken hata oluştu";
+      const details = error?.details || error?.error || "";
+      toast({ 
+        title: "Hata", 
+        description: `${errorMessage}${details ? ` - ${details}` : ""}`, 
+        variant: "destructive" 
+      });
     },
   });
 
