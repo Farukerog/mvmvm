@@ -54,8 +54,8 @@ export default function Header() {
       {/* Navigation bar */}
       <nav className="mvm-yellow">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center">
+          <div className="flex items-center justify-center py-3 relative">
+            <div className="absolute left-0">
               <img src={mvmLogo} alt="MVM Logo" className="h-6" />
             </div>
             <div className="flex items-center space-x-8">
