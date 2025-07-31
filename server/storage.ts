@@ -4,6 +4,7 @@ import {
   consultants,
   heroImages,
   heroVideos,
+  contactSubmissions,
   type User,
   type UpsertUser,
   type Property,
@@ -14,6 +15,8 @@ import {
   type InsertHeroImage,
   type HeroVideo,
   type InsertHeroVideo,
+  type ContactSubmission,
+  type InsertContactSubmission,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, gte, sql } from "drizzle-orm";
@@ -45,6 +48,20 @@ export interface IStorage {
   createHeroImage(heroImage: InsertHeroImage): Promise<HeroImage>;
   updateHeroImage(id: string, heroImage: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: string): Promise<void>;
+  
+  // Hero Video operations
+  getHeroVideos(): Promise<HeroVideo[]>;
+  getHeroVideo(id: string): Promise<HeroVideo | undefined>;
+  createHeroVideo(heroVideo: InsertHeroVideo): Promise<HeroVideo>;
+  updateHeroVideo(id: string, heroVideo: Partial<InsertHeroVideo>): Promise<HeroVideo>;
+  deleteHeroVideo(id: string): Promise<void>;
+  
+  // Contact Submission operations
+  getContactSubmissions(): Promise<ContactSubmission[]>;
+  getContactSubmission(id: string): Promise<ContactSubmission | undefined>;
+  createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+  markContactSubmissionAsRead(id: string): Promise<ContactSubmission>;
+  deleteContactSubmission(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -216,6 +233,40 @@ export class DatabaseStorage implements IStorage {
 
   async deleteHeroVideo(id: string): Promise<void> {
     await db.delete(heroVideos).where(eq(heroVideos.id, id));
+  }
+
+  // Contact Submission operations
+  async getContactSubmissions(): Promise<ContactSubmission[]> {
+    return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  async getContactSubmission(id: string): Promise<ContactSubmission | undefined> {
+    const [submission] = await db.select().from(contactSubmissions).where(eq(contactSubmissions.id, id));
+    return submission;
+  }
+
+  async createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission> {
+    const [newSubmission] = await db
+      .insert(contactSubmissions)
+      .values(submission)
+      .returning();
+    return newSubmission;
+  }
+
+  async markContactSubmissionAsRead(id: string): Promise<ContactSubmission> {
+    const [submission] = await db
+      .update(contactSubmissions)
+      .set({ 
+        isRead: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return submission;
+  }
+
+  async deleteContactSubmission(id: string): Promise<void> {
+    await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));
   }
 }
 

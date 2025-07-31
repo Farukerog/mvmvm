@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema } from "@shared/schema";
+import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -293,6 +293,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error uploading file:", error);
       res.status(500).json({ message: "Failed to upload file" });
+    }
+  });
+
+  // Contact Submission routes
+  app.get('/api/contact-submissions', async (req, res) => {
+    try {
+      const submissions = await storage.getContactSubmissions();
+      res.json(submissions);
+    } catch (error) {
+      console.error("Error fetching contact submissions:", error);
+      res.status(500).json({ message: "Failed to fetch contact submissions" });
+    }
+  });
+
+  app.post('/api/contact-submissions', async (req, res) => {
+    try {
+      const validatedData = insertContactSubmissionSchema.parse(req.body);
+      const submission = await storage.createContactSubmission(validatedData);
+      res.status(201).json(submission);
+    } catch (error) {
+      console.error("Error creating contact submission:", error);
+      res.status(400).json({ message: "Failed to create contact submission" });
+    }
+  });
+
+  app.patch('/api/contact-submissions/:id/read', async (req, res) => {
+    try {
+      const submission = await storage.markContactSubmissionAsRead(req.params.id);
+      res.json(submission);
+    } catch (error) {
+      console.error("Error marking submission as read:", error);
+      res.status(400).json({ message: "Failed to mark submission as read" });
+    }
+  });
+
+  app.delete('/api/contact-submissions/:id', async (req, res) => {
+    try {
+      await storage.deleteContactSubmission(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting contact submission:", error);
+      res.status(400).json({ message: "Failed to delete contact submission" });
     }
   });
 

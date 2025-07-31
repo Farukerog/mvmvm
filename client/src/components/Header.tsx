@@ -1,10 +1,12 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Instagram, Linkedin, Facebook } from "lucide-react";
+import { useLocation } from "wouter";
 import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
 export default function Header() {
   const { isAuthenticated, user } = useAuth();
+  const [, setLocation] = useLocation();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height">
@@ -95,7 +97,7 @@ export default function Header() {
               <button
                 className="bg-gradient-to-r from-black to-gray-900 text-white hover:from-gray-900 hover:to-black font-semibold text-sm px-6 py-2.5 mr-8 rounded-full shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 border border-gray-700 hover:border-mvm-yellow group relative overflow-hidden"
                 onClick={() => {
-                  document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' });
+                  setLocation('/iletisim');
                 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/0 via-mvm-yellow/10 to-mvm-yellow/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>

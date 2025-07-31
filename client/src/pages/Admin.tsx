@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, Edit, Plus, Upload, X, Lock, Eye, Home, Bath, Square } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, Home, Bath, Square, MessageSquare, Check, Trash } from "lucide-react";
 import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
@@ -45,6 +45,18 @@ interface PropertyInterface {
   bathrooms?: number;
   referenceNo?: string;
   consultant?: ConsultantInterface;
+}
+
+interface ContactSubmissionInterface {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  subject?: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export default function Admin() {
@@ -125,6 +137,11 @@ export default function Admin() {
   // Fetch hero videos
   const { data: heroVideos = [] } = useQuery<any[]>({
     queryKey: ["/api/hero-videos"],
+  });
+
+  // Fetch contact submissions
+  const { data: contactSubmissions = [] } = useQuery<ContactSubmissionInterface[]>({
+    queryKey: ['/api/contact-submissions'],
   });
 
   // Upload image mutation
@@ -366,6 +383,34 @@ export default function Admin() {
     },
     onError: () => {
       toast({ title: "Hata", description: "Video silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  // Contact submission mutations
+  const markAsReadMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("PATCH", `/api/contact-submissions/${id}/read`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/contact-submissions'] });
+      toast({ title: "Mesaj okundu olarak işaretlendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Mesaj güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const deleteContactSubmissionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/contact-submissions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/contact-submissions'] });
+      toast({ title: "Mesaj başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Mesaj silinirken hata oluştu", variant: "destructive" });
     },
   });
 
@@ -638,11 +683,22 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="properties" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
             <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
             <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
             <TabsTrigger value="hero-videos">Ana Sayfa Videoları</TabsTrigger>
+            <TabsTrigger value="contact-submissions">
+              <div className="flex items-center space-x-2">
+                <MessageSquare className="w-4 h-4" />
+                <span>Mesajlar</span>
+                {contactSubmissions.filter(sub => !sub.isRead).length > 0 && (
+                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
+                    {contactSubmissions.filter(sub => !sub.isRead).length}
+                  </span>
+                )}
+              </div>
+            </TabsTrigger>
           </TabsList>
 
           {/* Properties Tab */}
@@ -1128,6 +1184,99 @@ export default function Admin() {
                           </div>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Contact Submissions Tab */}
+          <TabsContent value="contact-submissions" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>İletişim Mesajları</span>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <span>Toplam: {contactSubmissions.length}</span>
+                    <span>•</span>
+                    <span>Okunmamış: {contactSubmissions.filter(sub => !sub.isRead).length}</span>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {contactSubmissions.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    Henüz mesaj gelmemiş.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {contactSubmissions.map((submission) => (
+                      <Card key={submission.id} className={`border-l-4 ${
+                        submission.isRead ? 'border-l-gray-300 bg-gray-50' : 'border-l-mvm-yellow bg-yellow-50'
+                      }`}>
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start mb-3">
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-3 mb-2">
+                                <h3 className="font-semibold text-lg">{submission.name}</h3>
+                                {!submission.isRead && (
+                                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                                    Yeni
+                                  </span>
+                                )}
+                              </div>
+                              
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 mb-3">
+                                <div>
+                                  <span className="font-medium">E-posta:</span> {submission.email}
+                                </div>
+                                {submission.phone && (
+                                  <div>
+                                    <span className="font-medium">Telefon:</span> {submission.phone}
+                                  </div>
+                                )}
+                                {submission.subject && (
+                                  <div className="md:col-span-2">
+                                    <span className="font-medium">Konu:</span> {submission.subject}
+                                  </div>
+                                )}
+                                <div className="md:col-span-2">
+                                  <span className="font-medium">Tarih:</span> {new Date(submission.createdAt).toLocaleString('tr-TR')}
+                                </div>
+                              </div>
+                              
+                              <div className="bg-white rounded p-3 border">
+                                <span className="font-medium text-sm text-gray-700 block mb-1">Mesaj:</span>
+                                <p className="text-gray-800 whitespace-pre-wrap">{submission.message}</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex space-x-2 ml-4">
+                              {!submission.isRead && (
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => markAsReadMutation.mutate(submission.id)}
+                                  disabled={markAsReadMutation.isPending}
+                                  className="text-green-600 border-green-600 hover:bg-green-50"
+                                >
+                                  <Check className="w-4 h-4 mr-1" />
+                                  Okundu İşaretle
+                                </Button>
+                              )}
+                              <Button 
+                                size="sm" 
+                                variant="destructive"
+                                onClick={() => deleteContactSubmissionMutation.mutate(submission.id)}
+                                disabled={deleteContactSubmissionMutation.isPending}
+                              >
+                                <Trash className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                 )}
