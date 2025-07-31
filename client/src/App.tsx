@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
+import Team from "@/pages/Team";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect } from "react";
 
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/admin" component={Admin} />
       <Route path="/home" component={Home} />
+      <Route path="/ekibimiz" component={Team} />
       <Route component={NotFound} />
     </Switch>
   );
