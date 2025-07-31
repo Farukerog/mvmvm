@@ -149,15 +149,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/consultants', isAuthenticated, async (req: any, res) => {
+  app.post('/api/consultants', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertConsultantSchema.parse(req.body);
       const consultant = await storage.createConsultant(validatedData);
       res.status(201).json(consultant);
@@ -167,15 +160,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/consultants/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/consultants/:id', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertConsultantSchema.partial().parse(req.body);
       const consultant = await storage.updateConsultant(req.params.id, validatedData);
       res.json(consultant);
@@ -185,15 +171,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/consultants/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/consultants/:id', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       await storage.deleteConsultant(req.params.id);
       res.status(204).send();
     } catch (error) {
@@ -213,15 +192,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/hero-images', isAuthenticated, async (req: any, res) => {
+  app.post('/api/hero-images', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertHeroImageSchema.parse(req.body);
       const heroImage = await storage.createHeroImage(validatedData);
       res.status(201).json(heroImage);
@@ -231,15 +203,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/hero-images/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/hero-images/:id', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       const validatedData = insertHeroImageSchema.partial().parse(req.body);
       const heroImage = await storage.updateHeroImage(req.params.id, validatedData);
       res.json(heroImage);
@@ -249,15 +214,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/hero-images/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/hero-images/:id', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.isAdmin) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
       await storage.deleteHeroImage(req.params.id);
       res.status(204).send();
     } catch (error) {
