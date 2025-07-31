@@ -8,8 +8,8 @@ export default function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height">
       {/* Top header bar */}
-      <div className="bg-black border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 py-1 flex items-center justify-between">
+      <div className="bg-black border-b border-gray-800 black-header">
+        <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
           {/* Contact info */}
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-3">
@@ -35,11 +35,11 @@ export default function Header() {
       </div>
       
       {/* Navigation bar */}
-      <nav className="mvm-yellow">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-center py-4 relative">
-            <div className="absolute left-8">
-              <img src={mvmLogo} alt="MVM Logo" className="h-8" />
+      <nav className="mvm-yellow yellow-header">
+        <div className="max-w-7xl mx-auto px-4 h-full">
+          <div className="flex items-center justify-center h-full relative">
+            <div className="absolute left-12">
+              <img src={mvmLogo} alt="MVM Logo" className="h-10" />
             </div>
             <div className="flex items-center space-x-8">
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>

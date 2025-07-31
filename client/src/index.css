@@ -94,11 +94,19 @@
 
 /* Fixed header spacing */
 .header-height {
-  height: 80px;
+  height: 90px;
 }
 
 .main-content {
-  margin-top: 80px;
+  margin-top: 90px;
+}
+
+.black-header {
+  height: 30px;
+}
+
+.yellow-header {
+  height: 60px;
 }
 
 /* Property card hover effects */
