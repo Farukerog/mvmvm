@@ -1,11 +1,65 @@
 import { useQuery } from "@tanstack/react-query";
-import { Property } from "@shared/schema";
+import { Property, Consultant } from "@shared/schema";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
 
 export default function PropertyListings() {
+  const [, setLocation] = useLocation();
+  const [cardImageIndexes, setCardImageIndexes] = useState<{[key: string]: number}>({});
+  
   const { data: properties = [], isLoading } = useQuery<Property[]>({
     queryKey: ["/api/properties"],
   });
+
+  const { data: consultants = [] } = useQuery<Consultant[]>({
+    queryKey: ["/api/consultants"],
+  });
+
+  const getConsultant = (consultantId: string) => {
+    return consultants.find(c => c.id === consultantId);
+  };
+
+  const getPropertyImages = (property: Property) => {
+    if (property.images && property.images.length > 0) {
+      return property.images;
+    }
+    return property.imageUrl ? [property.imageUrl] : [];
+  };
+
+  const nextCardImage = (propertyId: string, images: string[], e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCardImageIndexes(prev => {
+      const currentIndex = prev[propertyId] || 0;
+      return {
+        ...prev,
+        [propertyId]: currentIndex === images.length - 1 ? 0 : currentIndex + 1
+      };
+    });
+  };
+
+  const prevCardImage = (propertyId: string, images: string[], e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCardImageIndexes(prev => {
+      const currentIndex = prev[propertyId] || 0;
+      return {
+        ...prev,
+        [propertyId]: currentIndex === 0 ? images.length - 1 : currentIndex - 1
+      };
+    });
+  };
+
+  const getCurrentCardImage = (propertyId: string, images: string[]) => {
+    const currentIndex = cardImageIndexes[propertyId] || 0;
+    return images[currentIndex] || images[0];
+  };
+
+  // En son eklenen 4 ilanı al (id'ye göre sıralayarak)
+  const latestProperties = properties
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 4);
 
   if (isLoading) {
     return (
@@ -35,45 +89,146 @@ export default function PropertyListings() {
             <p className="text-sm mt-2">Yakında yeni ilanlar eklenecektir.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {properties.slice(0, 4).map((property) => (
-              <div key={property.id} className="property-card border-2 mvm-yellow-border rounded-lg overflow-hidden bg-gray-900">
-                <img 
-                  src={property.imageUrl || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
-                  alt={property.title} 
-                  className="w-full h-48 object-cover" 
-                />
-                <div className="p-4 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <div className="text-white">
-                      <h3 className="font-semibold text-lg">{property.title}</h3>
-                      <p className="text-gray-300 text-sm">{property.location}</p>
-                      {property.brutArea && property.netArea && (
-                        <p className="text-gray-300 text-sm">
-                          Brüt: {property.brutArea} m² - Net: {property.netArea} m²
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <p className="mvm-yellow-text font-bold text-xl">
-                        ₺ {property.price.toLocaleString('tr-TR')}
-                      </p>
-                      <div className="flex items-center mt-2">
-                        <div className="w-8 h-8 rounded-full bg-gray-600 border-2 border-white mr-2"></div>
-                        <i className="fas fa-heart text-gray-400 hover:text-mvm-yellow cursor-pointer transition-colors"></i>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {latestProperties.map((property) => {
+              const images = getPropertyImages(property);
+              const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
+              
+              return (
+                <Card 
+                  key={property.id} 
+                  className="bg-white border border-gray-200 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
+                  onClick={() => setLocation(`/property/${property.id}`)}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex">
+                      {/* Property Image */}
+                      <div className="relative w-80 h-48">
+                        <img 
+                          src={getCurrentCardImage(property.id, images) || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
+                          alt={property.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        />
+                        
+                        {/* Navigation arrows */}
+                        {images.length > 1 && (
+                          <>
+                            <button 
+                              onClick={(e) => prevCardImage(property.id, images, e)}
+                              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button 
+                              onClick={(e) => nextCardImage(property.id, images, e)}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
+                        
+                        {/* Image counter */}
+                        {images.length > 1 && (
+                          <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
+                            {(cardImageIndexes[property.id] || 0) + 1} / {images.length}
+                          </div>
+                        )}
+                        
+                        {/* Heart icon */}
+                        <div className="absolute bottom-2 right-2 flex items-center gap-1 bg-black/70 text-white px-2 py-1 rounded text-sm">
+                          <span>❤️</span>
+                          <span>{Math.floor(Math.random() * 10) + 1}</span>
+                        </div>
+
+                        {/* Image dots indicator */}
+                        {images.length > 1 && (
+                          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-1">
+                            {images.map((_, index) => (
+                              <div 
+                                key={index}
+                                className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                                  index === (cardImageIndexes[property.id] || 0) 
+                                    ? 'bg-white' 
+                                    : 'bg-white/50'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Property Info */}
+                      <div className="flex-1 p-4 flex">
+                        <div className="flex-1">
+                          {/* Price */}
+                          <div className="text-2xl font-bold text-black mb-2">
+                            ₺ {property.price.toLocaleString('tr-TR')}
+                          </div>
+                          
+                          {/* Title and Location */}
+                          <h3 className="text-lg font-semibold text-black mb-1">{property.title}</h3>
+                          <div className="flex items-center text-gray-600 mb-3">
+                            <MapPin className="w-4 h-4 mr-1" />
+                            <span className="text-sm">{property.location}</span>
+                          </div>
+                          
+                          {/* Property details */}
+                          <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                            {property.brutArea && (
+                              <div>
+                                <span className="font-medium">Brüt:</span> {property.brutArea} m²
+                              </div>
+                            )}
+                            {property.netArea && (
+                              <div>
+                                <span className="font-medium">Net:</span> {property.netArea} m²
+                              </div>
+                            )}
+                            {property.rooms && (
+                              <div className="flex items-center">
+                                <span>{property.rooms}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {/* Consultant Info */}
+                        {consultant && (
+                          <div className="flex flex-col items-center text-center w-24">
+                            <img 
+                              src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
+                              alt={consultant.name}
+                              className="w-12 h-12 rounded-full border-2 border-orange-500 object-cover mb-2"
+                            />
+                            <div className="text-xs font-medium text-black">{consultant.name}</div>
+                            <div className="text-xs text-gray-500">{consultant.title}</div>
+                            {consultant.phone && (
+                              <div className="text-xs text-gray-500 mt-1">{consultant.phone}</div>
+                            )}
+                            <div className="mt-2">
+                              <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">MK</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
         
-        {properties.length > 4 && (
+        {properties.length > 0 && (
           <div className="text-center mt-12">
-            <Button className="mvm-yellow px-8 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-colors">
-              Daha Fazla İlan Gör
+            <Button 
+              className="bg-mvm-yellow text-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-500 transition-colors"
+              onClick={() => setLocation('/properties')}
+            >
+              Tüm İlanları Gör
             </Button>
           </div>
         )}
