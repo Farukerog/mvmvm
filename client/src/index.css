@@ -83,33 +83,125 @@
   overflow: hidden;
 }
 
-/* Custom pulse animation for logo */
-@keyframes logo-pulse {
-  0% { 
-    opacity: 0.6; 
-    transform: scale(1); 
+/* Advanced loader animations */
+@keyframes logo-float {
+  0%, 100% { 
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 0 20px rgba(234, 216, 37, 0.5));
   }
   50% { 
+    transform: translateY(-10px) scale(1.05);
+    filter: drop-shadow(0 0 30px rgba(234, 216, 37, 0.8));
+  }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.1); }
+}
+
+@keyframes pulse-slower {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+@keyframes particle-explode {
+  0% { 
     opacity: 1; 
-    transform: scale(1.1); 
+    transform: translate(0, 0) scale(1);
   }
   100% { 
-    opacity: 0.6; 
-    transform: scale(1); 
+    opacity: 0; 
+    transform: translate(var(--random-x, 200px), var(--random-y, -200px)) scale(0);
   }
 }
 
-.animate-pulse {
-  animation: logo-pulse 2s infinite ease-in-out;
+@keyframes text-pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
 }
 
-/* Loader transition styles */
-.loader-fade-out {
-  transition: opacity 0.5s ease;
+@keyframes dot-bounce {
+  0%, 80%, 100% { 
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% { 
+    transform: scale(1.2);
+    opacity: 1;
+  }
 }
 
-.logo-exit {
-  transition: transform 0.7s ease-out, filter 0.7s ease-out, opacity 0.7s ease-out;
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+/* Utility classes */
+.animate-logo-float {
+  animation: logo-float 3s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: spin-reverse 6s linear infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+.animate-pulse-slower {
+  animation: pulse-slower 6s ease-in-out infinite;
+}
+
+.animate-particle-explode {
+  animation: particle-explode 1s ease-out forwards;
+}
+
+.animate-text-pulse {
+  animation: text-pulse 2s ease-in-out infinite;
+}
+
+.animate-dot-bounce {
+  animation: dot-bounce 1.4s ease-in-out infinite;
+}
+
+.animate-fade-out {
+  animation: fade-out 0.8s ease-out forwards;
+}
+
+/* Grid background */
+.grid-background {
+  background-image: 
+    linear-gradient(rgba(234, 216, 37, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234, 216, 37, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+  width: 100%;
+  height: 100%;
+  animation: grid-move 20s linear infinite;
+}
+
+@keyframes grid-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+/* Gradient utilities */
+.bg-gradient-radial {
+  background: radial-gradient(circle, var(--tw-gradient-stops));
 }
 
 .mvm-yellow-border {
