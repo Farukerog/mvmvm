@@ -9,7 +9,7 @@ export default function PropertyListings() {
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-black">
+      <section className="py-16">
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="mvm-yellow-text text-3xl font-bold text-center mb-12">İLANLARIMIZ</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -30,7 +30,7 @@ export default function PropertyListings() {
   }
 
   return (
-    <section className="py-16 bg-black">
+    <section className="py-16">
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="mvm-yellow-text text-3xl font-bold text-center mb-12">İLANLARIMIZ</h2>
         

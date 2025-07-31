@@ -2,7 +2,7 @@ import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
 export default function Footer() {
   return (
-    <footer className="py-16 bg-black border-t border-gray-800">
+    <footer className="py-16 border-t border-gray-800">
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Company Information */}

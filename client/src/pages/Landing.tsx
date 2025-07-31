@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 
 export default function Landing() {
   return (
-    <div className="bg-black text-white overflow-x-hidden">
+    <div className="text-white overflow-x-hidden">
       <Header />
       <main className="main-content">
         <HeroSection />
