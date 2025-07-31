@@ -40,11 +40,13 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 h-full">
           <div className="flex items-center justify-between h-full">
             <div className="flex items-center">
-              <img src={mvmLogo} alt="MVM Logo" className="h-10 ml-8" />
+              <a href="/">
+                <img src={mvmLogo} alt="MVM Logo" className="h-10 ml-8 cursor-pointer hover:opacity-80 transition-opacity" />
+              </a>
             </div>
             
             <div className="flex items-center space-x-8">
-              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
+              <a href="/" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
               
               {/* KURUMSAL Dropdown */}
