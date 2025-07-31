@@ -48,6 +48,7 @@ export default function Admin() {
   });
   const [editingConsultant, setEditingConsultant] = useState<string | null>(null);
   const [consultantImageFile, setConsultantImageFile] = useState<File | null>(null);
+  const [consultantImagePreview, setConsultantImagePreview] = useState<string | null>(null);
   const [uploadingConsultantImage, setUploadingConsultantImage] = useState(false);
   
   // Hero image form state
@@ -200,6 +201,8 @@ export default function Admin() {
       imageUrl: ""
     });
     setEditingConsultant(null);
+    setConsultantImageFile(null);
+    setConsultantImagePreview(null);
   };
 
   const resetHeroImageForm = () => {
@@ -276,6 +279,25 @@ export default function Admin() {
     setIsLoggedIn(false);
     setLoginForm({ username: "", password: "" });
     toast({ title: "Çıkış yapıldı" });
+  };
+
+  const handleConsultantImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setConsultantImageFile(file);
+      
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setConsultantImagePreview(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeConsultantImagePreview = () => {
+    setConsultantImageFile(null);
+    setConsultantImagePreview(null);
   };
 
   // Login screen
@@ -387,19 +409,35 @@ export default function Admin() {
                     <Input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setConsultantImageFile(file);
-                          setConsultantForm({...consultantForm, imageUrl: ""});
-                        }
-                      }}
+                      onChange={handleConsultantImageSelect}
                     />
-                    {consultantImageFile && (
-                      <p className="text-sm text-gray-600">
-                        Seçili dosya: {consultantImageFile.name}
-                      </p>
+                    
+                    {/* Resim Önizleme */}
+                    {consultantImagePreview && (
+                      <div className="relative">
+                        <div className="flex items-center gap-3 p-3 border rounded-lg bg-gray-50">
+                          <img 
+                            src={consultantImagePreview} 
+                            alt="Önizleme" 
+                            className="w-16 h-16 rounded-full object-cover border-2 border-mvm-yellow"
+                          />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">Seçili dosya: {consultantImageFile?.name}</p>
+                            <p className="text-xs text-gray-500">Resim yüklenmeye hazır</p>
+                          </div>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={removeConsultantImagePreview}
+                            className="text-red-600 hover:bg-red-50"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
                     )}
+                    
                     <div className="text-center text-sm text-gray-500">veya</div>
                     <Input
                       placeholder="Profil Resmi URL"
@@ -407,6 +445,7 @@ export default function Admin() {
                       onChange={(e) => {
                         setConsultantForm({...consultantForm, imageUrl: e.target.value});
                         setConsultantImageFile(null);
+                        setConsultantImagePreview(null);
                       }}
                     />
                   </div>
