@@ -2,12 +2,15 @@ import {
   users,
   properties,
   consultants,
+  heroImages,
   type User,
   type UpsertUser,
   type Property,
   type InsertProperty,
   type Consultant,
   type InsertConsultant,
+  type HeroImage,
+  type InsertHeroImage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -32,6 +35,13 @@ export interface IStorage {
   createConsultant(consultant: InsertConsultant): Promise<Consultant>;
   updateConsultant(id: string, consultant: Partial<InsertConsultant>): Promise<Consultant>;
   deleteConsultant(id: string): Promise<void>;
+  
+  // Hero Image operations
+  getHeroImages(): Promise<HeroImage[]>;
+  getHeroImage(id: string): Promise<HeroImage | undefined>;
+  createHeroImage(heroImage: InsertHeroImage): Promise<HeroImage>;
+  updateHeroImage(id: string, heroImage: Partial<InsertHeroImage>): Promise<HeroImage>;
+  deleteHeroImage(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -112,6 +122,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteConsultant(id: string): Promise<void> {
     await db.delete(consultants).where(eq(consultants.id, id));
+  }
+
+  // Hero Image operations
+  async getHeroImages(): Promise<HeroImage[]> {
+    return await db.select().from(heroImages).orderBy(heroImages.order, desc(heroImages.createdAt));
+  }
+
+  async getHeroImage(id: string): Promise<HeroImage | undefined> {
+    const [heroImage] = await db.select().from(heroImages).where(eq(heroImages.id, id));
+    return heroImage;
+  }
+
+  async createHeroImage(heroImage: InsertHeroImage): Promise<HeroImage> {
+    const [newHeroImage] = await db.insert(heroImages).values(heroImage).returning();
+    return newHeroImage;
+  }
+
+  async updateHeroImage(id: string, heroImage: Partial<InsertHeroImage>): Promise<HeroImage> {
+    const [updatedHeroImage] = await db
+      .update(heroImages)
+      .set({ ...heroImage, updatedAt: new Date() })
+      .where(eq(heroImages.id, id))
+      .returning();
+    return updatedHeroImage;
+  }
+
+  async deleteHeroImage(id: string): Promise<void> {
+    await db.delete(heroImages).where(eq(heroImages.id, id));
   }
 }
 

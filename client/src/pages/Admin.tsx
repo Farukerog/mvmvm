@@ -1,42 +1,406 @@
-import { useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useState, useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import AdminPanel from "@/components/AdminPanel";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Trash2, Edit, Plus, Upload, X } from "lucide-react";
+
+interface ConsultantInterface {
+  id: string;
+  name: string;
+  title: string;
+  phone: string;
+  email: string;
+  bio: string;
+  imageUrl?: string;
+}
+
+interface HeroImageInterface {
+  id: string;
+  imageUrl: string;
+  title?: string;
+  order: number;
+}
 
 export default function Admin() {
   const { toast } = useToast();
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const queryClient = useQueryClient();
+  
+  // Consultant form state
+  const [consultantForm, setConsultantForm] = useState({
+    name: "",
+    title: "",
+    phone: "",
+    email: "",
+    bio: "",
+    imageUrl: ""
+  });
+  const [editingConsultant, setEditingConsultant] = useState<string | null>(null);
+  
+  // Hero image form state
+  const [heroImageForm, setHeroImageForm] = useState({
+    imageUrl: "",
+    title: "",
+    order: 1
+  });
+  const [editingHeroImage, setEditingHeroImage] = useState<string | null>(null);
 
-  // Redirect to home if not authenticated or not admin
-  useEffect(() => {
-    if (!isLoading && (!isAuthenticated || !user?.isAdmin)) {
-      toast({
-        title: "Unauthorized",
-        description: "Admin access required. Redirecting...",
-        variant: "destructive",
+  // Fetch consultants
+  const { data: consultants = [] } = useQuery<ConsultantInterface[]>({
+    queryKey: ["/api/consultants"],
+  });
+
+  // Fetch hero images
+  const { data: heroImages = [] } = useQuery<HeroImageInterface[]>({
+    queryKey: ["/api/hero-images"],
+  });
+
+  // Consultant mutations
+  const createConsultantMutation = useMutation({
+    mutationFn: async (data: Omit<ConsultantInterface, "id">) => {
+      return apiRequest("/api/consultants", "POST", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
+      resetConsultantForm();
+      toast({ title: "Danışman başarıyla eklendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Danışman eklenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const updateConsultantMutation = useMutation({
+    mutationFn: async (data: ConsultantInterface) => {
+      return apiRequest(`/api/consultants/${data.id}`, "PUT", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
+      resetConsultantForm();
+      toast({ title: "Danışman başarıyla güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Danışman güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const deleteConsultantMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/consultants/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
+      toast({ title: "Danışman başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Danışman silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  // Hero image mutations
+  const createHeroImageMutation = useMutation({
+    mutationFn: async (data: Omit<HeroImageInterface, "id">) => {
+      return apiRequest("/api/hero-images", "POST", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      resetHeroImageForm();
+      toast({ title: "Görsel başarıyla eklendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Görsel eklenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const updateHeroImageMutation = useMutation({
+    mutationFn: async (data: HeroImageInterface) => {
+      return apiRequest(`/api/hero-images/${data.id}`, "PUT", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      resetHeroImageForm();
+      toast({ title: "Görsel başarıyla güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Görsel güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const deleteHeroImageMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/hero-images/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      toast({ title: "Görsel başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Görsel silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const resetConsultantForm = () => {
+    setConsultantForm({
+      name: "",
+      title: "",
+      phone: "",
+      email: "",
+      bio: "",
+      imageUrl: ""
+    });
+    setEditingConsultant(null);
+  };
+
+  const resetHeroImageForm = () => {
+    setHeroImageForm({
+      imageUrl: "",
+      title: "",
+      order: 1
+    });
+    setEditingHeroImage(null);
+  };
+
+  const handleConsultantSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingConsultant) {
+      updateConsultantMutation.mutate({
+        id: editingConsultant,
+        ...consultantForm
       });
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1000);
-      return;
+    } else {
+      createConsultantMutation.mutate(consultantForm);
     }
-  }, [isAuthenticated, isLoading, user, toast]);
+  };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
-  }
+  const handleHeroImageSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingHeroImage) {
+      updateHeroImageMutation.mutate({
+        id: editingHeroImage,
+        ...heroImageForm
+      });
+    } else {
+      createHeroImageMutation.mutate(heroImageForm);
+    }
+  };
 
-  if (!isAuthenticated || !user?.isAdmin) {
-    return null;
-  }
+  const editConsultant = (consultant: ConsultantInterface) => {
+    setConsultantForm({
+      name: consultant.name,
+      title: consultant.title,
+      phone: consultant.phone,
+      email: consultant.email,
+      bio: consultant.bio,
+      imageUrl: consultant.imageUrl || ""
+    });
+    setEditingConsultant(consultant.id);
+  };
+
+  const editHeroImage = (heroImage: HeroImageInterface) => {
+    setHeroImageForm({
+      imageUrl: heroImage.imageUrl,
+      title: heroImage.title || "",
+      order: heroImage.order
+    });
+    setEditingHeroImage(heroImage.id);
+  };
 
   return (
-    <div className="min-h-screen bg-black">
-      <AdminPanel onClose={() => window.location.href = "/"} />
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
+          <p className="text-gray-600">MVM Gayrimenkul yönetim paneli</p>
+        </div>
+
+        <Tabs defaultValue="consultants" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
+            <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
+          </TabsList>
+
+          {/* Consultants Tab */}
+          <TabsContent value="consultants" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingConsultant ? "Danışman Düzenle" : "Yeni Danışman Ekle"}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleConsultantSubmit} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <Input
+                      placeholder="Ad Soyad"
+                      value={consultantForm.name}
+                      onChange={(e) => setConsultantForm({...consultantForm, name: e.target.value})}
+                      required
+                    />
+                    <Input
+                      placeholder="Ünvan"
+                      value={consultantForm.title}
+                      onChange={(e) => setConsultantForm({...consultantForm, title: e.target.value})}
+                      required
+                    />
+                    <Input
+                      placeholder="Telefon"
+                      value={consultantForm.phone}
+                      onChange={(e) => setConsultantForm({...consultantForm, phone: e.target.value})}
+                      required
+                    />
+                    <Input
+                      placeholder="E-posta"
+                      type="email"
+                      value={consultantForm.email}
+                      onChange={(e) => setConsultantForm({...consultantForm, email: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <Input
+                    placeholder="Profil Resmi URL"
+                    value={consultantForm.imageUrl}
+                    onChange={(e) => setConsultantForm({...consultantForm, imageUrl: e.target.value})}
+                  />
+                  <Textarea
+                    placeholder="Biyografi"
+                    value={consultantForm.bio}
+                    onChange={(e) => setConsultantForm({...consultantForm, bio: e.target.value})}
+                    rows={3}
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={createConsultantMutation.isPending || updateConsultantMutation.isPending}>
+                      {editingConsultant ? "Güncelle" : "Ekle"}
+                    </Button>
+                    {editingConsultant && (
+                      <Button type="button" variant="outline" onClick={resetConsultantForm}>
+                        İptal
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Danışmanlar Listesi</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {consultants.map((consultant) => (
+                    <div key={consultant.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        {consultant.imageUrl && (
+                          <img src={consultant.imageUrl} alt={consultant.name} className="w-12 h-12 rounded-full object-cover" />
+                        )}
+                        <div>
+                          <h3 className="font-semibold">{consultant.name}</h3>
+                          <p className="text-sm text-gray-600">{consultant.title}</p>
+                          <p className="text-sm text-gray-500">{consultant.phone} • {consultant.email}</p>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline" onClick={() => editConsultant(consultant)}>
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="destructive" 
+                          onClick={() => deleteConsultantMutation.mutate(consultant.id)}
+                          disabled={deleteConsultantMutation.isPending}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Hero Images Tab */}
+          <TabsContent value="hero-images" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingHeroImage ? "Görsel Düzenle" : "Yeni Görsel Ekle"}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleHeroImageSubmit} className="space-y-4">
+                  <Input
+                    placeholder="Görsel URL"
+                    value={heroImageForm.imageUrl}
+                    onChange={(e) => setHeroImageForm({...heroImageForm, imageUrl: e.target.value})}
+                    required
+                  />
+                  <Input
+                    placeholder="Başlık (isteğe bağlı)"
+                    value={heroImageForm.title}
+                    onChange={(e) => setHeroImageForm({...heroImageForm, title: e.target.value})}
+                  />
+                  <Input
+                    placeholder="Sıra (1-10)"
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={heroImageForm.order}
+                    onChange={(e) => setHeroImageForm({...heroImageForm, order: parseInt(e.target.value)})}
+                    required
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={createHeroImageMutation.isPending || updateHeroImageMutation.isPending}>
+                      {editingHeroImage ? "Güncelle" : "Ekle"}
+                    </Button>
+                    {editingHeroImage && (
+                      <Button type="button" variant="outline" onClick={resetHeroImageForm}>
+                        İptal
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Ana Sayfa Görselleri</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {heroImages.sort((a, b) => a.order - b.order).map((image) => (
+                    <div key={image.id} className="border rounded-lg overflow-hidden">
+                      <img src={image.imageUrl} alt={image.title || "Hero Image"} className="w-full h-48 object-cover" />
+                      <div className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-semibold">Sıra: {image.order}</p>
+                            {image.title && <p className="text-sm text-gray-600">{image.title}</p>}
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button size="sm" variant="outline" onClick={() => editHeroImage(image)}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="destructive" 
+                              onClick={() => deleteHeroImageMutation.mutate(image.id)}
+                              disabled={deleteHeroImageMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }

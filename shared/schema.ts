@@ -54,13 +54,22 @@ export const properties = pgTable("properties", {
 
 export const consultants = pgTable("consultants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  firstName: varchar("first_name").notNull(),
-  lastName: varchar("last_name").notNull(),
+  name: varchar("name").notNull(),
+  title: varchar("title").notNull(),
   email: varchar("email").unique(),
   phone: varchar("phone"),
-  position: varchar("position"),
   bio: text("bio"),
   imageUrl: varchar("image_url"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const heroImages = pgTable("hero_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  imageUrl: varchar("image_url").notNull(),
+  title: varchar("title"),
+  order: integer("order").notNull().default(1),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -78,9 +87,17 @@ export const insertConsultantSchema = createInsertSchema(consultants).omit({
   updatedAt: true,
 });
 
+export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Property = typeof properties.$inferSelect;
 export type InsertProperty = z.infer<typeof insertPropertySchema>;
 export type Consultant = typeof consultants.$inferSelect;
 export type InsertConsultant = z.infer<typeof insertConsultantSchema>;
+export type HeroImage = typeof heroImages.$inferSelect;
+export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;

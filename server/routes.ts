@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPropertySchema, insertConsultantSchema } from "@shared/schema";
+import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -181,6 +181,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting consultant:", error);
       res.status(400).json({ message: "Failed to delete consultant" });
+    }
+  });
+
+  // Hero Images routes
+  app.get('/api/hero-images', async (req, res) => {
+    try {
+      const heroImages = await storage.getHeroImages();
+      res.json(heroImages);
+    } catch (error) {
+      console.error("Error fetching hero images:", error);
+      res.status(500).json({ message: "Failed to fetch hero images" });
+    }
+  });
+
+  app.post('/api/hero-images', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const validatedData = insertHeroImageSchema.parse(req.body);
+      const heroImage = await storage.createHeroImage(validatedData);
+      res.status(201).json(heroImage);
+    } catch (error) {
+      console.error("Error creating hero image:", error);
+      res.status(400).json({ message: "Failed to create hero image" });
+    }
+  });
+
+  app.put('/api/hero-images/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const validatedData = insertHeroImageSchema.partial().parse(req.body);
+      const heroImage = await storage.updateHeroImage(req.params.id, validatedData);
+      res.json(heroImage);
+    } catch (error) {
+      console.error("Error updating hero image:", error);
+      res.status(400).json({ message: "Failed to update hero image" });
+    }
+  });
+
+  app.delete('/api/hero-images/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await storage.deleteHeroImage(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting hero image:", error);
+      res.status(400).json({ message: "Failed to delete hero image" });
     }
   });
 
