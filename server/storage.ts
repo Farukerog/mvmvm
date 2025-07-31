@@ -13,7 +13,7 @@ import {
   type InsertHeroImage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, gte, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -107,11 +107,46 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createConsultant(consultant: InsertConsultant): Promise<Consultant> {
+    // Tüm danışmanları al ve pozisyon çakışmasını kontrol et
+    const allConsultants = await db.select().from(consultants);
+    
+    // Belirtilen pozisyon ve sonrasındaki tüm danışmanları 1 pozisyon ileri kaydır
+    const toUpdate = allConsultants.filter(c => c.position >= consultant.position);
+    
+    for (const cons of toUpdate) {
+      await db
+        .update(consultants)
+        .set({ position: cons.position + 1 })
+        .where(eq(consultants.id, cons.id));
+    }
+
     const [newConsultant] = await db.insert(consultants).values(consultant).returning();
     return newConsultant;
   }
 
   async updateConsultant(id: string, consultant: Partial<InsertConsultant>): Promise<Consultant> {
+    // Eğer pozisyon güncelleniyor ise çakışma kontrolü yap
+    if (consultant.position !== undefined) {
+      const currentConsultant = await this.getConsultant(id);
+      
+      if (currentConsultant && currentConsultant.position !== consultant.position) {
+        // Tüm danışmanları al
+        const allConsultants = await db.select().from(consultants);
+        
+        // Yeni pozisyon ve sonrasındaki danışmanları 1 pozisyon ileri kaydır (kendisi hariç)
+        const toUpdate = allConsultants.filter(c => 
+          c.position >= consultant.position && c.id !== id
+        );
+        
+        for (const cons of toUpdate) {
+          await db
+            .update(consultants)
+            .set({ position: cons.position + 1 })
+            .where(eq(consultants.id, cons.id));
+        }
+      }
+    }
+
     const [updatedConsultant] = await db
       .update(consultants)
       .set({ ...consultant, updatedAt: new Date() })

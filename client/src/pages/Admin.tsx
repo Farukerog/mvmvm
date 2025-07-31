@@ -492,7 +492,7 @@ export default function Admin() {
                       min="0"
                       className="w-32"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Düşük sayılar önce görünür (0, 1, 2...)</p>
+                    <p className="text-xs text-gray-500 mt-1">Düşük sayılar önce görünür. Aynı pozisyon varsa otomatik kaydırılır.</p>
                   </div>
                   <div className="flex gap-2">
                     <Button 
