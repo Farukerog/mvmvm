@@ -1,0 +1,118 @@
+import {
+  users,
+  properties,
+  consultants,
+  type User,
+  type UpsertUser,
+  type Property,
+  type InsertProperty,
+  type Consultant,
+  type InsertConsultant,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
+
+// Interface for storage operations
+export interface IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Property operations
+  getProperties(): Promise<Property[]>;
+  getProperty(id: string): Promise<Property | undefined>;
+  createProperty(property: InsertProperty): Promise<Property>;
+  updateProperty(id: string, property: Partial<InsertProperty>): Promise<Property>;
+  deleteProperty(id: string): Promise<void>;
+  
+  // Consultant operations
+  getConsultants(): Promise<Consultant[]>;
+  getConsultant(id: string): Promise<Consultant | undefined>;
+  createConsultant(consultant: InsertConsultant): Promise<Consultant>;
+  updateConsultant(id: string, consultant: Partial<InsertConsultant>): Promise<Consultant>;
+  deleteConsultant(id: string): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Property operations
+  async getProperties(): Promise<Property[]> {
+    return await db.select().from(properties).orderBy(desc(properties.createdAt));
+  }
+
+  async getProperty(id: string): Promise<Property | undefined> {
+    const [property] = await db.select().from(properties).where(eq(properties.id, id));
+    return property;
+  }
+
+  async createProperty(property: InsertProperty): Promise<Property> {
+    const [newProperty] = await db.insert(properties).values(property).returning();
+    return newProperty;
+  }
+
+  async updateProperty(id: string, property: Partial<InsertProperty>): Promise<Property> {
+    const [updatedProperty] = await db
+      .update(properties)
+      .set({ ...property, updatedAt: new Date() })
+      .where(eq(properties.id, id))
+      .returning();
+    return updatedProperty;
+  }
+
+  async deleteProperty(id: string): Promise<void> {
+    await db.delete(properties).where(eq(properties.id, id));
+  }
+
+  // Consultant operations
+  async getConsultants(): Promise<Consultant[]> {
+    return await db.select().from(consultants).orderBy(desc(consultants.createdAt));
+  }
+
+  async getConsultant(id: string): Promise<Consultant | undefined> {
+    const [consultant] = await db.select().from(consultants).where(eq(consultants.id, id));
+    return consultant;
+  }
+
+  async createConsultant(consultant: InsertConsultant): Promise<Consultant> {
+    const [newConsultant] = await db.insert(consultants).values(consultant).returning();
+    return newConsultant;
+  }
+
+  async updateConsultant(id: string, consultant: Partial<InsertConsultant>): Promise<Consultant> {
+    const [updatedConsultant] = await db
+      .update(consultants)
+      .set({ ...consultant, updatedAt: new Date() })
+      .where(eq(consultants.id, id))
+      .returning();
+    return updatedConsultant;
+  }
+
+  async deleteConsultant(id: string): Promise<void> {
+    await db.delete(consultants).where(eq(consultants.id, id));
+  }
+}
+
+export const storage = new DatabaseStorage();

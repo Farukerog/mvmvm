@@ -1,0 +1,108 @@
+# Overview
+
+This repository contains a full-stack real estate application built for MVM Gayrimenkul (a Turkish real estate company). The application is a modern web platform that showcases property listings, company information, and includes an admin panel for content management. It features a React frontend with TypeScript, an Express.js backend, PostgreSQL database with Drizzle ORM, and implements Replit authentication.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **UI Library**: shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom MVM brand colors (yellow/black theme)
+- **State Management**: TanStack Query (React Query) for server state
+- **Routing**: Wouter for client-side routing
+- **Form Handling**: React Hook Form with Zod validation
+
+## Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Replit Auth with OpenID Connect
+- **File Upload**: Multer for image handling
+- **Session Management**: Express sessions with PostgreSQL store
+
+## Build System
+- **Bundler**: Vite for frontend development and building
+- **Module System**: ES Modules throughout
+- **Development**: Hot module replacement with Vite dev server
+- **Production**: ESBuild for server bundling
+
+# Key Components
+
+## Database Schema
+- **Users Table**: Stores user authentication data (required for Replit Auth)
+- **Properties Table**: Real estate listings with details like price, location, area, type, and images
+- **Consultants Table**: Team member profiles with contact information and bios
+- **Sessions Table**: Session storage for authentication (required for Replit Auth)
+
+## Authentication Flow
+- Uses Replit's OpenID Connect provider
+- Session-based authentication with PostgreSQL session store
+- Admin role system for content management access
+- Automatic user creation/updates on login
+
+## File Management
+- Image uploads handled through Multer
+- File size limit of 5MB
+- Supports JPEG, PNG, and WebP formats
+- Images stored in uploads directory
+
+## Admin Features
+- Hidden admin panel accessible via Ctrl+Shift+A for admin users
+- CRUD operations for properties and consultants
+- Form validation with real-time feedback
+- Image upload capability for listings and profiles
+
+# Data Flow
+
+1. **Public Access**: Landing page displays company information and property listings
+2. **Authentication**: Users can log in via Replit Auth
+3. **Content Management**: Admin users can access management panel to create/edit content
+4. **Data Persistence**: All changes are stored in PostgreSQL database
+5. **Real-time Updates**: React Query manages cache invalidation for immediate UI updates
+
+# External Dependencies
+
+## Core Technologies
+- **@neondatabase/serverless**: PostgreSQL connection pooling
+- **drizzle-orm**: Type-safe database operations
+- **@tanstack/react-query**: Server state management
+- **@radix-ui/***: Accessible UI components
+- **wouter**: Lightweight routing
+
+## Development Tools
+- **tsx**: TypeScript execution for development
+- **vite**: Development server and build tool
+- **@replit/vite-plugin-***: Replit-specific development plugins
+
+## Authentication
+- **openid-client**: OpenID Connect client implementation
+- **passport**: Authentication middleware
+- **connect-pg-simple**: PostgreSQL session store
+
+# Deployment Strategy
+
+## Development Environment
+- Uses Vite dev server with HMR
+- Replit-specific plugins for development experience
+- Environment variables for database connection
+
+## Production Build
+- Frontend built with Vite to `dist/public`
+- Backend bundled with ESBuild to `dist/index.js`
+- Static file serving in production mode
+
+## Database Management
+- Drizzle migrations stored in `migrations/` directory
+- Schema defined in `shared/schema.ts`
+- Push-based deployment with `db:push` command
+
+## Environment Configuration
+- `DATABASE_URL`: PostgreSQL connection string
+- `SESSION_SECRET`: Session encryption key
+- `REPL_ID`: Replit environment identifier
+- `ISSUER_URL`: OpenID Connect provider URL
+
+The application follows a monorepo structure with shared types between client and server, ensuring type safety across the full stack. The authentication system is tightly integrated with Replit's platform, making it ideal for deployment in the Replit environment.
