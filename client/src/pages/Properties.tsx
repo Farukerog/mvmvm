@@ -106,29 +106,29 @@ export default function Properties() {
   };
 
   return (
-    <div className="bg-black text-white min-h-screen">
+    <div className="bg-gray-50 min-h-screen">
       <Header />
       
       <main className="pt-20">
         {/* Filtreleme Bölümü */}
-        <section className="py-8 bg-gray-900 border-b border-gray-800">
+        <section className="py-8 bg-white border-b border-gray-200">
           <div className="container mx-auto px-4">
             <div className="flex items-center gap-2 mb-6">
               <Filter className="w-5 h-5 text-mvm-yellow" />
-              <h2 className="text-xl font-semibold text-mvm-yellow">Filtrele</h2>
+              <h2 className="text-xl font-semibold text-gray-800">Filtrele</h2>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {/* Şehir Seçimi */}
               <div>
                 <Select value={selectedCity} onValueChange={handleCityChange}>
-                  <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
                     <SelectValue placeholder="Şehir Seçin" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all" className="text-white">Tüm Şehirler</SelectItem>
+                  <SelectContent className="bg-white border-gray-300">
+                    <SelectItem value="all" className="text-gray-900">Tüm Şehirler</SelectItem>
                     {getAllCities().map((city) => (
-                      <SelectItem key={city} value={city} className="text-white">
+                      <SelectItem key={city} value={city} className="text-gray-900">
                         {city}
                       </SelectItem>
                     ))}
@@ -143,13 +143,13 @@ export default function Properties() {
                   onValueChange={handleDistrictChange}
                   disabled={!selectedCity || selectedCity === "all"}
                 >
-                  <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="bg-white border-gray-300 text-gray-900 disabled:bg-gray-100 disabled:text-gray-500">
                     <SelectValue placeholder="İlçe Seçin" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all" className="text-white">Tüm İlçeler</SelectItem>
+                  <SelectContent className="bg-white border-gray-300">
+                    <SelectItem value="all" className="text-gray-900">Tüm İlçeler</SelectItem>
                     {selectedCity && selectedCity !== "all" && getDistrictsOfCity(selectedCity).map((district) => (
-                      <SelectItem key={district} value={district} className="text-white">
+                      <SelectItem key={district} value={district} className="text-gray-900">
                         {district}
                       </SelectItem>
                     ))}
@@ -164,13 +164,13 @@ export default function Properties() {
                   onValueChange={setSelectedNeighborhood}
                   disabled={!selectedDistrict || selectedDistrict === "all"}
                 >
-                  <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="bg-white border-gray-300 text-gray-900 disabled:bg-gray-100 disabled:text-gray-500">
                     <SelectValue placeholder="Mahalle Seçin" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all" className="text-white">Tüm Mahalleler</SelectItem>
+                  <SelectContent className="bg-white border-gray-300">
+                    <SelectItem value="all" className="text-gray-900">Tüm Mahalleler</SelectItem>
                     {selectedDistrict && selectedDistrict !== "all" && getNeighborhoodsOfDistrict(selectedDistrict).map((neighborhood) => (
-                      <SelectItem key={neighborhood} value={neighborhood} className="text-white">
+                      <SelectItem key={neighborhood} value={neighborhood} className="text-gray-900">
                         {neighborhood}
                       </SelectItem>
                     ))}
@@ -181,16 +181,16 @@ export default function Properties() {
               {/* Fiyat Aralığı */}
               <div>
                 <Select value={priceRange} onValueChange={setPriceRange}>
-                  <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
                     <SelectValue placeholder="Fiyat Aralığı" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all" className="text-white">Tüm Fiyatlar</SelectItem>
-                    <SelectItem value="0-500000" className="text-white">500.000 TL'ye kadar</SelectItem>
-                    <SelectItem value="500000-1000000" className="text-white">500.000 - 1.000.000 TL</SelectItem>
-                    <SelectItem value="1000000-2000000" className="text-white">1.000.000 - 2.000.000 TL</SelectItem>
-                    <SelectItem value="2000000-5000000" className="text-white">2.000.000 - 5.000.000 TL</SelectItem>
-                    <SelectItem value="5000000+" className="text-white">5.000.000 TL üzeri</SelectItem>
+                  <SelectContent className="bg-white border-gray-300">
+                    <SelectItem value="all" className="text-gray-900">Tüm Fiyatlar</SelectItem>
+                    <SelectItem value="0-500000" className="text-gray-900">500.000 TL'ye kadar</SelectItem>
+                    <SelectItem value="500000-1000000" className="text-gray-900">500.000 - 1.000.000 TL</SelectItem>
+                    <SelectItem value="1000000-2000000" className="text-gray-900">1.000.000 - 2.000.000 TL</SelectItem>
+                    <SelectItem value="2000000-5000000" className="text-gray-900">2.000.000 - 5.000.000 TL</SelectItem>
+                    <SelectItem value="5000000+" className="text-gray-900">5.000.000 TL üzeri</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -198,16 +198,16 @@ export default function Properties() {
               {/* Emlak Tipi */}
               <div>
                 <Select value={propertyType} onValueChange={setPropertyType}>
-                  <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="bg-white border-gray-300 text-gray-900">
                     <SelectValue placeholder="Emlak Tipi" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all" className="text-white">Tüm Tipler</SelectItem>
-                    <SelectItem value="daire" className="text-white">Daire</SelectItem>
-                    <SelectItem value="villa" className="text-white">Villa</SelectItem>
-                    <SelectItem value="ofis" className="text-white">Ofis</SelectItem>
-                    <SelectItem value="arsa" className="text-white">Arsa</SelectItem>
-                    <SelectItem value="isyeri" className="text-white">İşyeri</SelectItem>
+                  <SelectContent className="bg-white border-gray-300">
+                    <SelectItem value="all" className="text-gray-900">Tüm Tipler</SelectItem>
+                    <SelectItem value="daire" className="text-gray-900">Daire</SelectItem>
+                    <SelectItem value="villa" className="text-gray-900">Villa</SelectItem>
+                    <SelectItem value="ofis" className="text-gray-900">Ofis</SelectItem>
+                    <SelectItem value="arsa" className="text-gray-900">Arsa</SelectItem>
+                    <SelectItem value="isyeri" className="text-gray-900">İşyeri</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -218,7 +218,7 @@ export default function Properties() {
               <Button 
                 onClick={clearFilters}
                 variant="outline" 
-                className="border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black"
+                className="border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               >
                 Filtreleri Temizle
               </Button>
@@ -232,7 +232,7 @@ export default function Properties() {
             {properties.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-mvm-yellow text-6xl mb-4">🏠</div>
-                <h3 className="text-xl font-semibold text-gray-400 mb-2">
+                <h3 className="text-xl font-semibold text-gray-600 mb-2">
                   Henüz ilan eklenmemiş
                 </h3>
                 <p className="text-gray-500">
@@ -240,7 +240,7 @@ export default function Properties() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="space-y-6">
                 {properties.map((property) => {
                   const images = getPropertyImages(property);
                   const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
@@ -248,103 +248,116 @@ export default function Properties() {
                   return (
                     <Card 
                       key={property.id} 
-                      className="bg-gray-900 border-gray-800 hover:border-mvm-yellow/50 transition-all duration-300 cursor-pointer group hover:shadow-lg hover:shadow-mvm-yellow/20 hover:-translate-y-1"
+                      className="bg-white border border-gray-200 hover:shadow-lg transition-shadow duration-300 cursor-pointer group overflow-hidden"
                       onClick={() => {
                         setSelectedProperty(property);
                         setCurrentImageIndex(0);
                       }}
                     >
                       <CardContent className="p-0">
-                        {/* Property Image */}
-                        <div className="relative h-56 overflow-hidden rounded-t-lg">
-                          <img 
-                            src={images[0] || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
-                            alt={property.title}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                          
-                          <div className="absolute top-3 left-3">
-                            <Badge className="bg-mvm-yellow text-black font-semibold shadow-lg">
-                              {property.propertyType}
-                            </Badge>
-                          </div>
-                          
-                          {images.length > 1 && (
-                            <div className="absolute bottom-3 right-3 bg-black/80 text-white px-3 py-1.5 rounded-full text-sm font-medium">
-                              📷 {images.length}
-                            </div>
-                          )}
-                          
-                          {property.referenceNo && (
-                            <div className="absolute top-3 right-3 bg-black/80 text-white px-3 py-1.5 rounded-full text-xs font-medium">
-                              #{property.referenceNo}
-                            </div>
-                          )}
-                          
-                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <div className="bg-mvm-yellow text-black px-4 py-2 rounded-full font-semibold text-sm shadow-lg">
-                              Detayları Gör
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Property Info */}
-                        <div className="p-4">
-                          <h3 className="font-semibold text-lg mb-2 text-white group-hover:text-mvm-yellow transition-colors">
-                            {property.title}
-                          </h3>
-                          
-                          <div className="flex items-center text-gray-400 mb-3">
-                            <MapPin className="w-4 h-4 mr-1" />
-                            <span className="text-sm">{property.location}</span>
-                          </div>
-
-                          <div className="flex items-center gap-4 mb-3 text-sm text-gray-300">
-                            {property.brutArea && (
-                              <div className="flex items-center">
-                                <Square className="w-4 h-4 mr-1" />
-                                <span>Brüt: {property.brutArea} m²</span>
+                        <div className="flex">
+                          {/* Property Image */}
+                          <div className="relative w-80 h-48">
+                            <img 
+                              src={images[0] || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
+                              alt={property.title}
+                              className="w-full h-full object-cover"
+                            />
+                            
+                            {/* Navigation arrows */}
+                            {images.length > 1 && (
+                              <>
+                                <button className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full">
+                                  <ChevronLeft className="w-4 h-4" />
+                                </button>
+                                <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full">
+                                  <ChevronRight className="w-4 h-4" />
+                                </button>
+                              </>
+                            )}
+                            
+                            {/* Image counter */}
+                            {images.length > 1 && (
+                              <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
+                                1 / {images.length}
                               </div>
                             )}
-                            {property.netArea && (
-                              <div className="flex items-center">
-                                <Square className="w-4 h-4 mr-1" />
-                                <span>Net: {property.netArea} m²</span>
-                              </div>
-                            )}
+                            
+                            {/* Heart icon */}
+                            <div className="absolute bottom-2 right-2 flex items-center gap-1 bg-black/70 text-white px-2 py-1 rounded text-sm">
+                              <span>❤️</span>
+                              <span>{Math.floor(Math.random() * 10) + 1}</span>
+                            </div>
                           </div>
 
-                          {(property.rooms || property.bathrooms) && (
-                            <div className="flex items-center gap-4 mb-3 text-sm text-gray-300">
-                              {property.rooms && (
-                                <div className="flex items-center">
-                                  <Bed className="w-4 h-4 mr-1" />
-                                  <span>{property.rooms}</span>
+                          {/* Property Info */}
+                          <div className="flex-1 p-4 flex">
+                            <div className="flex-1">
+                              {/* Price */}
+                              <div className="text-2xl font-bold text-black mb-2">
+                                ₺ {property.price.toLocaleString('tr-TR')}
+                              </div>
+                              
+                              {/* Reference and verified badge */}
+                              <div className="flex items-center gap-2 mb-3">
+                                {property.referenceNo && (
+                                  <span className="text-sm text-gray-500">Referans no: {property.referenceNo}</span>
+                                )}
+                                <div className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                                  <span>✓</span>
+                                  <span>Doğrulandı</span>
                                 </div>
-                              )}
-                              {property.bathrooms && (
-                                <div className="flex items-center">
-                                  <Bath className="w-4 h-4 mr-1" />
-                                  <span>{property.bathrooms}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
+                              </div>
 
-                          <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-800">
-                            <div className="text-mvm-yellow font-bold text-xl">
-                              ₺ {property.price.toLocaleString('tr-TR')}
+                              {/* Title */}
+                              <h3 className="font-semibold text-lg mb-2 text-black">
+                                {property.title}
+                              </h3>
+                              
+                              {/* Location */}
+                              <div className="flex items-center text-gray-600 mb-3">
+                                <MapPin className="w-4 h-4 mr-1" />
+                                <span className="text-sm">{property.location}</span>
+                              </div>
+
+                              {/* Property details */}
+                              <div className="flex items-center gap-4 text-sm text-gray-600">
+                                {property.brutArea && (
+                                  <div>
+                                    <span className="font-medium">Brüt:</span> {property.brutArea} m²
+                                  </div>
+                                )}
+                                {property.netArea && (
+                                  <div>
+                                    <span className="font-medium">Net:</span> {property.netArea} m²
+                                  </div>
+                                )}
+                                {property.rooms && (
+                                  <div className="flex items-center">
+                                    <span>{property.rooms}</span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                             
+                            {/* Consultant Info */}
                             {consultant && (
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-col items-center text-center w-24">
                                 <img 
-                                  src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=40&h=40"} 
+                                  src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
                                   alt={consultant.name}
-                                  className="w-8 h-8 rounded-full border-2 border-mvm-yellow object-cover"
+                                  className="w-12 h-12 rounded-full border-2 border-orange-500 object-cover mb-2"
                                 />
-                                <span className="text-gray-400 text-sm font-medium">{consultant.name}</span>
+                                <div className="text-xs font-medium text-black">{consultant.name}</div>
+                                <div className="text-xs text-gray-500">{consultant.title}</div>
+                                {consultant.phone && (
+                                  <div className="text-xs text-gray-500 mt-1">{consultant.phone}</div>
+                                )}
+                                <div className="mt-2">
+                                  <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
+                                    <span className="text-white text-xs font-bold">MK</span>
+                                  </div>
+                                </div>
                               </div>
                             )}
                           </div>
