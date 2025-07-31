@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, Edit, Plus, Upload, X, Lock } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, Home, Bath, Square } from "lucide-react";
+import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
   id: string;
@@ -25,6 +26,25 @@ interface HeroImageInterface {
   imageUrl: string;
   title?: string;
   order: number;
+}
+
+interface PropertyInterface {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  location: string;
+  brutArea: number;
+  netArea: number;
+  propertyType: string;
+  status: string;
+  imageUrl?: string;
+  images?: string[];
+  consultantId?: string;
+  rooms?: number;
+  bathrooms?: number;
+  referenceNo?: string;
+  consultant?: ConsultantInterface;
 }
 
 export default function Admin() {
@@ -53,6 +73,10 @@ export default function Admin() {
   const [consultantImagePreview, setConsultantImagePreview] = useState<string | null>(null);
   const [uploadingConsultantImage, setUploadingConsultantImage] = useState(false);
   
+  // Property form state
+  const [showPropertyForm, setShowPropertyForm] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<PropertyInterface | null>(null);
+
   // Hero image form state
   const [heroImageForm, setHeroImageForm] = useState({
     imageUrl: "",
@@ -72,6 +96,11 @@ export default function Admin() {
   // Fetch consultants
   const { data: consultants = [] } = useQuery<ConsultantInterface[]>({
     queryKey: ["/api/consultants"],
+  });
+
+  // Fetch properties
+  const { data: properties = [] } = useQuery<PropertyInterface[]>({
+    queryKey: ["/api/properties"],
   });
 
   // Fetch hero images
@@ -168,6 +197,21 @@ export default function Admin() {
     },
     onError: () => {
       toast({ title: "Hata", description: "Danışman silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  // Property mutations
+  const deletePropertyMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/properties/${id}`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({ title: "İlan başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "İlan silinirken hata oluştu", variant: "destructive" });
     },
   });
 
@@ -286,6 +330,46 @@ export default function Admin() {
     setEditingHeroImage(heroImage.id);
   };
 
+  // Property helper functions
+  const openPropertyForm = (property?: PropertyInterface) => {
+    setEditingProperty(property || null);
+    setShowPropertyForm(true);
+  };
+
+  const closePropertyForm = () => {
+    setShowPropertyForm(false);
+    setEditingProperty(null);
+  };
+
+  const getPropertyTypeText = (type: string) => {
+    const types: { [key: string]: string } = {
+      apartment: "Daire",
+      house: "Ev", 
+      office: "Ofis",
+      land: "Arsa",
+      commercial: "Ticari"
+    };
+    return types[type] || type;
+  };
+
+  const getStatusText = (status: string) => {
+    const statuses: { [key: string]: string } = {
+      active: "Aktif",
+      sold: "Satıldı",
+      rented: "Kiralandı", 
+      pending: "Beklemede"
+    };
+    return statuses[status] || status;
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('tr-TR', {
+      style: 'currency',
+      currency: 'TRY',
+      minimumFractionDigits: 0
+    }).format(price);
+  };
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (loginForm.username === "mvmgayrimenkul" && loginForm.password === "mvmmvm123") {
@@ -390,11 +474,131 @@ export default function Admin() {
           </Button>
         </div>
 
-        <Tabs defaultValue="consultants" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
+        <Tabs defaultValue="properties" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="properties">İlanlar</TabsTrigger>
             <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
             <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
           </TabsList>
+
+          {/* Properties Tab */}
+          <TabsContent value="properties" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold">İlan Yönetimi</h2>
+              <Button 
+                onClick={() => openPropertyForm()}
+                className="bg-mvm-yellow text-black hover:bg-yellow-500"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Yeni İlan Ekle
+              </Button>
+            </div>
+
+            <div className="grid gap-4">
+              {properties.map((property) => {
+                const consultant = consultants.find(c => c.id === property.consultantId);
+                return (
+                  <Card key={property.id} className="border-l-4 border-l-mvm-yellow">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start">
+                        <div className="flex gap-4 flex-1">
+                          {property.imageUrl && (
+                            <img 
+                              src={property.imageUrl} 
+                              alt={property.title}
+                              className="w-24 h-24 object-cover rounded-lg"
+                            />
+                          )}
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h3 className="font-semibold text-lg">{property.title}</h3>
+                              <span className={`px-2 py-1 rounded text-xs font-medium ${
+                                property.status === 'active' ? 'bg-green-100 text-green-800' :
+                                property.status === 'sold' ? 'bg-red-100 text-red-800' :
+                                property.status === 'rented' ? 'bg-blue-100 text-blue-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {getStatusText(property.status)}
+                              </span>
+                            </div>
+                            
+                            <p className="text-gray-600 mb-2 line-clamp-2">{property.description}</p>
+                            
+                            <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-2">
+                              <div className="flex items-center gap-1">
+                                <span className="font-medium text-lg text-mvm-yellow">{formatPrice(property.price)}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Square className="w-4 h-4" />
+                                {property.brutArea}m² / {property.netArea}m²
+                              </div>
+                              {property.rooms && (
+                                <div className="flex items-center gap-1">
+                                  <Home className="w-4 h-4" />
+                                  {property.rooms} oda
+                                </div>
+                              )}
+                              {property.bathrooms && (
+                                <div className="flex items-center gap-1">
+                                  <Bath className="w-4 h-4" />
+                                  {property.bathrooms} banyo
+                                </div>
+                              )}
+                              <span>{getPropertyTypeText(property.propertyType)}</span>
+                              <span>{property.location}</span>
+                              {property.referenceNo && <span>Ref: {property.referenceNo}</span>}
+                            </div>
+
+                            {consultant && (
+                              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                                {consultant.imageUrl && (
+                                  <img 
+                                    src={consultant.imageUrl}
+                                    alt={consultant.name}
+                                    className="w-8 h-8 rounded-full object-cover"
+                                  />
+                                )}
+                                <div>
+                                  <p className="text-sm font-medium">{consultant.name}</p>
+                                  <p className="text-xs text-gray-500">{consultant.title}</p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openPropertyForm(property)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => deletePropertyMutation.mutate(property.id)}
+                            className="text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+              
+              {properties.length === 0 && (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <p className="text-gray-500">Henüz hiç ilan eklenmemiş.</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
 
           {/* Consultants Tab */}
           <TabsContent value="consultants" className="space-y-6">
@@ -632,6 +836,14 @@ export default function Admin() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Property Form Modal */}
+      {showPropertyForm && (
+        <PropertyForm 
+          property={editingProperty} 
+          onClose={closePropertyForm}
+        />
+      )}
     </div>
   );
 }
