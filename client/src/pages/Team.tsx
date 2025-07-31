@@ -72,66 +72,69 @@ export default function Team() {
                 {consultants.map((consultant, index) => (
                   <div key={consultant.id} className="group relative">
                     {/* MVM Style Consultant Card */}
-                    <div className="relative w-80 h-96 bg-gradient-to-br from-yellow-400 via-yellow-300 to-yellow-500 rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
-                      {/* MVM Logo */}
-                      <div className="absolute top-6 left-6 z-10">
-                        <div className="bg-black px-4 py-2 rounded-lg">
-                          <span className="text-white font-bold text-lg">MVM</span>
-                          <div className="text-white text-xs font-medium">gayrimenkul</div>
-                        </div>
-                      </div>
-
-                      {/* Profile Image */}
-                      <div className="relative mt-16 mx-6">
-                        <div className="w-full h-48 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-800 to-black">
-                          {consultant.imageUrl ? (
-                            <img
-                              src={consultant.imageUrl}
-                              alt={consultant.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <User className="w-16 h-16 text-gray-400" />
+                    <div className="relative w-80 h-[520px] bg-white rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
+                      {/* Admin Uploaded Card Background Image */}
+                      <div className="relative w-full h-full">
+                        {consultant.imageUrl ? (
+                          <img
+                            src={consultant.imageUrl}
+                            alt={consultant.name}
+                            className="w-full h-full object-cover rounded-3xl"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-yellow-400 via-yellow-300 to-yellow-500 rounded-3xl flex flex-col">
+                            {/* Default MVM Logo */}
+                            <div className="absolute top-6 left-6 z-10">
+                              <div className="bg-black px-4 py-2 rounded-lg">
+                                <span className="text-white font-bold text-lg">MVM</span>
+                                <div className="text-white text-xs font-medium">gayrimenkul</div>
+                              </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
 
-                      {/* Content Section */}
-                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/95 to-transparent p-6 text-white">
-                        {/* Name */}
-                        <h3 className="text-xl font-bold mb-1 text-center">
-                          {consultant.name.toUpperCase()}
-                        </h3>
+                            {/* Default Profile Placeholder */}
+                            <div className="flex-1 flex items-center justify-center mt-16 mx-6">
+                              <div className="w-full h-48 rounded-2xl bg-gradient-to-br from-gray-800 to-black flex items-center justify-center">
+                                <User className="w-16 h-16 text-gray-400" />
+                              </div>
+                            </div>
 
-                        {/* Title */}
-                        <p className="text-gray-300 text-sm text-center mb-4">
-                          {consultant.title}
-                        </p>
+                            {/* Default Content Section */}
+                            <div className="bg-gradient-to-t from-black via-black/95 to-transparent p-6 text-white">
+                              {/* Name */}
+                              <h3 className="text-xl font-bold mb-1 text-center">
+                                {consultant.name.toUpperCase()}
+                              </h3>
 
-                        {/* Contact Info */}
-                        <div className="space-y-2">
-                          {consultant.phone && (
-                            <div className="text-center">
-                              <p className="text-white font-bold text-lg">
-                                {consultant.phone}
+                              {/* Title */}
+                              <p className="text-gray-300 text-sm text-center mb-4">
+                                {consultant.title}
                               </p>
-                            </div>
-                          )}
-                          
-                          {consultant.email && (
-                            <div className="text-center">
-                              <p className="text-gray-300 text-sm">
-                                {consultant.email}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
 
-                      {/* Decorative corner element */}
-                      <div className="absolute bottom-4 right-4 w-8 h-8 border-2 border-yellow-400 rounded transform rotate-45"></div>
+                              {/* Contact Info */}
+                              <div className="space-y-2">
+                                {consultant.phone && (
+                                  <div className="text-center">
+                                    <p className="text-white font-bold text-lg">
+                                      {consultant.phone}
+                                    </p>
+                                  </div>
+                                )}
+                                
+                                {consultant.email && (
+                                  <div className="text-center">
+                                    <p className="text-gray-300 text-sm">
+                                      {consultant.email}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Decorative corner element */}
+                            <div className="absolute bottom-4 right-4 w-8 h-8 border-2 border-yellow-400 rounded transform rotate-45"></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
