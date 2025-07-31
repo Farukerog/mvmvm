@@ -346,7 +346,11 @@ export default function Properties() {
                   return (
                     <Card 
                       key={property.id} 
-                      className="bg-white border border-gray-200 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
+                      className="border border-gray-200 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23404040' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='m0 40h40v-40h-40z'/%3E%3Cpath d='m20 0c11.046 0 20 8.954 20 20s-8.954 20-20 20-20-8.954-20-20 8.954-20 20-20zm0 2c-9.941 0-18 8.059-18 18s8.059 18 18 18 18-8.059 18-18-8.059-18-18-18z'/%3E%3C/g%3E%3C/svg%3E")`,
+                        backgroundColor: "#1a1a1a"
+                      }}
                       onClick={() => setLocation(`/property/${property.id}`)}
                     >
                       <CardContent className="p-0">
@@ -411,34 +415,34 @@ export default function Properties() {
                           <div className="flex-1 p-4 flex">
                             <div className="flex-1">
                               {/* Price */}
-                              <div className="text-2xl font-bold text-black mb-2">
+                              <div className="text-2xl font-bold text-mvm-yellow mb-2">
                                 ₺ {property.price.toLocaleString('tr-TR')}
                               </div>
                               
                               {/* Reference and verified badge */}
                               <div className="flex items-center gap-2 mb-3">
                                 {property.referenceNo && (
-                                  <span className="text-sm text-gray-500">Referans no: {property.referenceNo}</span>
+                                  <span className="text-sm text-gray-300">Referans no: {property.referenceNo}</span>
                                 )}
-                                <div className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                                <div className="bg-green-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                                   <span>✓</span>
                                   <span>Doğrulandı</span>
                                 </div>
                               </div>
 
                               {/* Title */}
-                              <h3 className="font-semibold text-lg mb-2 text-black">
+                              <h3 className="font-semibold text-lg mb-2 text-white">
                                 {property.title}
                               </h3>
                               
                               {/* Location */}
-                              <div className="flex items-center text-gray-600 mb-3">
+                              <div className="flex items-center text-gray-300 mb-3">
                                 <MapPin className="w-4 h-4 mr-1" />
                                 <span className="text-sm">{property.location}</span>
                               </div>
 
                               {/* Property details */}
-                              <div className="flex items-center gap-4 text-sm text-gray-600">
+                              <div className="flex items-center gap-4 text-sm text-gray-300">
                                 {property.brutArea && (
                                   <div>
                                     <span className="font-medium">Brüt:</span> {property.brutArea} m²
@@ -463,16 +467,16 @@ export default function Properties() {
                                 <img 
                                   src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
                                   alt={consultant.name}
-                                  className="w-12 h-12 rounded-full border-2 border-orange-500 object-cover mb-2"
+                                  className="w-12 h-12 rounded-full border-2 border-mvm-yellow object-cover mb-2"
                                 />
-                                <div className="text-xs font-medium text-black">{consultant.name}</div>
-                                <div className="text-xs text-gray-500">{consultant.title}</div>
+                                <div className="text-xs font-medium text-white">{consultant.name}</div>
+                                <div className="text-xs text-gray-300">{consultant.title}</div>
                                 {consultant.phone && (
-                                  <div className="text-xs text-gray-500 mt-1">{consultant.phone}</div>
+                                  <div className="text-xs text-gray-300 mt-1">{consultant.phone}</div>
                                 )}
                                 <div className="mt-2">
-                                  <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
-                                    <span className="text-white text-xs font-bold">MK</span>
+                                  <div className="w-8 h-8 bg-mvm-yellow rounded flex items-center justify-center">
+                                    <span className="text-black text-xs font-bold">MK</span>
                                   </div>
                                 </div>
                               </div>
