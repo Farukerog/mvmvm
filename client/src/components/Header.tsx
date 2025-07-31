@@ -54,21 +54,20 @@ export default function Header() {
             </div>
 
             <div className="flex items-center">
-              <Button 
-                className="bg-black text-yellow-400 hover:bg-gray-800 font-bold text-base px-8 py-3 mr-8 relative overflow-hidden group animate-pulse hover:animate-none transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl rounded-lg border-2 border-yellow-400"
+              <button
+                className="bg-gradient-to-r from-black to-gray-900 text-white hover:from-gray-900 hover:to-black font-semibold text-sm px-6 py-2.5 mr-8 rounded-full shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 border border-gray-700 hover:border-mvm-yellow group relative overflow-hidden"
                 onClick={() => {
-                  // Scroll to footer contact section
                   document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
+                <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/0 via-mvm-yellow/10 to-mvm-yellow/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <span className="relative z-10 flex items-center space-x-2">
-                  <span className="tracking-wide">BİZE ULAŞIN</span>
-                  <svg className="w-5 h-5 transform group-hover:translate-x-1 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                  <span>BİZE ULAŞIN</span>
+                  <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
                 </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/20 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-              </Button>
+              </button>
             </div>
           </div>
         </div>
