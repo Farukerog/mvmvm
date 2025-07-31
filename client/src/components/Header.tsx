@@ -19,28 +19,8 @@ export default function Header() {
             </div>
           </div>
           
-          {/* Auth and social media */}
+          {/* Social media icons only */}
           <div className="flex items-center space-x-4">
-            {!isAuthenticated ? (
-              <Button 
-                onClick={() => window.location.href = "/api/login"}
-                className="bg-mvm-yellow text-black hover:bg-yellow-300 text-sm px-4 py-1"
-              >
-                Giriş Yap
-              </Button>
-            ) : (
-              <div className="flex items-center space-x-4">
-                <span className="text-sm">
-                  Hoşgeldin, {user?.firstName || user?.email}
-                </span>
-                <Button 
-                  onClick={() => window.location.href = "/api/logout"}
-                  className="bg-red-600 text-white hover:bg-red-700 text-sm px-4 py-1"
-                >
-                  Çıkış
-                </Button>
-              </div>
-            )}
             <a href="https://instagram.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
               <i className="fab fa-instagram text-lg"></i>
             </a>
