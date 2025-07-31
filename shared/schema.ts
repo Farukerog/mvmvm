@@ -86,6 +86,16 @@ export const heroImages = pgTable("hero_images", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const heroVideos = pgTable("hero_videos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoUrl: varchar("video_url").notNull(),
+  title: varchar("title"),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertPropertySchema = createInsertSchema(properties).omit({
   id: true,
   createdAt: true,
@@ -104,6 +114,12 @@ export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
   updatedAt: true,
 });
 
+export const insertHeroVideoSchema = createInsertSchema(heroVideos).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Property = typeof properties.$inferSelect;
@@ -112,3 +128,5 @@ export type Consultant = typeof consultants.$inferSelect;
 export type InsertConsultant = z.infer<typeof insertConsultantSchema>;
 export type HeroImage = typeof heroImages.$inferSelect;
 export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
+export type HeroVideo = typeof heroVideos.$inferSelect;
+export type InsertHeroVideo = z.infer<typeof insertHeroVideoSchema>;

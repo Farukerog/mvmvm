@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema } from "@shared/schema";
+import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -223,6 +223,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting hero image:", error);
       res.status(400).json({ message: "Failed to delete hero image" });
+    }
+  });
+
+  // Hero Videos routes
+  app.get('/api/hero-videos', async (req, res) => {
+    try {
+      const heroVideos = await storage.getHeroVideos();
+      res.json(heroVideos);
+    } catch (error) {
+      console.error("Error fetching hero videos:", error);
+      res.status(500).json({ message: "Failed to fetch hero videos" });
+    }
+  });
+
+  app.post('/api/hero-videos', async (req, res) => {
+    try {
+      const validatedData = insertHeroVideoSchema.parse(req.body);
+      const heroVideo = await storage.createHeroVideo(validatedData);
+      res.status(201).json(heroVideo);
+    } catch (error) {
+      console.error("Error creating hero video:", error);
+      res.status(400).json({ message: "Failed to create hero video" });
+    }
+  });
+
+  app.put('/api/hero-videos/:id', async (req, res) => {
+    try {
+      const validatedData = insertHeroVideoSchema.partial().parse(req.body);
+      const heroVideo = await storage.updateHeroVideo(req.params.id, validatedData);
+      res.json(heroVideo);
+    } catch (error) {
+      console.error("Error updating hero video:", error);
+      res.status(400).json({ message: "Failed to update hero video" });
+    }
+  });
+
+  app.delete('/api/hero-videos/:id', async (req, res) => {
+    try {
+      await storage.deleteHeroVideo(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting hero video:", error);
+      res.status(400).json({ message: "Failed to delete hero video" });
     }
   });
 

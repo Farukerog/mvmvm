@@ -27,6 +27,12 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     order: 1
   });
   const [editingHeroImage, setEditingHeroImage] = useState<string | null>(null);
+  const [heroVideoForm, setHeroVideoForm] = useState({
+    videoUrl: "",
+    title: "",
+    description: ""
+  });
+  const [editingHeroVideo, setEditingHeroVideo] = useState<string | null>(null);
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -41,6 +47,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
   const { data: heroImages = [] } = useQuery<any[]>({
     queryKey: ["/api/hero-images"],
+  });
+
+  const { data: heroVideos = [] } = useQuery<any[]>({
+    queryKey: ["/api/hero-videos"],
   });
 
   const deletePropertyMutation = useMutation({
@@ -158,6 +168,85 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
     }
   };
 
+  const deleteHeroVideoMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/hero-videos/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      toast({
+        title: "Başarılı",
+        description: "Ana sayfa videosu başarıyla silindi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Hata",
+        description: "Ana sayfa videosu silinirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createHeroVideoMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("POST", "/api/hero-videos", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      setHeroVideoForm({ videoUrl: "", title: "", description: "" });
+      setEditingHeroVideo(null);
+      toast({
+        title: "Başarılı",
+        description: "Ana sayfa videosu başarıyla eklendi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Hata",
+        description: "Ana sayfa videosu eklenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateHeroVideoMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("PUT", `/api/hero-videos/${data.id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-videos"] });
+      setHeroVideoForm({ videoUrl: "", title: "", description: "" });
+      setEditingHeroVideo(null);
+      toast({
+        title: "Başarılı",
+        description: "Ana sayfa videosu başarıyla güncellendi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Hata",
+        description: "Ana sayfa videosu güncellenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleEditHeroVideo = (video: any) => {
+    setHeroVideoForm({
+      videoUrl: video.videoUrl,
+      title: video.title || "",
+      description: video.description || ""
+    });
+    setEditingHeroVideo(video.id);
+  };
+
+  const handleHeroVideoSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingHeroVideo) {
+      updateHeroVideoMutation.mutate({
+        id: editingHeroVideo,
+        ...heroVideoForm
+      });
+    } else {
+      createHeroVideoMutation.mutate(heroVideoForm);
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-95 z-50 admin-panel">
       <div className="max-w-6xl mx-auto p-8 h-full overflow-y-auto">
@@ -178,7 +267,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           
           <CardContent>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-3 bg-gray-800">
+              <TabsList className="grid w-full grid-cols-4 bg-gray-800">
                 <TabsTrigger value="properties" className="text-white data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">
                   İlan Yönetimi
                 </TabsTrigger>
@@ -187,6 +276,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 </TabsTrigger>
                 <TabsTrigger value="hero-images" className="text-white data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">
                   Ana Sayfa Görselleri
+                </TabsTrigger>
+                <TabsTrigger value="hero-videos" className="text-white data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">
+                  Ana Sayfa Videoları
                 </TabsTrigger>
               </TabsList>
 
@@ -432,6 +524,132 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => deleteHeroImageMutation.mutate(image.id)}
+                                  className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="hero-videos" className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-white text-xl font-semibold">Ana Sayfa Videoları</h3>
+                  <Button
+                    onClick={() => {
+                      setHeroVideoForm({ videoUrl: "", title: "", description: "" });
+                      setEditingHeroVideo(null);
+                    }}
+                    className="mvm-yellow hover:bg-yellow-300"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Yeni Video Ekle
+                  </Button>
+                </div>
+
+                <Card className="bg-gray-800 border-gray-700">
+                  <CardHeader>
+                    <CardTitle className="text-white">
+                      {editingHeroVideo ? "Video Düzenle" : "Yeni Video"}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={handleHeroVideoSubmit} className="space-y-4">
+                      <Input
+                        placeholder="Video URL"
+                        value={heroVideoForm.videoUrl}
+                        onChange={(e) => setHeroVideoForm({...heroVideoForm, videoUrl: e.target.value})}
+                        className="bg-gray-700 border-gray-600 text-white"
+                        required
+                      />
+                      <Input
+                        placeholder="Başlık (isteğe bağlı)"
+                        value={heroVideoForm.title}
+                        onChange={(e) => setHeroVideoForm({...heroVideoForm, title: e.target.value})}
+                        className="bg-gray-700 border-gray-600 text-white"
+                      />
+                      <Input
+                        placeholder="Açıklama (isteğe bağlı)"
+                        value={heroVideoForm.description}
+                        onChange={(e) => setHeroVideoForm({...heroVideoForm, description: e.target.value})}
+                        className="bg-gray-700 border-gray-600 text-white"
+                      />
+                      <div className="flex gap-2">
+                        <Button 
+                          type="submit" 
+                          disabled={createHeroVideoMutation.isPending || updateHeroVideoMutation.isPending}
+                          className="mvm-yellow hover:bg-yellow-300"
+                        >
+                          {editingHeroVideo ? "Güncelle" : "Ekle"}
+                        </Button>
+                        {editingHeroVideo && (
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => {
+                              setHeroVideoForm({ videoUrl: "", title: "", description: "" });
+                              setEditingHeroVideo(null);
+                            }}
+                            className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                          >
+                            İptal
+                          </Button>
+                        )}
+                      </div>
+                    </form>
+                  </CardContent>
+                </Card>
+
+                <div className="grid gap-4">
+                  <h4 className="text-white text-lg font-semibold">Mevcut Videolar</h4>
+                  {heroVideos.length === 0 ? (
+                    <Card className="bg-gray-800 border-gray-700">
+                      <CardContent className="p-8 text-center">
+                        <p className="text-gray-400">Henüz ana sayfa videosu eklenmemiş.</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <div className="grid gap-4">
+                      {heroVideos.map((video) => (
+                        <Card key={video.id} className="bg-gray-800 border-gray-700">
+                          <CardContent className="p-4">
+                            <div className="space-y-3">
+                              <div className="aspect-video rounded overflow-hidden">
+                                <video 
+                                  src={video.videoUrl} 
+                                  className="w-full h-full object-cover"
+                                  controls
+                                  muted
+                                />
+                              </div>
+                              <div>
+                                {video.title && (
+                                  <h5 className="text-mvm-yellow font-semibold mb-1">{video.title}</h5>
+                                )}
+                                {video.description && (
+                                  <p className="text-gray-300 text-sm">{video.description}</p>
+                                )}
+                                <p className="text-gray-400 text-xs mt-1">Video URL: {video.videoUrl}</p>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEditHeroVideo(video)}
+                                  className="border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => deleteHeroVideoMutation.mutate(video.id)}
                                   className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
                                 >
                                   <Trash2 className="h-4 w-4" />

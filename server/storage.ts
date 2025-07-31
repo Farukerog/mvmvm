@@ -3,6 +3,7 @@ import {
   properties,
   consultants,
   heroImages,
+  heroVideos,
   type User,
   type UpsertUser,
   type Property,
@@ -11,6 +12,8 @@ import {
   type InsertConsultant,
   type HeroImage,
   type InsertHeroImage,
+  type HeroVideo,
+  type InsertHeroVideo,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, gte, sql } from "drizzle-orm";
@@ -185,6 +188,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteHeroImage(id: string): Promise<void> {
     await db.delete(heroImages).where(eq(heroImages.id, id));
+  }
+
+  // Hero Video operations
+  async getHeroVideos(): Promise<HeroVideo[]> {
+    return await db.select().from(heroVideos).orderBy(desc(heroVideos.createdAt));
+  }
+
+  async getHeroVideo(id: string): Promise<HeroVideo | undefined> {
+    const [heroVideo] = await db.select().from(heroVideos).where(eq(heroVideos.id, id));
+    return heroVideo;
+  }
+
+  async createHeroVideo(heroVideo: InsertHeroVideo): Promise<HeroVideo> {
+    const [newHeroVideo] = await db.insert(heroVideos).values(heroVideo).returning();
+    return newHeroVideo;
+  }
+
+  async updateHeroVideo(id: string, heroVideo: Partial<InsertHeroVideo>): Promise<HeroVideo> {
+    const [updatedHeroVideo] = await db
+      .update(heroVideos)
+      .set({ ...heroVideo, updatedAt: new Date() })
+      .where(eq(heroVideos.id, id))
+      .returning();
+    return updatedHeroVideo;
+  }
+
+  async deleteHeroVideo(id: string): Promise<void> {
+    await db.delete(heroVideos).where(eq(heroVideos.id, id));
   }
 }
 
