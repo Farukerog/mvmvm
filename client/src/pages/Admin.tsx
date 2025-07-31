@@ -47,6 +47,8 @@ export default function Admin() {
     imageUrl: ""
   });
   const [editingConsultant, setEditingConsultant] = useState<string | null>(null);
+  const [consultantImageFile, setConsultantImageFile] = useState<File | null>(null);
+  const [uploadingConsultantImage, setUploadingConsultantImage] = useState(false);
   
   // Hero image form state
   const [heroImageForm, setHeroImageForm] = useState({
@@ -74,14 +76,44 @@ export default function Admin() {
     queryKey: ["/api/hero-images"],
   });
 
+  // Upload image mutation
+  const uploadImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('image', file);
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+      return await response.json();
+    }
+  });
+
   // Consultant mutations
   const createConsultantMutation = useMutation({
     mutationFn: async (data: Omit<ConsultantInterface, "id">) => {
-      return apiRequest("/api/consultants", "POST", data);
+      let finalData = { ...data };
+      
+      // Upload image if file is selected
+      if (consultantImageFile) {
+        setUploadingConsultantImage(true);
+        try {
+          const uploadResult = await uploadImageMutation.mutateAsync(consultantImageFile);
+          finalData.imageUrl = uploadResult.url;
+        } finally {
+          setUploadingConsultantImage(false);
+        }
+      }
+
+      return apiRequest("/api/consultants", "POST", finalData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
       resetConsultantForm();
+      setConsultantImageFile(null);
       toast({ title: "Danışman başarıyla eklendi" });
     },
     onError: () => {
@@ -350,11 +382,34 @@ export default function Admin() {
                       required
                     />
                   </div>
-                  <Input
-                    placeholder="Profil Resmi URL"
-                    value={consultantForm.imageUrl}
-                    onChange={(e) => setConsultantForm({...consultantForm, imageUrl: e.target.value})}
-                  />
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Profil Resmi</label>
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setConsultantImageFile(file);
+                          setConsultantForm({...consultantForm, imageUrl: ""});
+                        }
+                      }}
+                    />
+                    {consultantImageFile && (
+                      <p className="text-sm text-gray-600">
+                        Seçili dosya: {consultantImageFile.name}
+                      </p>
+                    )}
+                    <div className="text-center text-sm text-gray-500">veya</div>
+                    <Input
+                      placeholder="Profil Resmi URL"
+                      value={consultantForm.imageUrl}
+                      onChange={(e) => {
+                        setConsultantForm({...consultantForm, imageUrl: e.target.value});
+                        setConsultantImageFile(null);
+                      }}
+                    />
+                  </div>
                   <Textarea
                     placeholder="Biyografi"
                     value={consultantForm.bio}
@@ -362,8 +417,13 @@ export default function Admin() {
                     rows={3}
                   />
                   <div className="flex gap-2">
-                    <Button type="submit" disabled={createConsultantMutation.isPending || updateConsultantMutation.isPending}>
-                      {editingConsultant ? "Güncelle" : "Ekle"}
+                    <Button 
+                      type="submit" 
+                      disabled={createConsultantMutation.isPending || updateConsultantMutation.isPending || uploadingConsultantImage}
+                    >
+                      {uploadingConsultantImage ? "Resim Yükleniyor..." : 
+                       createConsultantMutation.isPending ? "Kaydediliyor..." :
+                       editingConsultant ? "Güncelle" : "Ekle"}
                     </Button>
                     {editingConsultant && (
                       <Button type="button" variant="outline" onClick={resetConsultantForm}>
