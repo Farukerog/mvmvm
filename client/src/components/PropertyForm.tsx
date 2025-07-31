@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { X, Upload } from "lucide-react";
-import { Property, insertPropertySchema } from "@shared/schema";
+import { X, Upload, ImagePlus } from "lucide-react";
+import { Property, Consultant, insertPropertySchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -19,11 +19,16 @@ interface PropertyFormProps {
 }
 
 export default function PropertyForm({ property, onClose }: PropertyFormProps) {
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   
   const queryClient = useQueryClient();
   const { toast } = useToast();
+
+  // Danışmanları getir
+  const { data: consultants = [] } = useQuery<Consultant[]>({
+    queryKey: ["/api/consultants"],
+  });
 
   const form = useForm({
     resolver: zodResolver(insertPropertySchema),
@@ -37,6 +42,10 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       propertyType: property?.propertyType || "",
       status: property?.status || "active",
       imageUrl: property?.imageUrl || "",
+      consultantId: property?.consultantId || "",
+      rooms: property?.rooms || 0,
+      bathrooms: property?.bathrooms || 0,
+      referenceNo: property?.referenceNo || "",
     },
   });
 
@@ -89,15 +98,21 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
 
   const onSubmit = async (data: any) => {
     try {
-      let imageUrl = data.imageUrl;
+      let imageUrls: string[] = property?.images || [];
       
-      if (imageFile) {
+      if (imageFiles.length > 0) {
         setUploading(true);
-        imageUrl = await uploadImage(imageFile);
+        const uploadPromises = imageFiles.map(file => uploadImage(file));
+        const newUrls = await Promise.all(uploadPromises);
+        imageUrls = [...imageUrls, ...newUrls];
         setUploading(false);
       }
 
-      const submitData = { ...data, imageUrl };
+      const submitData = { 
+        ...data, 
+        images: imageUrls,
+        imageUrl: imageUrls[0] || data.imageUrl // İlk fotoğrafı ana fotoğraf olarak ayarla
+      };
 
       if (property) {
         updateMutation.mutate(submitData);
@@ -108,17 +123,21 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       setUploading(false);
       toast({
         title: "Hata",
-        description: "Görsel yüklenirken bir hata oluştu.",
+        description: "Görseller yüklenirken bir hata oluştu.",
         variant: "destructive",
       });
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
+    const files = Array.from(e.target.files || []);
+    if (files.length > 0) {
+      setImageFiles(prev => [...prev, ...files]);
     }
+  };
+
+  const removeImage = (index: number) => {
+    setImageFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   return (
@@ -286,7 +305,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           <SelectItem value="active">Aktif</SelectItem>
                           <SelectItem value="sold">Satıldı</SelectItem>
                           <SelectItem value="rented">Kiralandı</SelectItem>
-                          <SelectItem value="draft">Taslak</SelectItem>
+                          <SelectItem value="pending">Beklemede</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -295,23 +314,151 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                 />
               </div>
 
+              {/* Yeni alanlar - Oda/Banyo sayıları ve Referans numarası */}
+              <div className="grid grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="rooms"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Oda Sayısı</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value) || 0)}
+                          className="bg-gray-800 border-gray-700 text-white"
+                          placeholder="3"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="bathrooms"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Banyo Sayısı</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value) || 0)}
+                          className="bg-gray-800 border-gray-700 text-white"
+                          placeholder="2"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="referenceNo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Referans No</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          className="bg-gray-800 border-gray-700 text-white"
+                          placeholder="MVM001"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Danışman Seçimi */}
+              <FormField
+                control={form.control}
+                name="consultantId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-white">Sorumlu Danışman</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                          <SelectValue placeholder="Danışman seçin" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {consultants.map((consultant) => (
+                          <SelectItem key={consultant.id} value={consultant.id}>
+                            {consultant.name} - {consultant.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Çoklu Fotoğraf Yükleme */}
               <div>
-                <FormLabel className="text-white">Görsel</FormLabel>
+                <FormLabel className="text-white">Fotoğraflar</FormLabel>
                 <div className="mt-2 border-2 border-dashed border-gray-600 rounded-lg p-6 text-center upload-area">
                   <input
                     type="file"
                     accept="image/*"
+                    multiple
                     onChange={handleFileChange}
                     className="hidden"
                     id="imageUpload"
                   />
                   <label htmlFor="imageUpload" className="cursor-pointer">
-                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                    <ImagePlus className="h-8 w-8 text-gray-400 mx-auto mb-2" />
                     <p className="text-gray-400">
-                      {imageFile ? imageFile.name : "Görsel yüklemek için tıklayın"}
+                      Birden fazla fotoğraf yükleyebilirsiniz
                     </p>
                   </label>
                 </div>
+                
+                {/* Seçilen fotoğrafları göster */}
+                {imageFiles.length > 0 && (
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {imageFiles.map((file, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`Preview ${index + 1}`}
+                          className="w-full h-20 object-cover rounded border border-gray-600"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Mevcut fotoğrafları göster (düzenleme modunda) */}
+                {property?.images && property.images.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-gray-400 text-sm mb-2">Mevcut fotoğraflar:</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {property.images.map((url, index) => (
+                        <img
+                          key={index}
+                          src={url}
+                          alt={`Mevcut ${index + 1}`}
+                          className="w-full h-20 object-cover rounded border border-gray-600"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex space-x-4 pt-4">

@@ -48,6 +48,11 @@ export const properties = pgTable("properties", {
   propertyType: varchar("property_type").notNull(),
   status: varchar("status").notNull().default("active"),
   imageUrl: varchar("image_url"),
+  images: text("images").array(), // Çoklu fotoğraf desteği
+  consultantId: varchar("consultant_id"), // Danışman referansı
+  rooms: integer("rooms"),
+  bathrooms: integer("bathrooms"),
+  referenceNo: varchar("reference_no"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

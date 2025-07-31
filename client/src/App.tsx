@@ -8,6 +8,7 @@ import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
 import Team from "@/pages/Team";
+import Properties from "@/pages/Properties";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/home" component={Home} />
       <Route path="/ekibimiz" component={Team} />
+      <Route path="/ilanlar" component={Properties} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -159,14 +159,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(consultant);
     } catch (error) {
       console.error("Error creating consultant:", error);
-      console.error("Error details:", error.message);
-      if (error.issues) {
-        console.error("Validation issues:", error.issues);
+      console.error("Error details:", (error as any).message);
+      if ((error as any).issues) {
+        console.error("Validation issues:", (error as any).issues);
       }
       res.status(400).json({ 
         message: "Failed to create consultant",
-        error: error.message,
-        details: error.issues || error
+        error: (error as any).message,
+        details: (error as any).issues || error
       });
     }
   });
@@ -177,7 +177,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const consultant = await storage.updateConsultant(req.params.id, validatedData);
       res.json(consultant);
     } catch (error) {
-      console.error("Error updating consultant:", error);
+      console.error("Error updating consultant:", error as Error);
       res.status(400).json({ message: "Failed to update consultant" });
     }
   });
@@ -187,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteConsultant(req.params.id);
       res.status(204).send();
     } catch (error) {
-      console.error("Error deleting consultant:", error);
+      console.error("Error deleting consultant:", error as Error);
       res.status(400).json({ message: "Failed to delete consultant" });
     }
   });
