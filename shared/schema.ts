@@ -60,6 +60,7 @@ export const consultants = pgTable("consultants", {
   phone: varchar("phone"),
   bio: text("bio"),
   imageUrl: varchar("image_url"),
+  position: integer("position").notNull().default(0),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

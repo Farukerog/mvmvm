@@ -98,7 +98,7 @@ export class DatabaseStorage implements IStorage {
 
   // Consultant operations
   async getConsultants(): Promise<Consultant[]> {
-    return await db.select().from(consultants).orderBy(desc(consultants.createdAt));
+    return await db.select().from(consultants).orderBy(consultants.position, desc(consultants.createdAt));
   }
 
   async getConsultant(id: string): Promise<Consultant | undefined> {

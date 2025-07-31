@@ -17,6 +17,7 @@ interface ConsultantInterface {
   email: string;
   bio: string;
   imageUrl?: string;
+  position: number;
 }
 
 interface HeroImageInterface {
@@ -44,7 +45,8 @@ export default function Admin() {
     phone: "",
     email: "",
     bio: "",
-    imageUrl: ""
+    imageUrl: "",
+    position: 0
   });
   const [editingConsultant, setEditingConsultant] = useState<string | null>(null);
   const [consultantImageFile, setConsultantImageFile] = useState<File | null>(null);
@@ -221,7 +223,8 @@ export default function Admin() {
       phone: "",
       email: "",
       bio: "",
-      imageUrl: ""
+      imageUrl: "",
+      position: consultants.length
     });
     setEditingConsultant(null);
     setConsultantImageFile(null);
@@ -268,7 +271,8 @@ export default function Admin() {
       phone: consultant.phone,
       email: consultant.email,
       bio: consultant.bio,
-      imageUrl: consultant.imageUrl || ""
+      imageUrl: consultant.imageUrl || "",
+      position: consultant.position
     });
     setEditingConsultant(consultant.id);
   };
@@ -478,6 +482,18 @@ export default function Admin() {
                     onChange={(e) => setConsultantForm({...consultantForm, bio: e.target.value})}
                     rows={3}
                   />
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Sıralama Pozisyonu</label>
+                    <Input
+                      type="number"
+                      placeholder="0"
+                      value={consultantForm.position}
+                      onChange={(e) => setConsultantForm({...consultantForm, position: parseInt(e.target.value) || 0})}
+                      min="0"
+                      className="w-32"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Düşük sayılar önce görünür (0, 1, 2...)</p>
+                  </div>
                   <div className="flex gap-2">
                     <Button 
                       type="submit" 
@@ -513,6 +529,7 @@ export default function Admin() {
                           <h3 className="font-semibold">{consultant.name}</h3>
                           <p className="text-sm text-gray-600">{consultant.title}</p>
                           <p className="text-sm text-gray-500">{consultant.phone} • {consultant.email}</p>
+                          <p className="text-xs text-mvm-yellow font-medium">Pozisyon: {consultant.position}</p>
                         </div>
                       </div>
                       <div className="flex space-x-2">
