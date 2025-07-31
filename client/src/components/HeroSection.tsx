@@ -29,6 +29,11 @@ export default function HeroSection() {
     ? heroImages.sort((a, b) => a.order - b.order).map(img => img.imageUrl)
     : fallbackImages;
 
+  // Get current image title
+  const currentImageTitle = heroImages.length > 0 
+    ? heroImages.sort((a, b) => a.order - b.order)[currentImageIndex]?.title 
+    : 'Konya\'da Emlak Sektörünün Öncü Firması';
+
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => 
@@ -53,7 +58,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-black bg-opacity-40"></div>
       <div className="relative z-10 text-center">
         <h1 className="hero-title text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
-          Konya'da Emlak Sektörünün<br />Öncü Firması
+          {currentImageTitle || "Konya'da Emlak Sektörünün Öncü Firması"}
         </h1>
       </div>
       
