@@ -1,4 +1,4 @@
-import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
+import mvmLogo from "@assets/sarı_1753958918196.png";
 
 export default function Footer() {
   return (
@@ -8,8 +8,7 @@ export default function Footer() {
           {/* Company Information */}
           <div>
             <div className="flex items-center mb-6">
-              <img src={mvmLogo} alt="MVM Logo" className="h-12 mr-4" />
-              <span className="text-white text-xl font-semibold">GAYRİMENKUL</span>
+              <img src={mvmLogo} alt="MVM Logo" className="h-16" />
             </div>
             <div className="text-sm leading-relaxed space-y-4 text-gray-300">
               <p>
