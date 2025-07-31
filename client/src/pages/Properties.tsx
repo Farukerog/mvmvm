@@ -28,6 +28,8 @@ export default function Properties() {
   const [cardImageIndexes, setCardImageIndexes] = useState<{[key: string]: number}>({});
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = viewMode === 'grid' ? 20 : 10;
   
   // Filtreleme state'leri
   const [selectedCity, setSelectedCity] = useState<string>("");
@@ -227,6 +229,17 @@ export default function Properties() {
     setPropertyType("");
     setPropertyStatus("");
     setSearchQuery("");
+    setCurrentPage(1);
+  };
+
+  // Pagination
+  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedProperties = filteredProperties.slice(startIndex, startIndex + itemsPerPage);
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -353,7 +366,8 @@ export default function Properties() {
                 {filteredProperties.length} İlan Bulundu
               </h2>
               <p className="text-gray-400">
-                {searchQuery && `"${searchQuery}" için sonuçlar`}
+                {searchQuery && `"${searchQuery}" için sonuçlar • `}
+                {totalPages > 1 && `Sayfa ${currentPage} / ${totalPages}`}
               </p>
             </div>
             
@@ -361,7 +375,10 @@ export default function Properties() {
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setViewMode('grid')}
+                onClick={() => {
+                  setViewMode('grid');
+                  setCurrentPage(1);
+                }}
                 className={viewMode === 'grid' ? 'bg-mvm-yellow text-black' : ''}
               >
                 <Grid className="w-4 h-4" />
@@ -369,7 +386,10 @@ export default function Properties() {
               <Button
                 variant={viewMode === 'list' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setViewMode('list')}
+                onClick={() => {
+                  setViewMode('list');
+                  setCurrentPage(1);
+                }}
                 className={viewMode === 'list' ? 'bg-mvm-yellow text-black' : ''}
               >
                 <List className="w-4 h-4" />
@@ -395,22 +415,22 @@ export default function Properties() {
             </div>
           ) : (
             <div className={viewMode === 'grid' ? 
-              "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" : 
-              "space-y-6"
+              "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4" : 
+              "space-y-4"
             }>
-              {filteredProperties.map((property) => {
+              {paginatedProperties.map((property) => {
                 const images = getPropertyImages(property);
                 const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
                 
                 return (
                   <Card 
                     key={property.id} 
-                    className="bg-white hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group overflow-hidden border-0"
+                    className="bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group overflow-hidden border-0"
                     onClick={() => setLocation(`/property/${property.id}`)}
                   >
                     <div className="relative">
                       {/* Property Image */}
-                      <div className="relative h-64 overflow-hidden">
+                      <div className="relative h-48 overflow-hidden">
                         <img 
                           src={getCurrentCardImage(property.id, images) || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80"} 
                           alt={property.title}
@@ -421,23 +441,23 @@ export default function Properties() {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
                         
                         {/* Status Badge */}
-                        <div className="absolute top-4 left-4">
-                          <Badge className={`${getStatusColor(property.status)} border font-semibold`}>
+                        <div className="absolute top-2 left-2">
+                          <Badge className={`${getStatusColor(property.status)} border font-medium text-xs`}>
                             {getStatusText(property.status)}
                           </Badge>
                         </div>
 
                         {/* Property Type Badge */}
-                        <div className="absolute top-4 right-4">
-                          <Badge className="bg-mvm-yellow text-black font-semibold">
+                        <div className="absolute top-2 right-2">
+                          <Badge className="bg-mvm-yellow text-black font-medium text-xs">
                             {property.propertyType}
                           </Badge>
                         </div>
 
                         {/* Price */}
-                        <div className="absolute bottom-4 left-4">
-                          <div className="bg-white/90 backdrop-blur-sm rounded-lg px-3 py-1">
-                            <span className="text-lg font-bold text-black">
+                        <div className="absolute bottom-2 left-2">
+                          <div className="bg-black/80 backdrop-blur-sm rounded px-2 py-1">
+                            <span className="text-sm font-bold text-white">
                               {formatPrice(property.price)}
                             </span>
                           </div>
@@ -445,122 +465,102 @@ export default function Properties() {
 
                         {/* Image Navigation */}
                         {images.length > 1 && (
-                          <div className="absolute bottom-4 right-4 flex space-x-1">
+                          <div className="absolute bottom-2 right-2 flex space-x-1">
                             <Button
                               size="sm"
                               variant="secondary"
-                              className="w-8 h-8 p-0 bg-white/20 backdrop-blur-sm border-0 hover:bg-white/30"
+                              className="w-6 h-6 p-0 bg-white/20 backdrop-blur-sm border-0 hover:bg-white/30"
                               onClick={(e) => prevCardImage(property.id, images, e)}
                             >
-                              <ChevronLeft className="w-4 h-4 text-white" />
+                              <ChevronLeft className="w-3 h-3 text-white" />
                             </Button>
                             <Button
                               size="sm"
                               variant="secondary"
-                              className="w-8 h-8 p-0 bg-white/20 backdrop-blur-sm border-0 hover:bg-white/30"
+                              className="w-6 h-6 p-0 bg-white/20 backdrop-blur-sm border-0 hover:bg-white/30"
                               onClick={(e) => nextCardImage(property.id, images, e)}
                             >
-                              <ChevronRight className="w-4 h-4 text-white" />
+                              <ChevronRight className="w-3 h-3 text-white" />
                             </Button>
                           </div>
                         )}
 
                         {/* Image Indicator */}
                         {images.length > 1 && (
-                          <div className="absolute top-1/2 right-4 transform -translate-y-1/2">
-                            <div className="bg-black/50 backdrop-blur-sm rounded-full px-2 py-1">
+                          <div className="absolute top-1/2 right-2 transform -translate-y-1/2">
+                            <div className="bg-black/60 backdrop-blur-sm rounded-full px-1.5 py-0.5">
                               <span className="text-white text-xs font-medium">
-                                {(cardImageIndexes[property.id] || 0) + 1} / {images.length}
+                                {(cardImageIndexes[property.id] || 0) + 1}/{images.length}
                               </span>
                             </div>
                           </div>
                         )}
                       </div>
 
-                      <CardContent className="p-6">
-                        <div className="space-y-4">
+                      <CardContent className="p-3">
+                        <div className="space-y-2">
                           {/* Title and Location */}
                           <div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-mvm-yellow transition-colors">
+                            <h3 className="text-sm font-bold text-gray-900 mb-1 line-clamp-2 group-hover:text-mvm-yellow transition-colors leading-tight">
                               {property.title}
                             </h3>
                             <div className="flex items-center text-gray-600">
-                              <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
-                              <span className="text-sm truncate">{property.location}</span>
+                              <MapPin className="w-3 h-3 mr-1 flex-shrink-0" />
+                              <span className="text-xs truncate">{property.location}</span>
                             </div>
                           </div>
 
                           {/* Property Details */}
-                          <div className="flex items-center space-x-4 text-gray-600">
+                          <div className="flex items-center justify-between text-gray-600 text-xs">
                             <div className="flex items-center">
-                              <Square className="w-4 h-4 mr-1" />
-                              <span className="text-sm">{property.brutArea}m²</span>
+                              <Square className="w-3 h-3 mr-1" />
+                              <span>{property.brutArea}m²</span>
                             </div>
                             {property.rooms && (
                               <div className="flex items-center">
-                                <Bed className="w-4 h-4 mr-1" />
-                                <span className="text-sm">{property.rooms}</span>
+                                <Bed className="w-3 h-3 mr-1" />
+                                <span>{property.rooms}</span>
                               </div>
                             )}
                             {property.bathrooms && (
                               <div className="flex items-center">
-                                <Bath className="w-4 h-4 mr-1" />
-                                <span className="text-sm">{property.bathrooms}</span>
+                                <Bath className="w-3 h-3 mr-1" />
+                                <span>{property.bathrooms}</span>
                               </div>
                             )}
                           </div>
 
-                          {/* Description */}
-                          {property.description && (
-                            <p className="text-gray-600 text-sm line-clamp-2">
-                              {property.description}
-                            </p>
-                          )}
-
                           {/* Consultant Info */}
                           {consultant && (
-                            <div className="flex items-center pt-4 border-t border-gray-100">
-                              <div className="flex items-center space-x-3">
+                            <div className="flex items-center pt-2 border-t border-gray-100">
+                              <div className="flex items-center space-x-2">
                                 {consultant.imageUrl && (
                                   <img 
                                     src={consultant.imageUrl} 
                                     alt={consultant.name}
-                                    className="w-8 h-8 rounded-full object-cover"
+                                    className="w-5 h-5 rounded-full object-cover"
                                   />
                                 )}
                                 <div>
-                                  <p className="text-sm font-semibold text-gray-900">{consultant.name}</p>
-                                  <p className="text-xs text-gray-600">{consultant.title}</p>
+                                  <p className="text-xs font-medium text-gray-900">{consultant.name}</p>
                                 </div>
                               </div>
                             </div>
                           )}
 
-                          {/* Action Buttons */}
-                          <div className="flex space-x-2 pt-2">
+                          {/* Action Button */}
+                          <div className="pt-2">
                             <Button 
                               size="sm" 
-                              className="flex-1 bg-mvm-yellow text-black hover:bg-yellow-300"
+                              className="w-full bg-mvm-yellow text-black hover:bg-yellow-300 text-xs h-7"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setLocation(`/property/${property.id}`);
                               }}
                             >
-                              <Eye className="w-4 h-4 mr-1" />
+                              <Eye className="w-3 h-3 mr-1" />
                               Detaylar
                             </Button>
-                            {consultant?.phone && (
-                              <Button 
-                                size="sm" 
-                                variant="outline"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  window.open(`tel:${consultant.phone}`, '_self');
-                                }}
-                              >
-                                <Phone className="w-4 h-4" />
-                              </Button>
-                            )}
                           </div>
                         </div>
                       </CardContent>
@@ -568,6 +568,71 @@ export default function Properties() {
                   </Card>
                 );
               })}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex justify-center">
+              <div className="bg-white rounded-lg p-4 shadow-lg">
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="h-8"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  
+                  {/* Page Numbers */}
+                  <div className="flex space-x-1">
+                    {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+                      
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={currentPage === pageNum ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => goToPage(pageNum)}
+                          className={`h-8 w-8 p-0 ${
+                            currentPage === pageNum ? 'bg-mvm-yellow text-black' : ''
+                          }`}
+                        >
+                          {pageNum}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="h-8"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <div className="text-center mt-2">
+                  <span className="text-sm text-gray-600">
+                    {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredProperties.length)} / {filteredProperties.length} ilan
+                  </span>
+                </div>
+              </div>
             </div>
           )}
         </div>
