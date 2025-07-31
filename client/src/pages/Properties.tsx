@@ -248,7 +248,7 @@ export default function Properties() {
                   return (
                     <Card 
                       key={property.id} 
-                      className="bg-gray-900 border-gray-800 hover:border-mvm-yellow/50 transition-colors cursor-pointer group"
+                      className="bg-gray-900 border-gray-800 hover:border-mvm-yellow/50 transition-all duration-300 cursor-pointer group hover:shadow-lg hover:shadow-mvm-yellow/20 hover:-translate-y-1"
                       onClick={() => {
                         setSelectedProperty(property);
                         setCurrentImageIndex(0);
@@ -256,27 +256,37 @@ export default function Properties() {
                     >
                       <CardContent className="p-0">
                         {/* Property Image */}
-                        <div className="relative h-48 overflow-hidden">
+                        <div className="relative h-56 overflow-hidden rounded-t-lg">
                           <img 
                             src={images[0] || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"} 
                             alt={property.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
-                          <div className="absolute top-2 left-2">
-                            <Badge className="bg-mvm-yellow text-black font-semibold">
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                          
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-mvm-yellow text-black font-semibold shadow-lg">
                               {property.propertyType}
                             </Badge>
                           </div>
+                          
                           {images.length > 1 && (
-                            <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                              1/{images.length}
+                            <div className="absolute bottom-3 right-3 bg-black/80 text-white px-3 py-1.5 rounded-full text-sm font-medium">
+                              📷 {images.length}
                             </div>
                           )}
+                          
                           {property.referenceNo && (
-                            <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                            <div className="absolute top-3 right-3 bg-black/80 text-white px-3 py-1.5 rounded-full text-xs font-medium">
                               #{property.referenceNo}
                             </div>
                           )}
+                          
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div className="bg-mvm-yellow text-black px-4 py-2 rounded-full font-semibold text-sm shadow-lg">
+                              Detayları Gör
+                            </div>
+                          </div>
                         </div>
 
                         {/* Property Info */}
@@ -322,18 +332,19 @@ export default function Properties() {
                             </div>
                           )}
 
-                          <div className="flex justify-between items-center">
+                          <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-800">
                             <div className="text-mvm-yellow font-bold text-xl">
                               ₺ {property.price.toLocaleString('tr-TR')}
                             </div>
                             
                             {consultant && (
-                              <div className="flex items-center">
+                              <div className="flex items-center gap-2">
                                 <img 
                                   src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=40&h=40"} 
                                   alt={consultant.name}
-                                  className="w-8 h-8 rounded-full border-2 border-mvm-yellow"
+                                  className="w-8 h-8 rounded-full border-2 border-mvm-yellow object-cover"
                                 />
+                                <span className="text-gray-400 text-sm font-medium">{consultant.name}</span>
                               </div>
                             )}
                           </div>
@@ -350,9 +361,17 @@ export default function Properties() {
 
       {/* Property Detail Modal */}
       {selectedProperty && (
-        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden">
-            <div className="flex h-full">
+        <div className="fixed inset-0 bg-black/95 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-xl max-w-6xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            {/* Close Button */}
+            <button 
+              onClick={() => setSelectedProperty(null)}
+              className="absolute top-4 right-4 z-10 bg-black/80 text-white p-2 rounded-full hover:bg-black/90 transition-colors"
+            >
+              ✕
+            </button>
+            
+            <div className="flex h-[80vh]">
               {/* Left side - Image Carousel */}
               <div className="flex-1 relative bg-gray-100">
                 {(() => {
@@ -396,16 +415,13 @@ export default function Properties() {
 
               {/* Right side - Property Details */}
               <div className="w-96 bg-white p-6 overflow-y-auto">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="text-3xl font-bold text-black">
+                <div className="mb-6">
+                  <div className="text-3xl font-bold text-mvm-yellow mb-2">
                     ₺ {selectedProperty.price.toLocaleString('tr-TR')}
                   </div>
-                  <button 
-                    onClick={() => setSelectedProperty(null)}
-                    className="text-gray-500 hover:text-gray-700 text-2xl"
-                  >
-                    ×
-                  </button>
+                  <Badge className="bg-gray-100 text-gray-800 font-medium">
+                    {selectedProperty.propertyType}
+                  </Badge>
                 </div>
 
                 {selectedProperty.referenceNo && (
@@ -463,38 +479,41 @@ export default function Properties() {
                 {selectedProperty.consultantId && (() => {
                   const consultant = getConsultant(selectedProperty.consultantId);
                   return consultant ? (
-                    <div className="border-t pt-6">
-                      <div className="flex items-center mb-4">
-                        <img 
-                          src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
-                          alt={consultant.name}
-                          className="w-16 h-16 rounded-full border-2 border-gray-200 mr-4"
-                        />
-                        <div>
-                          <h4 className="font-semibold text-black">{consultant.name}</h4>
-                          <p className="text-sm text-gray-500">{consultant.title}</p>
+                    <div className="border-t pt-6 mt-6">
+                      <h3 className="font-semibold text-black mb-4">Danışman</h3>
+                      <div className="bg-gray-50 rounded-lg p-4">
+                        <div className="flex items-center mb-3">
+                          <img 
+                            src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
+                            alt={consultant.name}
+                            className="w-12 h-12 rounded-full border-2 border-mvm-yellow mr-3 object-cover"
+                          />
+                          <div>
+                            <h4 className="font-semibold text-black">{consultant.name}</h4>
+                            <p className="text-sm text-gray-500">{consultant.title}</p>
+                          </div>
                         </div>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        {consultant.phone && (
-                          <a 
-                            href={`tel:${consultant.phone}`}
-                            className="flex items-center text-sm text-gray-600 hover:text-black transition-colors"
-                          >
-                            <Phone className="w-4 h-4 mr-2" />
-                            {consultant.phone}
-                          </a>
-                        )}
-                        {consultant.email && (
-                          <a 
-                            href={`mailto:${consultant.email}`}
-                            className="flex items-center text-sm text-gray-600 hover:text-black transition-colors"
-                          >
-                            <Mail className="w-4 h-4 mr-2" />
-                            {consultant.email}
-                          </a>
-                        )}
+                        
+                        <div className="space-y-2">
+                          {consultant.phone && (
+                            <a 
+                              href={`tel:${consultant.phone}`}
+                              className="flex items-center text-sm text-gray-600 hover:text-mvm-yellow transition-colors"
+                            >
+                              <Phone className="w-4 h-4 mr-2" />
+                              {consultant.phone}
+                            </a>
+                          )}
+                          {consultant.email && (
+                            <a 
+                              href={`mailto:${consultant.email}`}
+                              className="flex items-center text-sm text-gray-600 hover:text-mvm-yellow transition-colors"
+                            >
+                              <Mail className="w-4 h-4 mr-2" />
+                              {consultant.email}
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ) : null;
