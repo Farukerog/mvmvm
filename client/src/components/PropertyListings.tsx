@@ -97,11 +97,7 @@ export default function PropertyListings() {
               return (
                 <div 
                   key={property.id} 
-                  className="border border-gray-200 rounded-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23404040' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='m0 40h40v-40h-40z'/%3E%3Cpath d='m20 0c11.046 0 20 8.954 20 20s-8.954 20-20 20-20-8.954-20-20 8.954-20 20-20zm0 2c-9.941 0-18 8.059-18 18s8.059 18 18 18 18-8.059 18-18-8.059-18-18-18z'/%3E%3C/g%3E%3C/svg%3E")`,
-                    backgroundColor: "#1a1a1a"
-                  }}
+                  className="bg-white border border-gray-200 rounded-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group overflow-hidden"
                   onClick={() => setLocation(`/property/${property.id}`)}
                 >
                   {/* Property Image */}
@@ -165,13 +161,13 @@ export default function PropertyListings() {
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
                         {/* Price */}
-                        <div className="text-2xl font-bold text-mvm-yellow mb-2">
+                        <div className="text-2xl font-bold text-black mb-2">
                           ₺ {property.price.toLocaleString('tr-TR')}
                         </div>
                         
                         {/* Title and Location */}
-                        <h3 className="text-lg font-semibold text-white mb-1">{property.title}</h3>
-                        <div className="flex items-center text-gray-300 mb-3">
+                        <h3 className="text-lg font-semibold text-black mb-1">{property.title}</h3>
+                        <div className="flex items-center text-gray-600 mb-3">
                           <MapPin className="w-4 h-4 mr-1" />
                           <span className="text-sm">{property.location}</span>
                         </div>
@@ -183,32 +179,32 @@ export default function PropertyListings() {
                           <img 
                             src={consultant.imageUrl || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80"} 
                             alt={consultant.name}
-                            className="w-12 h-12 rounded-full border-2 border-mvm-yellow object-cover mb-2"
+                            className="w-12 h-12 rounded-full border-2 border-orange-500 object-cover mb-2"
                           />
-                          <div className="text-xs font-medium text-white">{consultant.name}</div>
-                          <div className="text-xs text-gray-300">{consultant.title}</div>
-                          <div className="w-8 h-8 bg-mvm-yellow rounded flex items-center justify-center mt-2">
-                            <span className="text-black text-xs font-bold">MK</span>
+                          <div className="text-xs font-medium text-black">{consultant.name}</div>
+                          <div className="text-xs text-gray-500">{consultant.title}</div>
+                          <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center mt-2">
+                            <span className="text-white text-xs font-bold">MK</span>
                           </div>
                         </div>
                       )}
                     </div>
                     
                     {/* Property details */}
-                    <div className="grid grid-cols-3 gap-4 text-sm text-gray-300">
+                    <div className="grid grid-cols-3 gap-4 text-sm text-gray-600">
                       {property.brutArea && (
                         <div>
-                          <span className="font-medium text-mvm-yellow">Brüt:</span> {property.brutArea} m²
+                          <span className="font-medium">Brüt:</span> {property.brutArea} m²
                         </div>
                       )}
                       {property.netArea && (
                         <div>
-                          <span className="font-medium text-mvm-yellow">Net:</span> {property.netArea} m²
+                          <span className="font-medium">Net:</span> {property.netArea} m²
                         </div>
                       )}
                       {property.rooms && (
                         <div>
-                          <span className="font-medium text-mvm-yellow">Oda:</span> {property.rooms}
+                          <span className="font-medium">Oda:</span> {property.rooms}
                         </div>
                       )}
                     </div>
