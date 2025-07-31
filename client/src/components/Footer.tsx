@@ -1,3 +1,5 @@
+import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
+
 export default function Footer() {
   return (
     <footer className="py-16 bg-black border-t border-gray-800">
@@ -6,7 +8,7 @@ export default function Footer() {
           {/* Company Information */}
           <div>
             <div className="flex items-center mb-6">
-              <div className="mvm-yellow px-4 py-2 font-bold text-2xl mr-4">MVM</div>
+              <img src={mvmLogo} alt="MVM Logo" className="h-12 mr-4" />
               <span className="text-white text-xl font-semibold">GAYRİMENKUL</span>
             </div>
             <div className="text-sm leading-relaxed space-y-4 text-gray-300">

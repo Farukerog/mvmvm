@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
 export default function Header() {
   const { isAuthenticated, user } = useAuth();
@@ -12,7 +13,7 @@ export default function Header() {
           {/* Logo and contact info */}
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-3">
-              <div className="mvm-yellow px-3 py-1 font-bold text-lg">MVM</div>
+              <img src={mvmLogo} alt="MVM Logo" className="h-8" />
               <span className="text-sm">444 68 63</span>
               <span className="text-gray-400">|</span>
               <span className="text-sm">mvmgayrimenkul.com</span>
