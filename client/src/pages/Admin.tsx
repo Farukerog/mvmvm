@@ -108,16 +108,17 @@ export default function Admin() {
           const uploadResult = await uploadImageMutation.mutateAsync(consultantImageFile);
           console.log("Image upload result:", uploadResult);
           finalData.imageUrl = uploadResult.url;
-        } catch (error) {
+        } catch (error: any) {
           console.error("Image upload failed:", error);
-          throw new Error("Resim yüklenemedi: " + error.message);
+          throw new Error("Resim yüklenemedi: " + (error?.message || error));
         } finally {
           setUploadingConsultantImage(false);
         }
       }
 
       console.log("Sending final data to API:", finalData);
-      const result = await apiRequest("/api/consultants", "POST", finalData);
+      const response = await apiRequest("POST", "/api/consultants", finalData);
+      const result = await response.json();
       console.log("API response:", result);
       return result;
     },
@@ -141,7 +142,8 @@ export default function Admin() {
 
   const updateConsultantMutation = useMutation({
     mutationFn: async (data: ConsultantInterface) => {
-      return apiRequest(`/api/consultants/${data.id}`, "PUT", data);
+      const response = await apiRequest("PUT", `/api/consultants/${data.id}`, data);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
@@ -155,7 +157,8 @@ export default function Admin() {
 
   const deleteConsultantMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/consultants/${id}`, "DELETE");
+      const response = await apiRequest("DELETE", `/api/consultants/${id}`);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
@@ -169,7 +172,8 @@ export default function Admin() {
   // Hero image mutations
   const createHeroImageMutation = useMutation({
     mutationFn: async (data: Omit<HeroImageInterface, "id">) => {
-      return apiRequest("/api/hero-images", "POST", data);
+      const response = await apiRequest("POST", "/api/hero-images", data);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
@@ -183,7 +187,8 @@ export default function Admin() {
 
   const updateHeroImageMutation = useMutation({
     mutationFn: async (data: HeroImageInterface) => {
-      return apiRequest(`/api/hero-images/${data.id}`, "PUT", data);
+      const response = await apiRequest("PUT", `/api/hero-images/${data.id}`, data);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
@@ -197,7 +202,8 @@ export default function Admin() {
 
   const deleteHeroImageMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/hero-images/${id}`, "DELETE");
+      const response = await apiRequest("DELETE", `/api/hero-images/${id}`);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
