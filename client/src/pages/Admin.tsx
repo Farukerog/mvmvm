@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, Edit, Plus, Upload, X } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock } from "lucide-react";
 
 interface ConsultantInterface {
   id: string;
@@ -30,6 +30,13 @@ export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
+  // Admin login state
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loginForm, setLoginForm] = useState({
+    username: "",
+    password: ""
+  });
+  
   // Consultant form state
   const [consultantForm, setConsultantForm] = useState({
     name: "",
@@ -48,6 +55,14 @@ export default function Admin() {
     order: 1
   });
   const [editingHeroImage, setEditingHeroImage] = useState<string | null>(null);
+
+  // Check if already logged in
+  useEffect(() => {
+    const adminToken = localStorage.getItem('adminToken');
+    if (adminToken === 'mvmadmin2024') {
+      setIsLoggedIn(true);
+    }
+  }, []);
 
   // Fetch consultants
   const { data: consultants = [] } = useQuery<ConsultantInterface[]>({
@@ -209,12 +224,89 @@ export default function Admin() {
     setEditingHeroImage(heroImage.id);
   };
 
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loginForm.username === "mvmgayrimenkul" && loginForm.password === "mvmmvm123") {
+      localStorage.setItem('adminToken', 'mvmadmin2024');
+      setIsLoggedIn(true);
+      toast({ title: "Giriş başarılı", description: "Admin paneline hoş geldiniz" });
+    } else {
+      toast({ 
+        title: "Giriş başarısız", 
+        description: "Kullanıcı adı veya şifre hatalı", 
+        variant: "destructive" 
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken');
+    setIsLoggedIn(false);
+    setLoginForm({ username: "", password: "" });
+    toast({ title: "Çıkış yapıldı" });
+  };
+
+  // Login screen
+  if (!isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center p-6">
+        <Card className="w-full max-w-md">
+          <CardHeader className="space-y-4 text-center">
+            <div className="mx-auto w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center">
+              <Lock className="w-6 h-6 text-black" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl">Admin Paneli</CardTitle>
+              <p className="text-gray-600">MVM Gayrimenkul yönetim sistemi</p>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="text-sm font-medium">Kullanıcı Adı</label>
+                <Input
+                  type="text"
+                  value={loginForm.username}
+                  onChange={(e) => setLoginForm({...loginForm, username: e.target.value})}
+                  placeholder="Kullanıcı adınızı girin"
+                  required
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Şifre</label>
+                <Input
+                  type="password"
+                  value={loginForm.password}
+                  onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
+                  placeholder="Şifrenizi girin"
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full bg-mvm-yellow text-black hover:bg-yellow-500">
+                Giriş Yap
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
-          <p className="text-gray-600">MVM Gayrimenkul yönetim paneli</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
+            <p className="text-gray-600">MVM Gayrimenkul yönetim paneli</p>
+          </div>
+          <Button 
+            onClick={handleLogout}
+            variant="outline"
+            className="text-red-600 border-red-600 hover:bg-red-50"
+          >
+            Çıkış Yap
+          </Button>
         </div>
 
         <Tabs defaultValue="consultants" className="space-y-6">

@@ -31,14 +31,9 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/admin" component={Admin} />
-        </>
-      )}
+      <Route path="/" component={Landing} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/home" component={Home} />
       <Route component={NotFound} />
     </Switch>
   );
