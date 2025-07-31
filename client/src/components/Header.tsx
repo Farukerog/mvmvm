@@ -10,10 +10,9 @@ export default function Header() {
       {/* Top header bar */}
       <div className="bg-black border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
-          {/* Logo and contact info */}
+          {/* Contact info */}
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-3">
-              <img src={mvmLogo} alt="MVM Logo" className="h-8" />
               <span className="text-sm">444 68 63</span>
               <span className="text-gray-400">|</span>
               <span className="text-sm">mvmgayrimenkul.com</span>
@@ -55,14 +54,19 @@ export default function Header() {
       {/* Navigation bar */}
       <nav className="mvm-yellow">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-center space-x-8 py-3">
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">KURUMSAL</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">HİZMETLERİMİZ</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
-            <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
+          <div className="flex items-center justify-between py-3">
+            <div className="flex items-center">
+              <img src={mvmLogo} alt="MVM Logo" className="h-6" />
+            </div>
+            <div className="flex items-center space-x-8">
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">KURUMSAL</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">HİZMETLERİMİZ</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
+              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
+            </div>
           </div>
         </div>
       </nav>
