@@ -37,7 +37,7 @@ export default function PropertyDetail() {
         }}
       >
         <Header />
-        <div className="pt-20 p-8">
+        <div className="pt-1 p-8">
           <div className="max-w-4xl mx-auto">
             <div className="animate-pulse">
               <div className="h-96 bg-gray-300 rounded-lg mb-6"></div>
@@ -64,7 +64,7 @@ export default function PropertyDetail() {
         }}
       >
         <Header />
-        <div className="pt-20 p-8">
+        <div className="pt-1 p-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-2xl font-bold text-white mb-4">İlan bulunamadı</h1>
             <Button onClick={() => setLocation("/properties")} className="bg-mvm-yellow text-black hover:bg-yellow-400">
@@ -93,7 +93,7 @@ export default function PropertyDetail() {
     >
       <Header />
       
-      <main className="pt-20 pb-12">
+      <main className="pt-1 pb-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Geri Dön Butonu */}
           <div className="mb-6">

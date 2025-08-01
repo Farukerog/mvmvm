@@ -59,7 +59,7 @@ export default function Media() {
       <Header />
       
       {/* Hero Section with Slideshow */}
-      <div className="relative pt-20 pb-10">
+      <div className="relative pt-1 pb-10">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-8">
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
