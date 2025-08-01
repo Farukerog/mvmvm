@@ -87,40 +87,56 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
       const lat = parseFloat(property.latitude);
       const lng = parseFloat(property.longitude);
 
-      // Custom marker icon
+      // Custom marker icon based on property type
+      const getPropertyIcon = (propertyType: string) => {
+        const iconMap: Record<string, string> = {
+          'Ev': '🏠',
+          'Villa': '🏡', 
+          'Daire': '🏢',
+          'Ofis': '🏢',
+          'Arsa': '🌱',
+          'Ticari': '🏪',
+          'apartment': '🏢',
+          'house': '🏠',
+          'office': '🏢',
+          'land': '🌱',
+          'commercial': '🏪'
+        };
+        return iconMap[propertyType] || '🏠';
+      };
+
       const customIcon = L.divIcon({
         className: 'custom-property-marker',
         html: `
           <div style="
-            width: 24px; 
-            height: 24px; 
+            width: 32px; 
+            height: 32px; 
             background: #FFD700; 
-            border: 3px solid #000; 
-            border-radius: 50%; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 2px solid #000; 
+            border-radius: 8px; 
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: #000;
-          ">₺</div>
+            font-size: 16px;
+            cursor: pointer;
+          ">${getPropertyIcon(property.propertyType)}</div>
         `,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
       });
 
       const marker = L.marker([lat, lng], {
         icon: customIcon
       }).addTo(mapInstanceRef.current!);
 
-      // Popup with property details
+      // Popup with property details and click to go to detail page
       const popupContent = `
-        <div class="property-popup" style="min-width: 200px;">
+        <div class="property-popup" style="min-width: 220px; cursor: pointer;" onclick="window.location.href='/property/${property.id}'">
           <div style="display: flex; gap: 10px; margin-bottom: 8px;">
             ${property.imageUrl ? `<img src="${property.imageUrl}" alt="${property.title}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">` : ''}
             <div>
-              <h3 style="margin: 0; font-size: 14px; font-weight: bold;">${property.title}</h3>
+              <h3 style="margin: 0; font-size: 14px; font-weight: bold; color: #1a1a1a;">${property.title}</h3>
               <p style="margin: 0; font-size: 12px; color: #666;">${property.district}, ${property.city}</p>
             </div>
           </div>
@@ -133,25 +149,25 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
               <span>Tip:</span>
               <span>${property.propertyType}</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
               <span>Alan:</span>
               <span>${property.brutArea}m²</span>
+            </div>
+            <div style="background: #f3f4f6; padding: 4px 8px; border-radius: 4px; text-align: center; font-size: 11px; color: #374151;">
+              Detaylar için tıklayın
             </div>
           </div>
         </div>
       `;
 
-      marker.bindPopup(popupContent);
-
-      // Hover events
-      marker.on('mouseover', () => {
-        setHoveredProperty(property);
-        marker.openPopup();
+      marker.bindPopup(popupContent, {
+        closeButton: true,
+        autoPan: false // Prevent map jumping when popup opens
       });
 
-      marker.on('mouseout', () => {
-        setHoveredProperty(null);
-        marker.closePopup();
+      // Click event for marker
+      marker.on('click', () => {
+        window.location.href = `/property/${property.id}`;
       });
 
       markersRef.current.push(marker);

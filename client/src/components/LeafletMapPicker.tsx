@@ -71,24 +71,27 @@ export default function LeafletMapPicker({
         className: 'custom-marker',
         html: `
           <div style="
-            width: 20px; 
-            height: 20px; 
-            background: #FF6B35; 
+            width: 24px; 
+            height: 24px; 
+            background: #ef4444; 
             border: 3px solid white; 
             border-radius: 50%; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            animation: pulse 2s infinite;
-          "></div>
-          <style>
-            @keyframes pulse {
-              0% { transform: scale(1); }
-              50% { transform: scale(1.2); }
-              100% { transform: scale(1); }
-            }
-          </style>
+            box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              color: white;
+              font-size: 12px;
+              font-weight: bold;
+            ">📍</div>
+          </div>
         `,
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
       });
 
       const marker = L.marker([selectedLocation.lat, selectedLocation.lng], {
@@ -97,8 +100,10 @@ export default function LeafletMapPicker({
 
       markerRef.current = marker;
 
-      // Haritayı seçilen konuma odakla
-      mapInstanceRef.current.setView([selectedLocation.lat, selectedLocation.lng], 15);
+      // Haritayı seçilen konuma odakla (autoPan kapalı)
+      mapInstanceRef.current.setView([selectedLocation.lat, selectedLocation.lng], 16, {
+        animate: false // Smooth animation kapalı
+      });
     }
   }, [selectedLocation]);
 
