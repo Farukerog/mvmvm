@@ -37,74 +37,95 @@ export default function CompanyMessage() {
             <h2 className="mvm-yellow-text text-xl font-bold mb-6">
               MVM GAYRİMENKUL TANITIM FİLMİ:
             </h2>
-            <div className="border-4 mvm-yellow-border rounded-lg overflow-hidden">
-              <div className="relative bg-gradient-to-br from-gray-900 via-black to-gray-800 aspect-video flex flex-col items-center justify-center">
-                {/* Background Pattern */}
-                <div className="absolute inset-0 opacity-10">
-                  <div className="absolute inset-0" style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFD700' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                    backgroundSize: '60px 60px'
-                  }}></div>
-                </div>
-                
-                {/* Company Logo */}
-                <div className="relative z-10 text-center mb-6">
+            <div className="border-4 mvm-yellow-border rounded-lg overflow-hidden shadow-2xl">
+              <div className="relative bg-gradient-to-br from-gray-900 via-black to-gray-800 aspect-video">
+                {/* Background Image */}
+                <div className="absolute inset-0">
                   <img 
-                    src={mvmLogoPath} 
-                    alt="MVM Gayrimenkul Logo" 
-                    className="h-16 mx-auto mb-4"
+                    src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080" 
+                    alt="Real Estate Background"
+                    className="w-full h-full object-cover opacity-30"
                   />
-                  <h3 className="text-2xl font-bold text-white mb-2">MVM GAYRİMENKUL</h3>
-                  <p className="text-mvm-yellow font-semibold text-lg">TANITIM FİLMİ</p>
+                  <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/80"></div>
                 </div>
                 
-                {/* Professional Video Thumbnail */}
-                <div className="relative z-10 w-full h-32 bg-gradient-to-r from-mvm-yellow/20 to-transparent rounded-lg mx-8 mb-6 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-                      <svg className="w-6 h-6 text-black fill-current ml-0.5" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                      </svg>
+                {/* Content Overlay */}
+                <div className="relative z-10 h-full flex flex-col items-center justify-center text-center p-8">
+                  {/* Logo Section */}
+                  <div className="mb-8">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-mvm-yellow/30">
+                      <img 
+                        src={mvmLogoPath} 
+                        alt="MVM Gayrimenkul Logo" 
+                        className="h-20 mx-auto mb-4 filter brightness-0 invert opacity-90"
+                      />
+                      <h3 className="text-3xl font-bold text-white mb-2 tracking-wide">MVM GAYRİMENKUL</h3>
+                      <div className="w-16 h-1 bg-mvm-yellow mx-auto mb-3"></div>
+                      <p className="text-mvm-yellow font-semibold text-xl">KURUMSAL TANITIM FİLMİ</p>
                     </div>
-                    <p className="text-white text-sm font-medium">Tanıtım Videosunu İzleyin</p>
                   </div>
-                </div>
-                
-                {/* Features */}
-                <div className="relative z-10 grid grid-cols-3 gap-4 text-center text-xs text-gray-300 px-6">
-                  <div>
-                    <div className="text-mvm-yellow font-bold">15+</div>
-                    <div>Yıl Tecrübe</div>
+                  
+                  {/* Play Button */}
+                  <div className="mb-8">
+                    <button className="group relative">
+                      <div className="w-24 h-24 bg-mvm-yellow rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-all duration-300 group-hover:shadow-mvm-yellow/50">
+                        <svg className="w-10 h-10 text-black fill-current ml-1" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      </div>
+                      <div className="absolute inset-0 rounded-full bg-mvm-yellow/20 animate-ping"></div>
+                    </button>
+                    <p className="text-white text-lg font-medium mt-4">Videoyu İzlemek İçin Tıklayın</p>
                   </div>
-                  <div>
-                    <div className="text-mvm-yellow font-bold">500+</div>
-                    <div>Mutlu Müşteri</div>
-                  </div>
-                  <div>
-                    <div className="text-mvm-yellow font-bold">24/7</div>
-                    <div>Hizmet</div>
-                  </div>
-                </div>
-                
-                {/* Hover Effect Overlay */}
-                <div className="absolute inset-0 bg-mvm-yellow/10 opacity-0 hover:opacity-100 transition-opacity duration-300 cursor-pointer flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="w-20 h-20 bg-mvm-yellow/90 rounded-full flex items-center justify-center mx-auto mb-4 transform hover:scale-110 transition-transform duration-300">
-                      <svg className="w-8 h-8 text-black fill-current ml-1" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                      </svg>
+                  
+                  {/* Company Stats */}
+                  <div className="grid grid-cols-3 gap-8 text-center">
+                    <div className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10">
+                      <div className="text-3xl font-bold text-mvm-yellow mb-1">15+</div>
+                      <div className="text-white text-sm">Yıl Tecrübe</div>
                     </div>
-                    <p className="text-white font-bold">Video İzle</p>
+                    <div className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10">
+                      <div className="text-3xl font-bold text-mvm-yellow mb-1">1000+</div>
+                      <div className="text-white text-sm">Başarılı Satış</div>
+                    </div>
+                    <div className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10">
+                      <div className="text-3xl font-bold text-mvm-yellow mb-1">7/24</div>
+                      <div className="text-white text-sm">Müşteri Hizmeti</div>
+                    </div>
                   </div>
                 </div>
+                
+                {/* Corner Decorations */}
+                <div className="absolute top-4 left-4 w-8 h-8 border-l-2 border-t-2 border-mvm-yellow"></div>
+                <div className="absolute top-4 right-4 w-8 h-8 border-r-2 border-t-2 border-mvm-yellow"></div>
+                <div className="absolute bottom-4 left-4 w-8 h-8 border-l-2 border-b-2 border-mvm-yellow"></div>
+                <div className="absolute bottom-4 right-4 w-8 h-8 border-r-2 border-b-2 border-mvm-yellow"></div>
               </div>
             </div>
             
-            {/* Video Info */}
-            <div className="mt-4 text-center">
-              <p className="text-gray-400 text-sm">
-                Firmamızın hikayesi, değerleri ve hizmetlerimiz hakkında detaylı bilgi için tanıtım filmimizi izleyebilirsiniz.
-              </p>
+            {/* Video Description */}
+            <div className="mt-6 text-center">
+              <div className="bg-gradient-to-r from-mvm-yellow/10 to-transparent rounded-lg p-4 border-l-4 border-mvm-yellow">
+                <h4 className="text-white font-semibold mb-2">Tanıtım Filmimizde Neler Var?</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-300">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 bg-mvm-yellow rounded-full"></span>
+                    <span>Şirket Tarihçesi ve Vizyonumuz</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 bg-mvm-yellow rounded-full"></span>
+                    <span>Başarılı Projelerimiz</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 bg-mvm-yellow rounded-full"></span>
+                    <span>Müşteri Memnuniyet Hikayeleri</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 bg-mvm-yellow rounded-full"></span>
+                    <span>Profesyonel Hizmet Anlayışımız</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
