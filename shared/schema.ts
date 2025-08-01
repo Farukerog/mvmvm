@@ -58,8 +58,8 @@ export const properties = pgTable("properties", {
   rooms: integer("rooms"),
   bathrooms: integer("bathrooms"),
   referenceNo: varchar("reference_no"),
-  latitude: varchar("latitude"), // Enlem
-  longitude: varchar("longitude"), // Boylam
+  latitude: varchar("latitude").notNull(), // Enlem - zorunlu
+  longitude: varchar("longitude").notNull(), // Boylam - zorunlu
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
