@@ -82,6 +82,7 @@ export default function Admin() {
   const [tabVerified, setTabVerified] = useState(false);
   const [currentTab, setCurrentTab] = useState("properties");
   const [targetTab, setTargetTab] = useState("");
+  const [showTabPassword, setShowTabPassword] = useState(false);
   
   // Tab şifresi
   const TAB_PASSWORD = "mvmadmin2024";
@@ -663,10 +664,12 @@ export default function Admin() {
       setTabAuthRequired(false);
       setCurrentTab(targetTab);
       setTabPassword("");
+      setShowTabPassword(false);
       toast({ title: "Doğrulama Başarılı", description: "Tüm sekmelere erişim sağlandı" });
     } else {
       toast({ title: "Hata", description: "Şifre hatalı", variant: "destructive" });
       setTabPassword("");
+      setShowTabPassword(false);
     }
   };
 
@@ -1502,14 +1505,29 @@ export default function Admin() {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium">Şifre</label>
-                <Input
-                  type="password"
-                  placeholder="Şifrenizi girin"
-                  value={tabPassword}
-                  onChange={(e) => setTabPassword(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && verifyTabPassword()}
-                  className="mt-1"
-                />
+                <div className="relative">
+                  <Input
+                    type={showTabPassword ? "text" : "password"}
+                    placeholder="Şifrenizi girin"
+                    value={tabPassword}
+                    onChange={(e) => setTabPassword(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && verifyTabPassword()}
+                    className="mt-1 pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowTabPassword(!showTabPassword)}
+                    className="absolute right-1 top-1 h-8 w-8 p-0"
+                  >
+                    {showTabPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
               </div>
               
               <div className="flex gap-2">
@@ -1524,6 +1542,7 @@ export default function Admin() {
                   onClick={() => {
                     setTabAuthRequired(false);
                     setTabPassword("");
+                    setShowTabPassword(false);
                   }}
                   variant="outline"
                   className="flex-1"
