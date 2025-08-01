@@ -60,6 +60,15 @@ export const properties = pgTable("properties", {
   referenceNo: varchar("reference_no"),
   latitude: varchar("latitude").notNull(), // Enlem - zorunlu
   longitude: varchar("longitude").notNull(), // Boylam - zorunlu
+  // Yeni özellikler
+  buildingAge: varchar("building_age"), // Bina yaşı
+  floor: varchar("floor"), // Bulunduğu kat
+  totalFloors: varchar("total_floors"), // Kat sayısı
+  heating: varchar("heating"), // Isıtma
+  kitchen: varchar("kitchen"), // Mutfak
+  balcony: varchar("balcony"), // Balkon
+  elevator: varchar("elevator"), // Asansör
+  parking: varchar("parking"), // Otopark
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

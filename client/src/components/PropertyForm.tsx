@@ -49,13 +49,13 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
     defaultValues: {
       title: property?.title || "",
       description: property?.description || "",
-      price: property?.price || 0,
+      price: property?.price || "",
       location: property?.location || "",
       city: property?.city || "Konya",
       district: property?.district || "",
       neighborhood: property?.neighborhood || "",
-      brutArea: property?.brutArea || 0,
-      netArea: property?.netArea || 0,
+      brutArea: property?.brutArea || "",
+      netArea: property?.netArea || "",
       propertyType: property?.propertyType || "",
       listingType: property?.listingType || "satılık",
       roomConfiguration: property?.roomConfiguration || "",
@@ -63,11 +63,19 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       imageUrl: property?.imageUrl || "",
       images: property?.images || [],
       consultantId: property?.consultantId || "",
-      rooms: property?.rooms || 0,
-      bathrooms: property?.bathrooms || 0,
+      bathrooms: property?.bathrooms || "",
       referenceNo: property?.referenceNo || "",
       latitude: property?.latitude || "",
       longitude: property?.longitude || "",
+      // Yeni alanlar
+      buildingAge: property?.buildingAge || "",
+      floor: property?.floor || "",
+      totalFloors: property?.totalFloors || "",
+      heating: property?.heating || "",
+      kitchen: property?.kitchen || "",
+      balcony: property?.balcony || "",
+      elevator: property?.elevator || "",
+      parking: property?.parking || "",
     },
   });
 
@@ -245,9 +253,13 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                       <FormLabel className="text-white">Fiyat (₺)</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          placeholder="örn: 1500000 (1,5 milyon için)"
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, ''); // Sadece rakamları al
+                            field.onChange(value ? Number(value) : '');
+                          }}
+                          value={field.value ? field.value.toString() : ''}
                           className="bg-gray-800 border-gray-700 text-white"
                         />
                       </FormControl>
@@ -401,9 +413,13 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                       <FormLabel className="text-white">Brüt Alan (m²)</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          placeholder="örn: 120"
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, '');
+                            field.onChange(value ? Number(value) : '');
+                          }}
+                          value={field.value ? field.value.toString() : ''}
                           className="bg-gray-800 border-gray-700 text-white"
                         />
                       </FormControl>
@@ -420,9 +436,13 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                       <FormLabel className="text-white">Net Alan (m²)</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          placeholder="örn: 95"
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, '');
+                            field.onChange(value ? Number(value) : '');
+                          }}
+                          value={field.value ? field.value.toString() : ''}
                           className="bg-gray-800 border-gray-700 text-white"
                         />
                       </FormControl>
@@ -512,43 +532,26 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                 />
               </div>
 
-              {/* Yeni alanlar - Oda/Banyo sayıları ve Referans numarası */}
-              <div className="grid grid-cols-3 gap-4">
-                <FormField
-                  control={form.control}
-                  name="rooms"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-white">Oda Sayısı</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                          className="bg-gray-800 border-gray-700 text-white"
-                          placeholder="3"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
+              {/* Banyo Sayısı ve Referans No */}
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="bathrooms"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-white">Banyo Sayısı</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value) || 0)}
-                          className="bg-gray-800 border-gray-700 text-white"
-                          placeholder="2"
-                        />
-                      </FormControl>
+                      <Select onValueChange={(value) => field.onChange(Number(value))} value={field.value?.toString()}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Banyo sayısı seçin" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1">1</SelectItem>
+                          <SelectItem value="2">2</SelectItem>
+                          <SelectItem value="3">3</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -567,6 +570,231 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           placeholder="MVM001"
                         />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Yeni İlan Özellikleri */}
+              <div className="grid grid-cols-3 gap-4">
+                {/* Bina Yaşı */}
+                <FormField
+                  control={form.control}
+                  name="buildingAge"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Bina Yaşı</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="0-1">0-1 yaş</SelectItem>
+                          <SelectItem value="2-5">2-5 yaş</SelectItem>
+                          <SelectItem value="6-10">6-10 yaş</SelectItem>
+                          <SelectItem value="11-15">11-15 yaş</SelectItem>
+                          <SelectItem value="16-20">16-20 yaş</SelectItem>
+                          <SelectItem value="21-25">21-25 yaş</SelectItem>
+                          <SelectItem value="26-30">26-30 yaş</SelectItem>
+                          <SelectItem value="31+">31+ yaş</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Bulunduğu Kat */}
+                <FormField
+                  control={form.control}
+                  name="floor"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Bulunduğu Kat</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="bahce-kati">Bahçe Katı</SelectItem>
+                          <SelectItem value="bodrum">Bodrum</SelectItem>
+                          <SelectItem value="zemin">Zemin</SelectItem>
+                          <SelectItem value="1">1. Kat</SelectItem>
+                          <SelectItem value="2">2. Kat</SelectItem>
+                          <SelectItem value="3">3. Kat</SelectItem>
+                          <SelectItem value="4">4. Kat</SelectItem>
+                          <SelectItem value="5">5. Kat</SelectItem>
+                          <SelectItem value="6">6. Kat</SelectItem>
+                          <SelectItem value="7">7. Kat</SelectItem>
+                          <SelectItem value="8">8. Kat</SelectItem>
+                          <SelectItem value="9">9. Kat</SelectItem>
+                          <SelectItem value="10+">10+ Kat</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Kat Sayısı */}
+                <FormField
+                  control={form.control}
+                  name="totalFloors"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Kat Sayısı</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1">1 Katlı</SelectItem>
+                          <SelectItem value="2">2 Katlı</SelectItem>
+                          <SelectItem value="3">3 Katlı</SelectItem>
+                          <SelectItem value="4">4 Katlı</SelectItem>
+                          <SelectItem value="5">5 Katlı</SelectItem>
+                          <SelectItem value="6">6 Katlı</SelectItem>
+                          <SelectItem value="7">7 Katlı</SelectItem>
+                          <SelectItem value="8">8 Katlı</SelectItem>
+                          <SelectItem value="9">9 Katlı</SelectItem>
+                          <SelectItem value="10+">10+ Katlı</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                {/* Isıtma */}
+                <FormField
+                  control={form.control}
+                  name="heating"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Isıtma</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="dogalgaz">Doğalgaz</SelectItem>
+                          <SelectItem value="kombi">Kombi</SelectItem>
+                          <SelectItem value="kalorifer">Kalorifer</SelectItem>
+                          <SelectItem value="klima">Klima</SelectItem>
+                          <SelectItem value="elektrik">Elektrik</SelectItem>
+                          <SelectItem value="kömür">Kömür</SelectItem>
+                          <SelectItem value="yok">Yok</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Mutfak */}
+                <FormField
+                  control={form.control}
+                  name="kitchen"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Mutfak</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="açık">Açık Mutfak</SelectItem>
+                          <SelectItem value="kapalı">Kapalı Mutfak</SelectItem>
+                          <SelectItem value="amerikan">Amerikan Mutfak</SelectItem>
+                          <SelectItem value="ayrı">Ayrı Mutfak</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                {/* Balkon */}
+                <FormField
+                  control={form.control}
+                  name="balcony"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Balkon</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="var">Var</SelectItem>
+                          <SelectItem value="yok">Yok</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Asansör */}
+                <FormField
+                  control={form.control}
+                  name="elevator"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Asansör</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="var">Var</SelectItem>
+                          <SelectItem value="yok">Yok</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Otopark */}
+                <FormField
+                  control={form.control}
+                  name="parking"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Otopark</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
+                            <SelectValue placeholder="Seçiniz" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="var">Var</SelectItem>
+                          <SelectItem value="yok">Yok</SelectItem>
+                          <SelectItem value="açık">Açık Otopark</SelectItem>
+                          <SelectItem value="kapalı">Kapalı Otopark</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

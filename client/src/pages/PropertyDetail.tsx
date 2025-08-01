@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Ruler, Building, Phone, Mail, MessageCircle, Calendar, Eye, Heart, Camera, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, MapPin, Ruler, Building, Phone, Mail, MessageCircle, Calendar, Eye, Heart, Camera, ChevronLeft, ChevronRight, Thermometer, ChefHat, Home, ArrowUpDown, Car, Hash } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -259,27 +259,116 @@ export default function PropertyDetail() {
                     {property.propertyType}
                   </Badge>
 
-                  {/* Özellikler */}
-                  <div className="grid grid-cols-2 gap-4 mb-6">
-                    {property.netArea && (
-                      <div className="flex items-center gap-2">
-                        <Ruler className="w-4 h-4 text-gray-500" />
-                        <span className="text-xs text-gray-600">{property.netArea} m²</span>
-                      </div>
-                    )}
-                    {property.rooms && (
-                      <div className="flex items-center gap-2">
-                        <Building className="w-4 h-4 text-gray-500" />
-                        <span className="text-xs text-gray-600">{property.rooms} oda</span>
-                      </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-gray-500" />
-                      <span className="text-xs text-gray-600">245 görüntüleme</span>
+                  {/* İlan Özellikleri */}
+                  <div className="space-y-4 mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">İlan Özellikleri</h3>
+                    
+                    {/* Temel Bilgiler */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {property.roomConfiguration && (
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">{property.roomConfiguration}</span>
+                        </div>
+                      )}
+                      {property.netArea && (
+                        <div className="flex items-center gap-2">
+                          <Ruler className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">{property.netArea} m² (Net)</span>
+                        </div>
+                      )}
+                      {property.brutArea && (
+                        <div className="flex items-center gap-2">
+                          <Ruler className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">{property.brutArea} m² (Brüt)</span>
+                        </div>
+                      )}
+                      {property.bathrooms && (
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">{property.bathrooms} Banyo</span>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Heart className="w-4 h-4 text-gray-500" />
-                      <span className="text-xs text-gray-600">12 beğeni</span>
+
+                    {/* Bina Bilgileri */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {property.buildingAge && (
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Bina Yaşı: {property.buildingAge}</span>
+                        </div>
+                      )}
+                      {property.floor && (
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Kat: {property.floor}</span>
+                        </div>
+                      )}
+                      {property.totalFloors && (
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Toplam Kat: {property.totalFloors}</span>
+                        </div>
+                      )}
+                      {property.heating && (
+                        <div className="flex items-center gap-2">
+                          <Thermometer className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Isıtma: {property.heating}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Özellikler */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {property.kitchen && (
+                        <div className="flex items-center gap-2">
+                          <ChefHat className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Mutfak: {property.kitchen}</span>
+                        </div>
+                      )}
+                      {property.balcony && (
+                        <div className="flex items-center gap-2">
+                          <Home className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Balkon: {property.balcony}</span>
+                        </div>
+                      )}
+                      {property.elevator && (
+                        <div className="flex items-center gap-2">
+                          <ArrowUpDown className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Asansör: {property.elevator}</span>
+                        </div>
+                      )}
+                      {property.parking && (
+                        <div className="flex items-center gap-2">
+                          <Car className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Otopark: {property.parking}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Referans No */}
+                    {property.referenceNo && (
+                      <div className="pt-3 border-t border-gray-100">
+                        <div className="flex items-center gap-2">
+                          <Hash className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">Referans No: {property.referenceNo}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* İstatistikler */}
+                    <div className="pt-3 border-t border-gray-100">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex items-center gap-2">
+                          <Eye className="w-4 h-4 text-gray-500" />
+                          <span className="text-xs text-gray-600">245 görüntüleme</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Heart className="w-4 h-4 text-gray-500" />
+                          <span className="text-xs text-gray-600">12 beğeni</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
