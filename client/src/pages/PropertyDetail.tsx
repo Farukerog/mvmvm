@@ -1,7 +1,7 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Ruler, Building, Phone, Mail, MessageCircle, Calendar, Eye, Heart, Camera } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, MapPin, Ruler, Building, Phone, Mail, MessageCircle, Calendar, Eye, Heart, Camera, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,7 @@ export default function PropertyDetail() {
   const [, setLocation] = useLocation();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [galleryCurrentIndex, setGalleryCurrentIndex] = useState(0);
 
   const { data: property, isLoading } = useQuery<Property>({
     queryKey: ["/api/properties", id],
@@ -23,6 +24,27 @@ export default function PropertyDetail() {
     queryKey: ["/api/consultants", property?.consultantId],
     enabled: !!property?.consultantId,
   });
+
+  const { data: allProperties = [] } = useQuery<Property[]>({
+    queryKey: ["/api/properties"],
+  });
+
+  // Otomatik galeri kaydırma
+  useEffect(() => {
+    if (property?.images && property.images.length > 1) {
+      const interval = setInterval(() => {
+        setGalleryCurrentIndex(prev => 
+          prev === property.images.length - 1 ? 0 : prev + 1
+        );
+      }, 3000);
+      return () => clearInterval(interval);
+    }
+  }, [property?.images]);
+
+  // Benzer ilanlar (aynı şehir/bölge)
+  const similarProperties = allProperties
+    .filter(p => p.id !== property?.id && p.location.includes(property?.location.split(',')[0] || ''))
+    .slice(0, 3);
 
   if (isLoading) {
     return (
@@ -107,9 +129,10 @@ export default function PropertyDetail() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Sol Taraf - Fotoğraflar ve Detaylar */}
-            <div className="lg:col-span-2 space-y-6">
+          {/* Yeni Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Sol Taraf - Fotoğraflar (8 kolon) */}
+            <div className="lg:col-span-8 space-y-6">
               {/* Ana Fotoğraf */}
               <div className="relative">
                 <div 
@@ -138,87 +161,101 @@ export default function PropertyDetail() {
                 )}
               </div>
 
-              {/* Küçük Fotoğraflar */}
+              {/* Otomatik Kayan Küçük Galeri */}
               {images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto">
-                  {images.map((image, index) => (
-                    <div
-                      key={index}
-                      className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 transition-colors ${
-                        selectedImageIndex === index ? 'border-mvm-yellow' : 'border-transparent'
-                      }`}
-                      onClick={() => setSelectedImageIndex(index)}
+                <div className="relative">
+                  <div className="flex gap-2 overflow-hidden">
+                    <div 
+                      className="flex gap-2 transition-transform duration-500 ease-in-out"
+                      style={{
+                        transform: `translateX(-${galleryCurrentIndex * 72}px)` // 64px + 8px gap
+                      }}
                     >
-                      <img 
-                        src={image} 
-                        alt={`${property.title} ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* İlan Detayları */}
-              <Card className="bg-white">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h1 className="text-2xl font-bold text-gray-900 mb-2">{property.title}</h1>
-                      <div className="flex items-center text-gray-600 mb-4">
-                        <MapPin className="w-4 h-4 mr-1" />
-                        <span>{property.location}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-mvm-yellow">
-                        {property.price.toLocaleString('tr-TR')} ₺
-                      </div>
-                      <Badge variant="secondary" className="mt-1">
-                        {property.propertyType}
-                      </Badge>
+                      {images.map((image, index) => (
+                        <div
+                          key={index}
+                          className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden cursor-pointer border-2 transition-colors ${
+                            selectedImageIndex === index ? 'border-mvm-yellow' : 'border-transparent'
+                          }`}
+                          onClick={() => setSelectedImageIndex(index)}
+                        >
+                          <img 
+                            src={image} 
+                            alt={`${property.title} ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
+                  
+                  {/* Manuel kontrol butonları */}
+                  <button
+                    onClick={() => setGalleryCurrentIndex(prev => 
+                      prev === 0 ? images.length - 1 : prev - 1
+                    )}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setGalleryCurrentIndex(prev => 
+                      prev === images.length - 1 ? 0 : prev + 1
+                    )}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-1 rounded-full"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Sağ Taraf - İlan Bilgileri ve Danışman (4 kolon) */}
+            <div className="lg:col-span-4 space-y-6">
+              {/* İlan Bilgileri */}
+              <Card className="bg-white">
+                <CardContent className="p-6">
+                  <h1 className="text-xl font-bold text-gray-900 mb-2">{property.title}</h1>
+                  <div className="flex items-center text-gray-600 mb-4">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    <span className="text-sm">{property.location}</span>
+                  </div>
+                  
+                  <div className="text-2xl font-bold text-mvm-yellow mb-4">
+                    {property.price.toLocaleString('tr-TR')} ₺
+                  </div>
+                  
+                  <Badge variant="secondary" className="mb-4">
+                    {property.propertyType}
+                  </Badge>
 
                   {/* Özellikler */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <div className="grid grid-cols-2 gap-4 mb-6">
                     {property.netArea && (
                       <div className="flex items-center gap-2">
                         <Ruler className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-600">{property.netArea} m²</span>
+                        <span className="text-xs text-gray-600">{property.netArea} m²</span>
                       </div>
                     )}
                     {property.rooms && (
                       <div className="flex items-center gap-2">
                         <Building className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-600">{property.rooms} oda</span>
+                        <span className="text-xs text-gray-600">{property.rooms} oda</span>
                       </div>
                     )}
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-600">245 görüntüleme</span>
+                      <span className="text-xs text-gray-600">245 görüntüleme</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Heart className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-600">12 beğeni</span>
+                      <span className="text-xs text-gray-600">12 beğeni</span>
                     </div>
                   </div>
-
-                  {/* Açıklama */}
-                  {property.description && (
-                    <div>
-                      <h3 className="text-lg font-semibold mb-3">Açıklama</h3>
-                      <p className="text-gray-700 leading-relaxed">
-                        {property.description}
-                      </p>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
-            </div>
 
-            {/* Sağ Taraf - Danışman Bilgileri */}
-            <div className="space-y-6">
+              {/* Danışman Bilgileri - Sticky */}
               {consultant && (
                 <Card className="bg-white sticky top-24">
                   <CardContent className="p-6">
@@ -291,6 +328,79 @@ export default function PropertyDetail() {
                         <Calendar className="w-4 h-4" />
                         <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
                       </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+
+          {/* Alt Bölüm - Açıklama ve Harita */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+            {/* Sol Taraf - Açıklama */}
+            <div>
+              {property.description && (
+                <Card className="bg-white">
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {property.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Sağ Taraf - Harita ve Benzer İlanlar */}
+            <div className="space-y-6">
+              {/* Konum Haritası */}
+              <Card className="bg-white">
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-semibold mb-4">Konum</h3>
+                  <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center text-gray-500">
+                      <MapPin className="w-8 h-8 mx-auto mb-2" />
+                      <p className="text-sm">{property.location}</p>
+                      <p className="text-xs mt-1">Harita yakında eklenecek</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Benzer İlanlar */}
+              {similarProperties.length > 0 && (
+                <Card className="bg-white">
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">Yakın Çevredeki İlanlar</h3>
+                    <div className="space-y-3">
+                      {similarProperties.map((similar) => (
+                        <div 
+                          key={similar.id}
+                          onClick={() => setLocation(`/property/${similar.id}`)}
+                          className="flex gap-3 p-3 border border-gray-200 rounded-lg hover:border-mvm-yellow cursor-pointer transition-colors"
+                        >
+                          <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                            {similar.images?.[0] || similar.imageUrl ? (
+                              <img 
+                                src={similar.images?.[0] || similar.imageUrl} 
+                                alt={similar.title}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center">
+                                <Camera className="w-6 h-6 text-gray-400" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-sm text-gray-900 truncate">{similar.title}</h4>
+                            <p className="text-xs text-gray-600 truncate">{similar.location}</p>
+                            <p className="text-sm font-semibold text-mvm-yellow mt-1">
+                              {similar.price.toLocaleString('tr-TR')} ₺
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
