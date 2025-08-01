@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema, insertMediaGallerySchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -340,6 +340,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Serve uploaded files
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
+  // Media Gallery routes
+  app.get('/api/media-gallery', async (req, res) => {
+    try {
+      const mediaItems = await storage.getMediaGallery();
+      res.json(mediaItems);
+    } catch (error) {
+      console.error("Error fetching media gallery:", error);
+      res.status(500).json({ message: "Failed to fetch media gallery" });
+    }
+  });
+
+  app.post('/api/media-gallery', async (req, res) => {
+    try {
+      const validatedData = insertMediaGallerySchema.parse(req.body);
+      const mediaItem = await storage.createMediaGalleryItem(validatedData);
+      res.status(201).json(mediaItem);
+    } catch (error) {
+      console.error("Error creating media gallery item:", error);
+      res.status(400).json({ message: "Failed to create media gallery item" });
+    }
+  });
+
+  app.put('/api/media-gallery/:id', async (req, res) => {
+    try {
+      const validatedData = insertMediaGallerySchema.partial().parse(req.body);
+      const mediaItem = await storage.updateMediaGalleryItem(req.params.id, validatedData);
+      res.json(mediaItem);
+    } catch (error) {
+      console.error("Error updating media gallery item:", error);
+      res.status(400).json({ message: "Failed to update media gallery item" });
+    }
+  });
+
+  app.delete('/api/media-gallery/:id', async (req, res) => {
+    try {
+      await storage.deleteMediaGalleryItem(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting media gallery item:", error);
+      res.status(400).json({ message: "Failed to delete media gallery item" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

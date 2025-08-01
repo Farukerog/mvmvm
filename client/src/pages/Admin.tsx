@@ -680,11 +680,12 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="properties" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
             <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
             <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
             <TabsTrigger value="hero-videos">Ana Sayfa Videoları</TabsTrigger>
+            <TabsTrigger value="media">Medya Galerisi</TabsTrigger>
             <TabsTrigger value="contact-submissions">
               <div className="flex items-center space-x-2">
                 <MessageSquare className="w-4 h-4" />
@@ -1184,6 +1185,69 @@ export default function Admin() {
                     ))}
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Media Gallery Tab */}
+          <TabsContent value="media" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <CardTitle>Medya Galerisi Yönetimi</CardTitle>
+                  <Button 
+                    className="bg-mvm-yellow text-black hover:bg-yellow-500"
+                    onClick={() => {
+                      document.getElementById('media-upload')?.click();
+                    }}
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Fotoğraf Yükle
+                  </Button>
+                  <input
+                    id="media-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        
+                        fetch('/api/upload', {
+                          method: 'POST',
+                          body: formData
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                          const description = prompt('Fotoğraf açıklaması:');
+                          return fetch('/api/media-gallery', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              filename: data.url,
+                              originalName: file.name,
+                              description: description || ''
+                            })
+                          });
+                        })
+                        .then(() => {
+                          queryClient.invalidateQueries({ queryKey: ['/api/media-gallery'] });
+                          toast({ title: 'Fotoğraf başarıyla eklendi' });
+                        })
+                        .catch(() => {
+                          toast({ title: 'Hata', description: 'Fotoğraf yüklenirken hata oluştu', variant: 'destructive' });
+                        });
+                      }
+                    }}
+                  />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {/* Media items will be loaded here */}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

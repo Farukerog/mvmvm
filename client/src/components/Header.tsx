@@ -74,7 +74,7 @@ export default function Header() {
                 HİZMETLERİMİZ
               </a>
               
-              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
+              <a href="/medya" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
               <a href="/iletisim" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
             </div>
 

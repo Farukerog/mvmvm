@@ -5,6 +5,7 @@ import {
   heroImages,
   heroVideos,
   contactSubmissions,
+  mediaGallery,
   type User,
   type UpsertUser,
   type Property,
@@ -17,6 +18,8 @@ import {
   type InsertHeroVideo,
   type ContactSubmission,
   type InsertContactSubmission,
+  type MediaGallery,
+  type InsertMediaGallery,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, gte, sql } from "drizzle-orm";
@@ -62,6 +65,13 @@ export interface IStorage {
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
   markContactSubmissionAsRead(id: string): Promise<ContactSubmission>;
   deleteContactSubmission(id: string): Promise<void>;
+  
+  // Media Gallery operations
+  getMediaGallery(): Promise<MediaGallery[]>;
+  getMediaGalleryItem(id: string): Promise<MediaGallery | undefined>;
+  createMediaGalleryItem(item: InsertMediaGallery): Promise<MediaGallery>;
+  updateMediaGalleryItem(id: string, item: Partial<InsertMediaGallery>): Promise<MediaGallery>;
+  deleteMediaGalleryItem(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -267,6 +277,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteContactSubmission(id: string): Promise<void> {
     await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));
+  }
+
+  // Media Gallery operations
+  async getMediaGallery(): Promise<MediaGallery[]> {
+    return await db.select().from(mediaGallery).orderBy(desc(mediaGallery.uploadDate));
+  }
+
+  async getMediaGalleryItem(id: string): Promise<MediaGallery | undefined> {
+    const [item] = await db.select().from(mediaGallery).where(eq(mediaGallery.id, id));
+    return item;
+  }
+
+  async createMediaGalleryItem(item: InsertMediaGallery): Promise<MediaGallery> {
+    const [newItem] = await db.insert(mediaGallery).values(item).returning();
+    return newItem;
+  }
+
+  async updateMediaGalleryItem(id: string, item: Partial<InsertMediaGallery>): Promise<MediaGallery> {
+    const [updatedItem] = await db
+      .update(mediaGallery)
+      .set(item)
+      .where(eq(mediaGallery.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async deleteMediaGalleryItem(id: string): Promise<void> {
+    await db.delete(mediaGallery).where(eq(mediaGallery.id, id));
   }
 }
 

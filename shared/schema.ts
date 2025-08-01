@@ -153,3 +153,22 @@ export type HeroImage = typeof heroImages.$inferSelect;
 export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
 export type HeroVideo = typeof heroVideos.$inferSelect;
 export type InsertHeroVideo = z.infer<typeof insertHeroVideoSchema>;
+
+// Media gallery table
+export const mediaGallery = pgTable("media_gallery", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  filename: varchar("filename").notNull(),
+  originalName: varchar("original_name").notNull(),
+  description: text("description"),
+  uploadDate: timestamp("upload_date").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMediaGallerySchema = createInsertSchema(mediaGallery).omit({
+  id: true,
+  createdAt: true,
+  uploadDate: true,
+});
+
+export type InsertMediaGallery = z.infer<typeof insertMediaGallerySchema>;
+export type MediaGallery = typeof mediaGallery.$inferSelect;
