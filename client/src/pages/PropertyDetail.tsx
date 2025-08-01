@@ -262,7 +262,7 @@ export default function PropertyDetail() {
               </Card>
 
               {/* Danışman Bilgileri - Sticky */}
-              <Card className="bg-white sticky top-24">
+              <Card className="bg-white sticky top-20 z-10 shadow-lg">
                 <CardContent className="p-6">
                   <h3 className="text-lg font-semibold mb-4">Danışman Bilgileri</h3>
                   
