@@ -14,6 +14,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
 import LeafletMapPicker from "./LeafletMapPicker";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 interface PropertyFormProps {
   property?: Property | null;
@@ -30,6 +32,27 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       ? { lat: parseFloat(property.latitude), lng: parseFloat(property.longitude) }
       : null
   );
+  const [description, setDescription] = useState(property?.description || "");
+
+  // Quill editör konfigürasyonu
+  const quillModules = {
+    toolbar: [
+      [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'color': [] }, { 'background': [] }],
+      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+      [{ 'indent': '-1'}, { 'indent': '+1' }],
+      [{ 'align': [] }],
+      ['link', 'image'],
+      ['clean']
+    ],
+  };
+
+  const quillFormats = [
+    'header', 'bold', 'italic', 'underline', 'strike',
+    'color', 'background', 'list', 'bullet', 'indent',
+    'align', 'link', 'image'
+  ];
 
   // Harita konum seçim işlevi
   const handleLocationSelect = (location: { lat: number; lng: number }) => {
@@ -237,9 +260,30 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                   <FormItem>
                     <FormLabel className="text-white">Açıklama</FormLabel>
                     <FormControl>
-                      <Textarea {...field} className="bg-gray-800 border-gray-700 text-white" />
+                      <div className="bg-gray-800 border border-gray-700 rounded-md">
+                        <ReactQuill
+                          value={field.value || ""}
+                          onChange={(value) => {
+                            field.onChange(value);
+                            setDescription(value);
+                          }}
+                          modules={quillModules}
+                          formats={quillFormats}
+                          theme="snow"
+                          placeholder="İlan açıklamasını buraya yazın..."
+                          style={{
+                            backgroundColor: '#1f2937',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '6px'
+                          }}
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
+                    <p className="text-xs text-gray-400 mt-1">
+                      Kalın yazı, renkli yazı, listeler ve diğer formatları kullanabilirsiniz
+                    </p>
                   </FormItem>
                 )}
               />
