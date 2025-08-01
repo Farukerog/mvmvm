@@ -124,6 +124,20 @@
   height: 90px;
 }
 
+/* Header sections */
+.black-header {
+  height: 35px;
+}
+
+.yellow-header {
+  height: 55px;
+}
+
+/* Page content spacing to account for fixed header */
+.pt-header {
+  padding-top: 90px;
+}
+
 .main-content {
   margin-top: 1px;
 }
