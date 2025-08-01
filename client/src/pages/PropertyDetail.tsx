@@ -133,7 +133,7 @@ export default function PropertyDetail() {
     >
       <Header />
       
-      <main className="pt-1 pb-12">
+      <main className="pt-3 pb-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Geri Dön Butonu */}
           <div className="mb-6">
@@ -225,6 +225,18 @@ export default function PropertyDetail() {
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
+              )}
+
+              {/* İlan Açıklaması - Galeri Altında */}
+              {property.description && (
+                <Card className="bg-white mt-4">
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {property.description}
+                    </p>
+                  </CardContent>
+                </Card>
               )}
             </div>
 
@@ -474,24 +486,10 @@ export default function PropertyDetail() {
             </div>
           </div>
 
-          {/* Alt Bölüm - Açıklama ve Harita */}
+          {/* Alt Bölüm - Harita ve Benzer İlanlar */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
-            {/* Sol Taraf - Açıklama */}
+            {/* Sol Taraf - Harita */}
             <div>
-              {property.description && (
-                <Card className="bg-white">
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
-                      {property.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-
-            {/* Sağ Taraf - Harita ve Benzer İlanlar */}
-            <div className="space-y-6">
               {/* Konum Haritası */}
               <Card className="bg-white">
                 <CardContent className="p-6">
