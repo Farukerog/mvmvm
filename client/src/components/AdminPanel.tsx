@@ -323,7 +323,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
               <TabsContent value="properties" className="space-y-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-white text-xl font-semibold">İlanlar</h3>
+                  <h3 className="text-white text-xl font-semibold">İlanlar ({properties.length})</h3>
                   <Button
                     onClick={() => {
                       setEditingProperty(null);
@@ -336,11 +336,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   </Button>
                 </div>
 
-                {/* Arama Alanı */}
-                <div className="relative mb-6">
+                {/* Arama Alanı - TEST */}
+                <div className="relative mb-6 border-2 border-yellow-500">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
-                    placeholder="İlan başlığı veya referans numarası ile ara..."
+                    placeholder="İlan başlığı veya referans numarası ile ara... (TEST)"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 bg-gray-800 border-gray-700 text-white placeholder-gray-400"
