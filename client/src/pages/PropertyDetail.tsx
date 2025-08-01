@@ -16,6 +16,7 @@ export default function PropertyDetail() {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [galleryCurrentIndex, setGalleryCurrentIndex] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const { data: property, isLoading } = useQuery<Property>({
     queryKey: ["/api/properties", id],
@@ -46,6 +47,17 @@ export default function PropertyDetail() {
   useEffect(() => {
     setGalleryCurrentIndex(selectedImageIndex);
   }, [selectedImageIndex]);
+
+  // Scroll eventi ile danışman kartı dinamik değişimi
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      setIsScrolled(scrollPosition > 200); // 200px scroll sonrası yatay geçiş
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Benzer ilanlar (aynı şehir/bölge)
   const similarProperties = allProperties
@@ -261,14 +273,16 @@ export default function PropertyDetail() {
                 </CardContent>
               </Card>
 
-              {/* Danışman Bilgileri - Sticky Yatay Tasarım */}
-              <div className="sticky top-20 z-10">
+              {/* Danışman Bilgileri - Dinamik Sticky Tasarım */}
+              <div className={`sticky z-10 transition-all duration-500 ${isScrolled ? 'top-24' : 'top-20'}`}>
                 <Card className="bg-white shadow-lg">
-                  <CardContent className="p-4">
+                  <CardContent className={`transition-all duration-500 ${isScrolled ? 'p-4' : 'p-6'}`}>
                     {consultant ? (
-                      <div className="flex items-center gap-4">
+                      <div className={`transition-all duration-500 ${isScrolled ? 'flex items-center gap-4' : 'space-y-4'}`}>
                         {/* Danışman Fotoğrafı */}
-                        <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 flex-shrink-0">
+                        <div className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 transition-all duration-500 ${
+                          isScrolled ? 'w-16 h-16' : 'w-24 h-24 mx-auto'
+                        }`}>
                           {consultant.imageUrl ? (
                             <img 
                               src={consultant.imageUrl} 
@@ -277,45 +291,67 @@ export default function PropertyDetail() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
-                              <span className="text-black font-bold text-xl">
+                              <span className={`text-black font-bold transition-all duration-500 ${
+                                isScrolled ? 'text-lg' : 'text-2xl'
+                              }`}>
                                 {consultant.name.charAt(0)}
                               </span>
                             </div>
                           )}
                         </div>
                         
-                        {/* Danışman Bilgileri ve İletişim */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-bold text-gray-900 text-lg truncate">{consultant.name}</h4>
-                              <p className="text-sm text-gray-600 mb-2">{consultant.title}</p>
-                              {consultant.bio && (
-                                <p className="text-xs text-gray-700 line-clamp-2 mb-3">
+                        {/* Danışman Bilgileri */}
+                        <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : 'text-center'}`}>
+                          <div className={`transition-all duration-500 ${isScrolled ? 'flex items-start justify-between' : 'space-y-3'}`}>
+                            <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : ''}`}>
+                              <h4 className={`font-bold text-gray-900 transition-all duration-500 ${
+                                isScrolled ? 'text-lg truncate' : 'text-xl mb-2'
+                              }`}>
+                                {consultant.name}
+                              </h4>
+                              <p className={`text-gray-600 transition-all duration-500 ${
+                                isScrolled ? 'text-sm mb-1' : 'text-base mb-3'
+                              }`}>
+                                {consultant.title}
+                              </p>
+                              {consultant.bio && !isScrolled && (
+                                <p className="text-sm text-gray-700 mb-4 leading-relaxed">
                                   {consultant.bio}
                                 </p>
                               )}
                             </div>
                             
                             {/* İletişim Butonları */}
-                            <div className="flex gap-2 ml-4">
+                            <div className={`transition-all duration-500 ${
+                              isScrolled ? 'flex gap-2 ml-4' : 'space-y-3'
+                            }`}>
                               {consultant.phone && (
                                 <a 
                                   href={`tel:${consultant.phone}`}
-                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                  className={`transition-all duration-500 ${
+                                    isScrolled 
+                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
+                                      : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
+                                  }`}
                                   title="Telefon"
                                 >
                                   <Phone className="w-5 h-5 text-green-600" />
+                                  {!isScrolled && <span className="text-green-700 font-medium">Ara</span>}
                                 </a>
                               )}
 
                               {consultant.email && (
                                 <a 
                                   href={`mailto:${consultant.email}`}
-                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors"
+                                  className={`transition-all duration-500 ${
+                                    isScrolled 
+                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200' 
+                                      : 'flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100'
+                                  }`}
                                   title="E-posta"
                                 >
                                   <Mail className="w-5 h-5 text-blue-600" />
+                                  {!isScrolled && <span className="text-blue-700 font-medium">E-posta Gönder</span>}
                                 </a>
                               )}
 
@@ -324,10 +360,15 @@ export default function PropertyDetail() {
                                   href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                  className={`transition-all duration-500 ${
+                                    isScrolled 
+                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
+                                      : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
+                                  }`}
                                   title="WhatsApp"
                                 >
                                   <MessageCircle className="w-5 h-5 text-green-600" />
+                                  {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
                                 </a>
                               )}
                             </div>
@@ -335,52 +376,93 @@ export default function PropertyDetail() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-4">
-                        {/* MVM Logo/Avatar */}
-                        <div className="w-20 h-20 rounded-full overflow-hidden bg-mvm-yellow flex items-center justify-center flex-shrink-0">
-                          <span className="text-black font-bold text-xl">MVM</span>
+                      <div className={`transition-all duration-500 ${isScrolled ? 'flex items-center gap-4' : 'space-y-4'}`}>
+                        {/* MVM Logo */}
+                        <div className={`bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-500 ${
+                          isScrolled ? 'w-16 h-16' : 'w-24 h-24 mx-auto'
+                        }`}>
+                          <span className={`text-black font-bold transition-all duration-500 ${
+                            isScrolled ? 'text-lg' : 'text-2xl'
+                          }`}>MVM</span>
                         </div>
                         
-                        {/* MVM Bilgileri ve İletişim */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-bold text-gray-900 text-lg">MVM Gayrimenkul</h4>
-                              <p className="text-sm text-gray-600 mb-2">Emlak Danışmanı</p>
-                              <p className="text-xs text-gray-700 line-clamp-2 mb-3">
-                                Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
+                        {/* MVM Bilgileri */}
+                        <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : 'text-center'}`}>
+                          <div className={`transition-all duration-500 ${isScrolled ? 'flex items-start justify-between' : 'space-y-3'}`}>
+                            <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : ''}`}>
+                              <h4 className={`font-bold text-gray-900 transition-all duration-500 ${
+                                isScrolled ? 'text-lg' : 'text-xl mb-2'
+                              }`}>
+                                MVM Gayrimenkul
+                              </h4>
+                              <p className={`text-gray-600 transition-all duration-500 ${
+                                isScrolled ? 'text-sm mb-1' : 'text-base mb-3'
+                              }`}>
+                                Emlak Danışmanı
                               </p>
+                              {!isScrolled && (
+                                <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                                  Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
+                                </p>
+                              )}
                             </div>
                             
                             {/* İletişim Butonları */}
-                            <div className="flex gap-2 ml-4">
+                            <div className={`transition-all duration-500 ${
+                              isScrolled ? 'flex gap-2 ml-4' : 'space-y-3'
+                            }`}>
                               <a 
                                 href="tel:+904448663"
-                                className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                className={`transition-all duration-500 ${
+                                  isScrolled 
+                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
+                                    : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
+                                }`}
                                 title="Telefon"
                               >
                                 <Phone className="w-5 h-5 text-green-600" />
+                                {!isScrolled && <span className="text-green-700 font-medium">444 86 63</span>}
                               </a>
 
                               <a 
                                 href="mailto:info@mvmgayrimenkul.com"
-                                className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors"
+                                className={`transition-all duration-500 ${
+                                  isScrolled 
+                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200' 
+                                    : 'flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100'
+                                }`}
                                 title="E-posta"
                               >
                                 <Mail className="w-5 h-5 text-blue-600" />
+                                {!isScrolled && <span className="text-blue-700 font-medium">E-posta Gönder</span>}
                               </a>
 
                               <a 
                                 href="https://wa.me/904448663"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                className={`transition-all duration-500 ${
+                                  isScrolled 
+                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
+                                    : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
+                                }`}
                                 title="WhatsApp"
                               >
                                 <MessageCircle className="w-5 h-5 text-green-600" />
+                                {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
                               </a>
                             </div>
                           </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* İlan Tarihi - Sadece scroll edilmediğinde göster */}
+                    {!isScrolled && (
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                          <Calendar className="w-4 h-4" />
+                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
                         </div>
                       </div>
                     )}
