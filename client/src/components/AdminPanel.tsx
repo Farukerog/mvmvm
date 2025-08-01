@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Plus, Edit, Trash2, X } from "lucide-react";
+import { Plus, Edit, Trash2, X, Search, Star, Eye, EyeOff } from "lucide-react";
 import { Property, Consultant } from "@shared/schema";
 import PropertyForm from "./PropertyForm";
 import ConsultantForm from "./ConsultantForm";
@@ -21,6 +21,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [editingConsultant, setEditingConsultant] = useState<Consultant | null>(null);
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [showConsultantForm, setShowConsultantForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [heroImageForm, setHeroImageForm] = useState({
     imageUrl: "",
     title: "",
@@ -66,6 +67,44 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       toast({
         title: "Hata",
         description: "İlan silinirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const togglePropertyStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) => 
+      apiRequest("PATCH", `/api/properties/${id}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({
+        title: "Başarılı",
+        description: "İlan durumu güncellendi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Hata",
+        description: "İlan durumu güncellenirken bir hata oluştu.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const togglePropertyFeaturedMutation = useMutation({
+    mutationFn: ({ id, isFeatured }: { id: string; isFeatured: boolean }) => 
+      apiRequest("PATCH", `/api/properties/${id}`, { isFeatured }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({
+        title: "Başarılı",
+        description: "Öne çıkan durum güncellendi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Hata",
+        description: "Öne çıkan durum güncellenirken bir hata oluştu.",
         variant: "destructive",
       });
     },
@@ -283,7 +322,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               </TabsList>
 
               <TabsContent value="properties" className="space-y-6">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center mb-4">
                   <h3 className="text-white text-xl font-semibold">İlanlar</h3>
                   <Button
                     onClick={() => {
@@ -297,8 +336,25 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   </Button>
                 </div>
 
+                {/* Arama Alanı */}
+                <div className="relative mb-6">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="İlan başlığı veya referans numarası ile ara..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 bg-gray-800 border-gray-700 text-white placeholder-gray-400"
+                  />
+                </div>
+
                 <div className="grid gap-4">
-                  {properties.map((property) => (
+                  {properties
+                    .filter(property => 
+                      !searchTerm || 
+                      property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                      (property.referenceNo && property.referenceNo.toLowerCase().includes(searchTerm.toLowerCase()))
+                    )
+                    .map((property) => (
                     <Card key={property.id} className="bg-gray-800 border-gray-700">
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between">
@@ -311,14 +367,66 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                               />
                             )}
                             <div>
-                              <h4 className="text-white font-semibold">{property.title}</h4>
+                              <div className="flex items-center gap-2 mb-1">
+                                <h4 className="text-white font-semibold">{property.title}</h4>
+                                {property.isFeatured && (
+                                  <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                                )}
+                                <span className={`px-2 py-1 rounded text-xs ${
+                                  property.status === 'active' 
+                                    ? 'bg-green-100 text-green-800' 
+                                    : 'bg-gray-100 text-gray-800'
+                                }`}>
+                                  {property.status === 'active' ? 'Aktif' : 'Pasif'}
+                                </span>
+                              </div>
                               <p className="text-gray-400 text-sm">{property.location}</p>
-                              <p className="mvm-yellow-text font-bold">
-                                ₺ {property.price.toLocaleString('tr-TR')}
-                              </p>
+                              <div className="flex items-center gap-4">
+                                <p className="mvm-yellow-text font-bold">
+                                  ₺ {property.price.toLocaleString('tr-TR')}
+                                </p>
+                                {property.referenceNo && (
+                                  <p className="text-gray-500 text-xs">Ref: {property.referenceNo}</p>
+                                )}
+                              </div>
                             </div>
                           </div>
                           <div className="flex space-x-2">
+                            {/* Öne Çıkar/Kaldır Butonu */}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => togglePropertyFeaturedMutation.mutate({
+                                id: property.id,
+                                isFeatured: !property.isFeatured
+                              })}
+                              className={`${
+                                property.isFeatured 
+                                  ? 'border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white' 
+                                  : 'border-gray-500 text-gray-500 hover:bg-gray-500 hover:text-white'
+                              }`}
+                              title={property.isFeatured ? 'Öne çıkarılanlardan kaldır' : 'Öne çıkar'}
+                            >
+                              <Star className="h-4 w-4" />
+                            </Button>
+                            {/* Aktif/Pasif Butonu */}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => togglePropertyStatusMutation.mutate({
+                                id: property.id,
+                                status: property.status === 'active' ? 'inactive' : 'active'
+                              })}
+                              className={`${
+                                property.status === 'active' 
+                                  ? 'border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white' 
+                                  : 'border-green-500 text-green-500 hover:bg-green-500 hover:text-white'
+                              }`}
+                              title={property.status === 'active' ? 'Pasife al' : 'Aktife al'}
+                            >
+                              {property.status === 'active' ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </Button>
+                            {/* Düzenle Butonu */}
                             <Button
                               variant="outline"
                               size="sm"
@@ -330,6 +438,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
+                            {/* Sil Butonu */}
                             <Button
                               variant="outline"
                               size="sm"

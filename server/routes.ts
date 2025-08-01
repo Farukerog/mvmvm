@@ -104,6 +104,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/properties/:id', async (req: any, res) => {
+    try {
+      const property = await storage.updateProperty(req.params.id, req.body);
+      res.json(property);
+    } catch (error) {
+      console.error("Error updating property:", error);
+      res.status(400).json({ message: "Failed to update property" });
+    }
+  });
+
   app.delete('/api/properties/:id', async (req: any, res) => {
     try {
       await storage.deleteProperty(req.params.id);

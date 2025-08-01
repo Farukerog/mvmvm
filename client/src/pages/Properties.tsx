@@ -42,8 +42,13 @@ export default function Properties() {
   const [propertyType, setPropertyType] = useState<string>("");
   const [propertyStatus, setPropertyStatus] = useState<string>("");
 
-  // Filtrelenmiş properties
+  // Filtrelenmiş properties - sadece aktif ilanları göster
   const filteredProperties = properties.filter(property => {
+    // Sadece aktif ilanları göster
+    if (property.status !== 'active') {
+      return false;
+    }
+
     // Search query filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();

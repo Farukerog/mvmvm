@@ -52,6 +52,7 @@ export const properties = pgTable("properties", {
   listingType: varchar("listing_type").notNull().default("satılık"), // satılık/kiralık
   roomConfiguration: varchar("room_configuration"), // 1+1, 2+1, vs.
   status: varchar("status").notNull().default("active"),
+  isFeatured: boolean("is_featured").default(false), // Öne çıkan ilanlar
   imageUrl: varchar("image_url"),
   images: text("images").array(), // Çoklu fotoğraf desteği
   consultantId: varchar("consultant_id"), // Danışman referansı
