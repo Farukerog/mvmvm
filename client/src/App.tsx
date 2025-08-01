@@ -46,6 +46,7 @@ function Router() {
       <Route path="/property/:id" component={PropertyDetail} />
       <Route path="/iletisim" component={Contact} />
       <Route path="/misyonumuz" component={Mission} />
+      <Route path="/vizyonumuz" component={Vizyon} />
       <Route component={NotFound} />
     </Switch>
   );
