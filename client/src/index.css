@@ -122,6 +122,11 @@
 /* Fixed header spacing */
 .header-height {
   height: 90px;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
 }
 
 /* Header sections */
@@ -138,17 +143,7 @@
   padding-top: 90px;
 }
 
-.main-content {
-  margin-top: 1px;
-}
 
-.black-header {
-  height: 30px;
-}
-
-.yellow-header {
-  height: 60px;
-}
 
 /* Property card hover effects */
 .property-card {

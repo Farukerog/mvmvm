@@ -22,7 +22,7 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height w-full">
       {/* Top header bar */}
       <div className="bg-black border-b border-gray-800 black-header">
         <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
