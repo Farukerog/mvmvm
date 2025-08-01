@@ -235,11 +235,16 @@ html {
 }
 
 /* Property popup styling */
+.leaflet-popup-no-pan {
+  pointer-events: none !important;
+}
+
 .leaflet-popup-no-pan .leaflet-popup-content-wrapper {
   background: white !important;
   border: 2px solid #FFD700 !important;
   border-radius: 8px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+  pointer-events: auto !important;
 }
 
 .leaflet-popup-no-pan .leaflet-popup-tip {
