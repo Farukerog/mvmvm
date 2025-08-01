@@ -8,11 +8,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { X, Upload, ImagePlus, MapPin, ZoomIn, ZoomOut } from "lucide-react";
+import { X, Upload, ImagePlus, MapPin } from "lucide-react";
 import { Property, Consultant, insertPropertySchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
+import LeafletMapPicker from "./LeafletMapPicker";
 
 interface PropertyFormProps {
   property?: Property | null;
@@ -24,34 +25,15 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
   const [uploading, setUploading] = useState(false);
   const [selectedCity, setSelectedCity] = useState(property?.city || "Konya");
   const [selectedDistrict, setSelectedDistrict] = useState(property?.district || "");
-  const [mapZoom, setMapZoom] = useState(1);
   const [selectedLocation, setSelectedLocation] = useState<{lat: number, lng: number} | null>(
     property?.latitude && property?.longitude 
       ? { lat: parseFloat(property.latitude), lng: parseFloat(property.longitude) }
       : null
   );
-  const mapRef = useRef<HTMLDivElement>(null);
 
-  // Haritaya tıklama işlevi
-  const handleMapClick = (event: React.MouseEvent) => {
-    if (!mapRef.current) return;
-    
-    const rect = mapRef.current.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    
-    // Konya koordinat aralığı (yaklaşık)
-    const konyaBounds = {
-      north: 37.92,
-      south: 37.80,
-      west: 32.40,
-      east: 32.60
-    };
-    
-    const lat = konyaBounds.south + (1 - y) * (konyaBounds.north - konyaBounds.south);
-    const lng = konyaBounds.west + x * (konyaBounds.east - konyaBounds.west);
-    
-    setSelectedLocation({ lat, lng });
+  // Harita konum seçim işlevi
+  const handleLocationSelect = (location: { lat: number; lng: number }) => {
+    setSelectedLocation(location);
   };
   
   const queryClient = useQueryClient();
@@ -591,7 +573,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                 />
               </div>
 
-              {/* İnteraktif Harita Seçici */}
+              {/* Leaflet Harita Seçici */}
               <div className="space-y-4">
                 <FormLabel className="text-white text-lg font-semibold flex items-center gap-2">
                   <MapPin className="w-5 h-5" />
@@ -599,67 +581,14 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                 </FormLabel>
                 <div className="space-y-2">
                   <p className="text-gray-400 text-sm">
-                    Aşağıdaki haritaya tıklayarak ilanın konumunu işaretleyin. Zoom yaparak daha hassas konum seçimi yapabilirsiniz.
+                    Aşağıdaki haritaya tıklayarak ilanın tam konumunu işaretleyin. Haritayı zoom yaparak hassas konum seçimi yapabilirsiniz.
                   </p>
-                  <div className="relative">
-                    <div 
-                      ref={mapRef}
-                      onClick={handleMapClick}
-                      className="w-full h-80 bg-gradient-to-br from-green-200 to-green-400 rounded-lg border-2 border-gray-700 cursor-crosshair relative overflow-hidden"
-                      style={{
-                        transform: `scale(${mapZoom})`,
-                        transformOrigin: 'center center'
-                      }}
-                    >
-                      {/* Konya şehir çerçevesi */}
-                      <div className="absolute inset-4 border-2 border-dashed border-gray-600 rounded-xl bg-white bg-opacity-10" />
-                      
-                      {/* Konya etiketi */}
-                      <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-70 text-white px-3 py-1 rounded-lg text-sm font-bold">
-                        KONYA
-                      </div>
-                      
-                      {/* İlçe etikettleri */}
-                      <div className="absolute top-16 left-8 text-xs text-gray-700 font-semibold">Meram</div>
-                      <div className="absolute top-20 right-12 text-xs text-gray-700 font-semibold">Karatay</div>
-                      <div className="absolute bottom-16 right-8 text-xs text-gray-700 font-semibold">Selçuklu</div>
-                      
-                      {/* Seçilen konum işareti */}
-                      {selectedLocation && (
-                        <div 
-                          className="absolute w-6 h-6 bg-red-500 border-2 border-white rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
-                          style={{
-                            left: `${((selectedLocation.lng - 32.40) / (32.60 - 32.40)) * 100}%`,
-                            top: `${(1 - (selectedLocation.lat - 37.80) / (37.92 - 37.80)) * 100}%`
-                          }}
-                        >
-                          <div className="absolute inset-1 bg-red-600 rounded-full" />
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Zoom kontrolleri */}
-                    <div className="absolute top-2 right-2 flex flex-col gap-1">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setMapZoom(prev => Math.min(3, prev + 0.5))}
-                        className="p-1 h-8 w-8 bg-white hover:bg-gray-100"
-                      >
-                        <ZoomIn className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setMapZoom(prev => Math.max(1, prev - 0.5))}
-                        className="p-1 h-8 w-8 bg-white hover:bg-gray-100"
-                      >
-                        <ZoomOut className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
+                  
+                  <LeafletMapPicker 
+                    selectedLocation={selectedLocation}
+                    onLocationSelect={handleLocationSelect}
+                    height="400px"
+                  />
                   
                   {/* Koordinat bilgisi */}
                   {selectedLocation && (
@@ -674,7 +603,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                   {!selectedLocation && (
                     <div className="bg-red-900 bg-opacity-50 p-3 rounded-lg text-sm">
                       <p className="text-red-400 font-semibold">⚠ Konum seçimi zorunludur</p>
-                      <p className="text-gray-300">Haritaya tıklayarak ilanın konumunu işaretleyin.</p>
+                      <p className="text-gray-300">Gerçek haritaya tıklayarak ilanın konumunu işaretleyin.</p>
                     </div>
                   )}
                 </div>

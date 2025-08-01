@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed, Phone, Mail, Search, Filter, Grid, List, Eye, Heart, Star, Map } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import PropertyMap from "@/components/PropertyMap";
+import LeafletPropertyMap from "@/components/LeafletPropertyMap";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
 import { useLocation } from "wouter";
 
@@ -647,7 +647,7 @@ export default function Properties() {
           </div>
           
           <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
-            <PropertyMap 
+            <LeafletPropertyMap 
               properties={filteredProperties}
               isFullscreen={false}
               onToggleFullscreen={() => {}}
