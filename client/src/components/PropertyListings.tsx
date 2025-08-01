@@ -218,7 +218,7 @@ export default function PropertyListings() {
         {properties.length > 0 && (
           <div className="text-center mt-12">
             <Button 
-              className="bg-mvm-yellow text-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-500 transition-colors"
+              className="bg-mvm-yellow text-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-400 transition-colors transform hover:scale-105 shadow-lg"
               onClick={() => setLocation('/properties')}
             >
               Tüm İlanları Gör
