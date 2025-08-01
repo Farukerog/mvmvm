@@ -54,15 +54,15 @@ const DISTRICT_BOUNDARIES: Record<string, number[][]> = {
 export default function PropertyMap({ properties, isFullscreen = false, onToggleFullscreen }: PropertyMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<any>(null);
-  const [selectedDistrict, setSelectedDistrict] = useState<string>("");
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("");
+  const [selectedDistrict, setSelectedDistrict] = useState<string>("all");
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("all");
   const [hoveredProperty, setHoveredProperty] = useState<Property | null>(null);
   const [markers, setMarkers] = useState<any[]>([]);
 
   // Filtered properties based on selection
   const filteredProperties = properties.filter(property => {
-    if (selectedDistrict && property.district !== selectedDistrict) return false;
-    if (selectedNeighborhood && property.neighborhood !== selectedNeighborhood) return false;
+    if (selectedDistrict && selectedDistrict !== "all" && property.district !== selectedDistrict) return false;
+    if (selectedNeighborhood && selectedNeighborhood !== "all" && property.neighborhood !== selectedNeighborhood) return false;
     return property.latitude && property.longitude;
   });
 
@@ -173,13 +173,13 @@ export default function PropertyMap({ properties, isFullscreen = false, onToggle
           {/* District Filter */}
           <Select value={selectedDistrict} onValueChange={(value) => {
             setSelectedDistrict(value);
-            setSelectedNeighborhood("");
+            setSelectedNeighborhood("all");
           }}>
             <SelectTrigger className="w-40 bg-white">
               <SelectValue placeholder="İlçe Seç" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tüm İlçeler</SelectItem>
+              <SelectItem value="all">Tüm İlçeler</SelectItem>
               {KONYA_DISTRICTS.map(district => (
                 <SelectItem key={district} value={district}>{district}</SelectItem>
               ))}
@@ -193,7 +193,7 @@ export default function PropertyMap({ properties, isFullscreen = false, onToggle
                 <SelectValue placeholder="Mahalle Seç" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Tüm Mahalleler</SelectItem>
+                <SelectItem value="all">Tüm Mahalleler</SelectItem>
                 {(NEIGHBORHOODS_BY_DISTRICT[selectedDistrict] || []).map(neighborhood => (
                   <SelectItem key={neighborhood} value={neighborhood}>{neighborhood}</SelectItem>
                 ))}

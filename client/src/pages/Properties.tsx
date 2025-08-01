@@ -381,7 +381,6 @@ export default function Properties() {
                 onClick={() => {
                   setViewMode('grid');
                   setCurrentPage(1);
-                  setShowMap(false);
                 }}
                 className={viewMode === 'grid' ? 'bg-mvm-yellow text-black' : ''}
               >
@@ -393,37 +392,16 @@ export default function Properties() {
                 onClick={() => {
                   setViewMode('list');
                   setCurrentPage(1);
-                  setShowMap(false);
                 }}
                 className={viewMode === 'list' ? 'bg-mvm-yellow text-black' : ''}
               >
                 <List className="w-4 h-4" />
               </Button>
-              <Button
-                variant={showMap ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setShowMap(!showMap)}
-                className={showMap ? 'bg-mvm-yellow text-black' : ''}
-              >
-                <Map className="w-4 h-4 mr-1" />
-                Harita
-              </Button>
             </div>
           </div>
 
-          {/* Map View */}
-          {showMap && (
-            <div className="mb-8">
-              <PropertyMap 
-                properties={filteredProperties}
-                isFullscreen={isMapFullscreen}
-                onToggleFullscreen={() => setIsMapFullscreen(!isMapFullscreen)}
-              />
-            </div>
-          )}
-
           {/* Properties Grid/List */}
-          {!showMap && filteredProperties.length === 0 ? (
+          {filteredProperties.length === 0 ? (
             <div className="text-center py-16">
               <div className="text-6xl mb-6">🏠</div>
               <h3 className="text-2xl font-bold text-white mb-4">
@@ -438,7 +416,7 @@ export default function Properties() {
                 </Button>
               ) : null}
             </div>
-          ) : !showMap && (
+          ) : (
             <div className={viewMode === 'grid' ? 
               "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4" : 
               "space-y-4"
@@ -655,6 +633,28 @@ export default function Properties() {
           )}
         </div>
       </main>
+
+      {/* İlan Konumları Haritası */}
+      <div className="bg-gradient-to-br from-gray-900 via-black to-gray-800 py-16">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              <span className="text-mvm-yellow">İlan</span> Konumları
+            </h2>
+            <p className="text-xl text-gray-300">
+              Tüm ilanlarımızın konumlarını harita üzerinde görüntüleyin
+            </p>
+          </div>
+          
+          <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
+            <PropertyMap 
+              properties={filteredProperties}
+              isFullscreen={false}
+              onToggleFullscreen={() => {}}
+            />
+          </div>
+        </div>
+      </div>
       
       <Footer />
     </div>
