@@ -76,16 +76,15 @@ export default function Admin() {
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
   
-  // SMS Authentication state
-  const [smsAuthRequired, setSmsAuthRequired] = useState(false);
-  const [smsCodeSent, setSmsCodeSent] = useState(false);
-  const [smsCode, setSmsCode] = useState("");
-  const [selectedPhoneNumber, setSelectedPhoneNumber] = useState("");
-  const [smsVerified, setSmsVerified] = useState(false);
+  // Tab Authentication state
+  const [tabAuthRequired, setTabAuthRequired] = useState(false);
+  const [tabPassword, setTabPassword] = useState("");
+  const [tabVerified, setTabVerified] = useState(false);
   const [currentTab, setCurrentTab] = useState("properties");
+  const [targetTab, setTargetTab] = useState("");
   
-  // İzin verilen telefon numaraları
-  const ALLOWED_PHONES = ['+905332008273', '+905370487474'];
+  // Tab şifresi
+  const TAB_PASSWORD = "mvmadmin2024";
   
   // Consultant form state
   const [consultantForm, setConsultantForm] = useState({
@@ -657,60 +656,24 @@ export default function Admin() {
     setConsultantImagePreview(null);
   };
 
-  // SMS Authentication Functions
-  const sendSMSCode = async () => {
-    try {
-      const response = await fetch('/api/admin/send-sms-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phoneNumber: selectedPhoneNumber,
-          userId: 'admin-user'
-        })
-      });
-      
-      const result = await response.json();
-      
-      if (result.success) {
-        setSmsCodeSent(true);
-        toast({ title: "SMS Kodu Gönderildi", description: result.message });
-      } else {
-        toast({ title: "Hata", description: result.message, variant: "destructive" });
-      }
-    } catch (error) {
-      toast({ title: "Hata", description: "SMS gönderilirken hata oluştu", variant: "destructive" });
-    }
-  };
-
-  const verifySMSCode = async () => {
-    try {
-      const response = await fetch('/api/admin/verify-sms-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: smsCode,
-          userId: 'admin-user'
-        })
-      });
-      
-      const result = await response.json();
-      
-      if (result.success) {
-        setSmsVerified(true);
-        setSmsAuthRequired(false);
-        toast({ title: "Doğrulama Başarılı", description: "Tüm sekmelere erişim sağlandı" });
-      } else {
-        toast({ title: "Hata", description: result.message, variant: "destructive" });
-      }
-    } catch (error) {
-      toast({ title: "Hata", description: "Doğrulama sırasında hata oluştu", variant: "destructive" });
+  // Tab Authentication Functions
+  const verifyTabPassword = () => {
+    if (tabPassword === TAB_PASSWORD) {
+      setTabVerified(true);
+      setTabAuthRequired(false);
+      setCurrentTab(targetTab);
+      setTabPassword("");
+      toast({ title: "Doğrulama Başarılı", description: "Tüm sekmelere erişim sağlandı" });
+    } else {
+      toast({ title: "Hata", description: "Şifre hatalı", variant: "destructive" });
+      setTabPassword("");
     }
   };
 
   const handleTabChange = (value: string) => {
-    if (value !== "properties" && !smsVerified) {
-      setSmsAuthRequired(true);
-      setCurrentTab(value);
+    if (value !== "properties" && !tabVerified) {
+      setTargetTab(value);
+      setTabAuthRequired(true);
     } else {
       setCurrentTab(value);
     }
@@ -782,22 +745,22 @@ export default function Admin() {
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
-            <TabsTrigger value="consultants" disabled={!smsVerified}>
-              Danışmanlar {!smsVerified && "🔒"}
+            <TabsTrigger value="consultants">
+              Danışmanlar {!tabVerified && "🔒"}
             </TabsTrigger>
-            <TabsTrigger value="hero-images" disabled={!smsVerified}>
-              Ana Sayfa Görselleri {!smsVerified && "🔒"}
+            <TabsTrigger value="hero-images">
+              Ana Sayfa Görselleri {!tabVerified && "🔒"}
             </TabsTrigger>
-            <TabsTrigger value="hero-videos" disabled={!smsVerified}>
-              Ana Sayfa Videoları {!smsVerified && "🔒"}
+            <TabsTrigger value="hero-videos">
+              Ana Sayfa Videoları {!tabVerified && "🔒"}
             </TabsTrigger>
-            <TabsTrigger value="media" disabled={!smsVerified}>
-              Medya Galerisi {!smsVerified && "🔒"}
+            <TabsTrigger value="media">
+              Medya Galerisi {!tabVerified && "🔒"}
             </TabsTrigger>
-            <TabsTrigger value="contact-submissions" disabled={!smsVerified}>
+            <TabsTrigger value="contact-submissions">
               <div className="flex items-center space-x-2">
                 <MessageSquare className="w-4 h-4" />
-                <span>Mesajlar {!smsVerified && "🔒"}</span>
+                <span>Mesajlar {!tabVerified && "🔒"}</span>
                 {contactSubmissions.filter(sub => !sub.isRead).length > 0 && (
                   <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
                     {contactSubmissions.filter(sub => !sub.isRead).length}
@@ -1521,82 +1484,54 @@ export default function Admin() {
         />
       )}
 
-      {/* SMS Authentication Modal */}
-      <Dialog open={smsAuthRequired} onOpenChange={setSmsAuthRequired}>
+      {/* Tab Authentication Modal */}
+      <Dialog open={tabAuthRequired} onOpenChange={setTabAuthRequired}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-mvm-yellow" />
-              İki Aşamalı Doğrulama
+              <Lock className="w-5 h-5 text-mvm-yellow" />
+              Sekme Doğrulaması
             </DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              Bu sekmeye erişmek için SMS doğrulaması gereklidir.
+              Bu sekmeye erişmek için şifre gereklidir.
             </p>
             
-            {!smsCodeSent ? (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium">Telefon Numarası Seçin</label>
-                  <select 
-                    value={selectedPhoneNumber}
-                    onChange={(e) => setSelectedPhoneNumber(e.target.value)}
-                    className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow"
-                  >
-                    <option value="">Telefon numarası seçin...</option>
-                    {ALLOWED_PHONES.map(phone => (
-                      <option key={phone} value={phone}>
-                        {phone.replace('+90', '0')}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium">Şifre</label>
+                <Input
+                  type="password"
+                  placeholder="Şifrenizi girin"
+                  value={tabPassword}
+                  onChange={(e) => setTabPassword(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && verifyTabPassword()}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div className="flex gap-2">
                 <Button 
-                  onClick={sendSMSCode}
-                  disabled={!selectedPhoneNumber}
-                  className="w-full bg-mvm-yellow text-black hover:bg-yellow-500"
+                  onClick={verifyTabPassword}
+                  disabled={!tabPassword}
+                  className="flex-1 bg-mvm-yellow text-black hover:bg-yellow-500"
                 >
-                  SMS Kodu Gönder
+                  Doğrula
+                </Button>
+                <Button 
+                  onClick={() => {
+                    setTabAuthRequired(false);
+                    setTabPassword("");
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  İptal
                 </Button>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium">Doğrulama Kodu</label>
-                  <Input
-                    type="text"
-                    placeholder="6 haneli kodu girin"
-                    value={smsCode}
-                    onChange={(e) => setSmsCode(e.target.value)}
-                    maxLength={6}
-                    className="mt-1 text-center text-2xl tracking-widest"
-                  />
-                </div>
-                
-                <div className="flex gap-2">
-                  <Button 
-                    onClick={verifySMSCode}
-                    disabled={smsCode.length !== 6}
-                    className="flex-1 bg-green-600 hover:bg-green-700"
-                  >
-                    Doğrula
-                  </Button>
-                  <Button 
-                    onClick={() => {
-                      setSmsCodeSent(false);
-                      setSmsCode("");
-                    }}
-                    variant="outline"
-                    className="flex-1"
-                  >
-                    Geri
-                  </Button>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
