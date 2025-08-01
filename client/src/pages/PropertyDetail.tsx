@@ -29,17 +29,22 @@ export default function PropertyDetail() {
     queryKey: ["/api/properties"],
   });
 
-  // Otomatik galeri kaydırma
+  // Otomatik ana fotoğraf kaydırma
   useEffect(() => {
     if (property?.images && property.images.length > 1) {
       const interval = setInterval(() => {
-        setGalleryCurrentIndex(prev => 
-          prev === property.images.length - 1 ? 0 : prev + 1
+        setSelectedImageIndex(prev => 
+          prev === (property.images?.length || 1) - 1 ? 0 : prev + 1
         );
       }, 3000);
       return () => clearInterval(interval);
     }
   }, [property?.images]);
+
+  // Galeri kaydırma - seçili fotoğrafı takip etsin
+  useEffect(() => {
+    setGalleryCurrentIndex(selectedImageIndex);
+  }, [selectedImageIndex]);
 
   // Benzer ilanlar (aynı şehir/bölge)
   const similarProperties = allProperties
@@ -256,63 +261,117 @@ export default function PropertyDetail() {
               </Card>
 
               {/* Danışman Bilgileri - Sticky */}
-              {consultant && (
-                <Card className="bg-white sticky top-24">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold mb-4">Danışman Bilgileri</h3>
-                    
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
-                        {consultant.imageUrl ? (
-                          <img 
-                            src={consultant.imageUrl} 
-                            alt={consultant.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
-                            <span className="text-black font-semibold text-lg">
-                              {consultant.name.charAt(0)}
-                            </span>
-                          </div>
+              <Card className="bg-white sticky top-24">
+                <CardContent className="p-6">
+                  <h3 className="text-lg font-semibold mb-4">Danışman Bilgileri</h3>
+                  
+                  {consultant ? (
+                    <>
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
+                          {consultant.imageUrl ? (
+                            <img 
+                              src={consultant.imageUrl} 
+                              alt={consultant.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
+                              <span className="text-black font-semibold text-lg">
+                                {consultant.name.charAt(0)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{consultant.name}</h4>
+                          <p className="text-sm text-gray-600">{consultant.title}</p>
+                        </div>
+                      </div>
+
+                      {consultant.bio && (
+                        <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                          {consultant.bio}
+                        </p>
+                      )}
+
+                      <div className="space-y-3">
+                        {consultant.phone && (
+                          <a 
+                            href={`tel:${consultant.phone}`}
+                            className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
+                          >
+                            <Phone className="w-5 h-5 text-green-600" />
+                            <span className="text-green-700 font-medium">Ara</span>
+                          </a>
+                        )}
+
+                        {consultant.email && (
+                          <a 
+                            href={`mailto:${consultant.email}`}
+                            className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+                          >
+                            <Mail className="w-5 h-5 text-blue-600" />
+                            <span className="text-blue-700 font-medium">E-posta Gönder</span>
+                          </a>
+                        )}
+
+                        {consultant.phone && (
+                          <a 
+                            href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
+                          >
+                            <MessageCircle className="w-5 h-5 text-green-600" />
+                            <span className="text-green-700 font-medium">WhatsApp</span>
+                          </a>
                         )}
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">{consultant.name}</h4>
-                        <p className="text-sm text-gray-600">{consultant.title}</p>
+
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <Calendar className="w-4 h-4" />
+                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
+                        </div>
                       </div>
-                    </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Fallback Danışman Bilgileri */}
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="w-16 h-16 rounded-full overflow-hidden bg-mvm-yellow flex items-center justify-center">
+                          <span className="text-black font-semibold text-lg">MVM</span>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">MVM Gayrimenkul</h4>
+                          <p className="text-sm text-gray-600">Emlak Danışmanı</p>
+                        </div>
+                      </div>
 
-                    {consultant.bio && (
                       <p className="text-sm text-gray-700 mb-4 leading-relaxed">
-                        {consultant.bio}
+                        Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
                       </p>
-                    )}
 
-                    <div className="space-y-3">
-                      {consultant.phone && (
+                      <div className="space-y-3">
                         <a 
-                          href={`tel:${consultant.phone}`}
+                          href="tel:+904448663"
                           className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
                         >
                           <Phone className="w-5 h-5 text-green-600" />
-                          <span className="text-green-700 font-medium">Ara</span>
+                          <span className="text-green-700 font-medium">444 86 63</span>
                         </a>
-                      )}
 
-                      {consultant.email && (
                         <a 
-                          href={`mailto:${consultant.email}`}
+                          href="mailto:info@mvmgayrimenkul.com"
                           className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
                         >
                           <Mail className="w-5 h-5 text-blue-600" />
                           <span className="text-blue-700 font-medium">E-posta Gönder</span>
                         </a>
-                      )}
 
-                      {consultant.phone && (
                         <a 
-                          href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
+                          href="https://wa.me/904448663"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
@@ -320,18 +379,18 @@ export default function PropertyDetail() {
                           <MessageCircle className="w-5 h-5 text-green-600" />
                           <span className="text-green-700 font-medium">WhatsApp</span>
                         </a>
-                      )}
-                    </div>
-
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <Calendar className="w-4 h-4" />
-                        <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <Calendar className="w-4 h-4" />
+                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </div>
 
@@ -382,7 +441,7 @@ export default function PropertyDetail() {
                           <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                             {similar.images?.[0] || similar.imageUrl ? (
                               <img 
-                                src={similar.images?.[0] || similar.imageUrl} 
+                                src={similar.images?.[0] || similar.imageUrl || ''} 
                                 alt={similar.title}
                                 className="w-full h-full object-cover"
                               />
