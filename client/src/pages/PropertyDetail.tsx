@@ -417,7 +417,7 @@ export default function PropertyDetail() {
               <Card className="bg-white">
                 <CardContent className="p-6">
                   <h3 className="text-xl font-semibold mb-4">Konum</h3>
-                  <div className="h-64 rounded-lg overflow-hidden">
+                  <div className="h-80 rounded-lg overflow-hidden">
                     <LeafletPropertyMap 
                       properties={property.latitude && property.longitude ? [property] : []}
                       isFullscreen={false}

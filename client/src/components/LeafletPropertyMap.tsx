@@ -65,7 +65,7 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
       zoomAnimation: true,
       fadeAnimation: true,
       markerZoomAnimation: true
-    }).setView(konyaCenter, 12);
+    }).setView(konyaCenter, 14); // Zoom seviyesini 14'e çıkardım
 
     // Popup açılırken harita hareketini tamamen engelle
     let originalCenter: L.LatLng;
@@ -295,8 +295,8 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
         if (markersRef.current.length > 0) {
           const group = new L.FeatureGroup(markersRef.current);
           mapInstanceRef.current!.fitBounds(group.getBounds(), { 
-            padding: [20, 20],
-            maxZoom: 15 
+            padding: [50, 50], // Daha fazla padding
+            maxZoom: 16 // Maksimum zoom seviyesini artırdım
           });
         }
         return;
