@@ -70,27 +70,12 @@ export default function Header() {
                 </div>
               </div>
 
-              {/* HİZMETLERİMİZ Dropdown */}
-              <div className="relative group">
-                <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors flex items-center">
-                  HİZMETLERİMİZ
-                  <svg className="w-4 h-4 ml-1 transform group-hover:rotate-180 transition-transform duration-200" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                  </svg>
-                </a>
-                <div className="absolute top-full left-0 mt-2 w-52 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                  <div className="py-2">
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Gayrimenkul Danışmanlığı</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Emlak Değerleme</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Yatırım Danışmanlığı</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Proje Geliştirme</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Pazarlama Hizmetleri</a>
-                  </div>
-                </div>
-              </div>
+              <a href="/hizmetlerimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">
+                HİZMETLERİMİZ
+              </a>
               
               <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
-              <a href="#" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
+              <a href="/iletisim" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
             </div>
 
             <div className="flex items-center">

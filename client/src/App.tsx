@@ -13,6 +13,7 @@ import PropertyDetail from "@/pages/PropertyDetail";
 import Contact from "@/pages/Contact";
 import Mission from "@/pages/misyonumuz";
 import Vizyon from "@/pages/vizyonumuz";
+import Hizmet from "@/pages/hizmetlerimiz";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/iletisim" component={Contact} />
       <Route path="/misyonumuz" component={Mission} />
       <Route path="/vizyonumuz" component={Vizyon} />
+      <Route path="/hizmetlerimiz" component={Hizmet} />
       <Route component={NotFound} />
     </Switch>
   );
