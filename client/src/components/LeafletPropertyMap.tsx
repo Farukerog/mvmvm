@@ -67,15 +67,23 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
       markerZoomAnimation: true
     }).setView(konyaCenter, 12);
 
-    // Sadece gerekli harita hareketlerini engelle
+    // Popup açılırken harita hareketini tamamen engelle
+    let originalCenter: L.LatLng;
+    let originalZoom: number;
+    
     map.on('popupopen', () => {
-      // Popup açıkken sadece otomatik pan'i engelle
-      map.options.autoPan = false;
+      // Mevcut harita pozisyonunu kaydet
+      originalCenter = map.getCenter();
+      originalZoom = map.getZoom();
+      
+      // Harita hareketlerini engelle
+      map.setView(originalCenter, originalZoom);
+      map.options.maxBounds = L.latLngBounds(originalCenter, originalCenter);
     });
 
     map.on('popupclose', () => {
-      // Popup kapandıktan sonra normal davranışa dön
-      map.options.autoPan = true;
+      // Harita hareketlerini tekrar aktif et
+      map.options.maxBounds = undefined;
     });
 
     // OpenStreetMap katmanını ekle
@@ -244,7 +252,9 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
           closeOnEscapeKey: false,
           maxWidth: 240,
           className: 'property-popup',
-          offset: [0, -30]
+          offset: [0, -30],
+          keepInView: false,
+          autoPanPadding: [0, 0]
         });
 
         // Sabit hover olayları - titreme olmadan
