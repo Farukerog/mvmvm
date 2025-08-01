@@ -133,7 +133,7 @@ export default function PropertyDetail() {
     >
       <Header />
       
-      <main className="pt-3 pb-12">
+      <main className="pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Geri Dön Butonu */}
           <div className="mb-6">
