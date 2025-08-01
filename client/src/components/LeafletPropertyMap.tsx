@@ -61,7 +61,10 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
       zoomControl: true,
       attributionControl: true,
       wheelPxPerZoomLevel: 100,
-      maxBoundsViscosity: 0.5
+      maxBoundsViscosity: 0.5,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true
     }).setView(konyaCenter, 12);
 
     // OpenStreetMap katmanını ekle
@@ -223,47 +226,24 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
         `;
 
         marker.bindPopup(popupContent, {
-          closeButton: true,
+          closeButton: false,
           autoPan: false,
           autoClose: false,
           closeOnClick: false,
+          closeOnEscapeKey: false,
           maxWidth: 250,
           keepInView: false,
-          autoPanPadding: [0, 0],
-          autoPanPaddingBottomRight: [0, 0],
-          autoPanPaddingTopLeft: [0, 0],
-          offset: [0, -10] // Popup'ı marker'ın üstünde göster
+          className: 'leaflet-popup-no-pan',
+          offset: [0, -35]
         });
 
-        // Hover events with no map movement and smart popup positioning
-        marker.on('mouseover', (e) => {
+        // Simple hover events without any map manipulation
+        marker.on('mouseover', () => {
           setHoveredProperty(property);
-          const map = e.target._map;
-          
-          // Completely disable map panning
-          map._panAnim = null;
-          
-          // Get marker position and map bounds
-          const markerLatLng = marker.getLatLng();
-          const markerPoint = map.latLngToContainerPoint(markerLatLng);
-          const mapSize = map.getSize();
-          
-          // Determine popup offset based on marker position
-          let popupOffset = [0, -10];
-          
-          // If marker is in top half, show popup below
-          if (markerPoint.y < mapSize.y / 2) {
-            popupOffset = [0, 20];
-          }
-          
-          // Update popup offset
-          marker.getPopup().options.offset = popupOffset;
-          
-          // Open popup without triggering map movement
           marker.openPopup();
         });
 
-        marker.on('mouseout', (e) => {
+        marker.on('mouseout', () => {
           setHoveredProperty(null);
           marker.closePopup();
         });

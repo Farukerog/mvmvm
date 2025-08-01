@@ -233,3 +233,22 @@ html {
   background: rgba(0, 0, 0, 0.7);
   transform: scale(1.1);
 }
+
+/* Prevent map panning on popup */
+.leaflet-popup-no-pan {
+  pointer-events: auto !important;
+}
+
+.leaflet-popup-no-pan .leaflet-popup-content-wrapper {
+  background: rgba(0, 0, 0, 0.9) !important;
+  border: 2px solid #FFD700 !important;
+  border-radius: 8px !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.leaflet-popup-no-pan .leaflet-popup-tip {
+  background: rgba(0, 0, 0, 0.9) !important;
+  border: 2px solid #FFD700 !important;
+  border-top: none !important;
+  border-right: none !important;
+}
