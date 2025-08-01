@@ -274,9 +274,9 @@ export default function PropertyDetail() {
               </Card>
 
               {/* Danışman Bilgileri - Dinamik Sticky Tasarım */}
-              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-20 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-lg' : 'sticky top-20 z-10'}`}>
-                <div className={`${isScrolled ? 'max-w-7xl mx-auto px-4' : ''}`}>
-                <Card className={`${isScrolled ? 'bg-transparent shadow-none border-none' : 'bg-white shadow-lg'}`}>
+              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-20 right-4 z-40 w-80' : 'sticky top-20 z-10'}`}>
+                <div className={`${isScrolled ? '' : ''}`}>
+                <Card className={`${isScrolled ? 'bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200' : 'bg-white shadow-lg'}`}>
                   <CardContent className={`transition-all duration-300 ${isScrolled ? 'p-3' : 'p-6'}`}>
                     {consultant ? (
                       <div className={`transition-all duration-500 ${isScrolled ? 'flex items-center gap-4' : 'space-y-4'}`}>
