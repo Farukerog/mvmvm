@@ -5,6 +5,9 @@ import { MapPin, Maximize } from "lucide-react";
 import type { Property } from "@shared/schema";
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import 'leaflet.markercluster';
 
 // Fix for default markers in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -33,6 +36,7 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
+  const markerClusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
   const [selectedDistrict, setSelectedDistrict] = useState<string>("all");
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("all");
   const [hoveredProperty, setHoveredProperty] = useState<Property | null>(null);
@@ -52,17 +56,69 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
     const konyaCenter: [number, number] = [37.8667, 32.4833];
 
     // Haritayı oluştur
-    const map = L.map(mapRef.current).setView(konyaCenter, 12);
+    const map = L.map(mapRef.current, {
+      preferCanvas: true, // Better performance for many markers
+      zoomControl: true,
+      attributionControl: true
+    }).setView(konyaCenter, 12);
 
     // OpenStreetMap katmanını ekle
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 18,
+      minZoom: 8,
     }).addTo(map);
 
+    // Marker cluster group oluştur
+    const markerClusterGroup = L.markerClusterGroup({
+      chunkedLoading: true,
+      chunkInterval: 200,
+      chunkDelay: 50,
+      maxClusterRadius: 60,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+      removeOutsideVisibleBounds: true,
+      animate: true,
+      iconCreateFunction: function(cluster) {
+        const count = cluster.getChildCount();
+        let className = 'marker-cluster-small';
+        if (count >= 100) {
+          className = 'marker-cluster-large';
+        } else if (count >= 10) {
+          className = 'marker-cluster-medium';
+        }
+        
+        return L.divIcon({
+          html: `<div style="
+            background: #FFD700;
+            border: 2px solid #000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: #000;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+          "><span>${count}</span></div>`,
+          className: 'custom-cluster-icon',
+          iconSize: L.point(40, 40, true),
+        });
+      }
+    });
+
+    map.addLayer(markerClusterGroup);
+    markerClusterGroupRef.current = markerClusterGroup;
     mapInstanceRef.current = map;
 
     return () => {
+      if (markerClusterGroupRef.current) {
+        markerClusterGroupRef.current.clearLayers();
+        markerClusterGroupRef.current = null;
+      }
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -72,127 +128,159 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
 
   // Update markers when properties change
   useEffect(() => {
-    if (!mapInstanceRef.current) return;
+    if (!mapInstanceRef.current || !markerClusterGroupRef.current) return;
 
-    // Clear existing markers
-    markersRef.current.forEach(marker => {
-      mapInstanceRef.current?.removeLayer(marker);
-    });
+    // Clear existing markers from cluster group
+    markerClusterGroupRef.current.clearLayers();
     markersRef.current = [];
 
-    // Add new markers
-    filteredProperties.forEach((property) => {
-      if (!property.latitude || !property.longitude) return;
-
-      const lat = parseFloat(property.latitude);
-      const lng = parseFloat(property.longitude);
-
-      // Custom marker icon based on property type
-      const getPropertyIcon = (propertyType: string) => {
-        const iconMap: Record<string, string> = {
-          'Ev': '🏠',
-          'Villa': '🏡', 
-          'Daire': '🏢',
-          'Ofis': '🏢',
-          'Arsa': '🌱',
-          'Ticari': '🏪',
-          'apartment': '🏢',
-          'house': '🏠',
-          'office': '🏢',
-          'land': '🌱',
-          'commercial': '🏪'
-        };
-        return iconMap[propertyType] || '🏠';
+    // Custom marker icon based on property type
+    const getPropertyIcon = (propertyType: string) => {
+      const iconMap: Record<string, string> = {
+        'Ev': '🏠',
+        'Villa': '🏡', 
+        'Daire': '🏢',
+        'Ofis': '🏢',
+        'Arsa': '🌱',
+        'Ticari': '🏪',
+        'apartment': '🏢',
+        'house': '🏠',
+        'office': '🏢',
+        'land': '🌱',
+        'commercial': '🏪'
       };
+      return iconMap[propertyType] || '🏠';
+    };
 
-      const customIcon = L.divIcon({
-        className: 'custom-property-marker',
-        html: `
-          <div style="
-            width: 32px; 
-            height: 32px; 
-            background: #FFD700; 
-            border: 2px solid #000; 
-            border-radius: 8px; 
-            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            cursor: pointer;
-          ">${getPropertyIcon(property.propertyType)}</div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-      });
+    // Create markers in batches for better performance
+    const createMarkerBatch = (properties: Property[], startIndex: number, batchSize: number) => {
+      const endIndex = Math.min(startIndex + batchSize, properties.length);
+      const markers: L.Marker[] = [];
 
-      const marker = L.marker([lat, lng], {
-        icon: customIcon
-      }).addTo(mapInstanceRef.current!);
+      for (let i = startIndex; i < endIndex; i++) {
+        const property = properties[i];
+        if (!property.latitude || !property.longitude) continue;
 
-      // Popup with property details - separate hover and click functionality
-      const popupContent = `
-        <div class="property-popup" style="min-width: 220px;">
-          <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-            ${property.imageUrl ? `<img src="${property.imageUrl}" alt="${property.title}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">` : ''}
-            <div>
-              <h3 style="margin: 0; font-size: 14px; font-weight: bold; color: #1a1a1a;">${property.title}</h3>
-              <p style="margin: 0; font-size: 12px; color: #666;">${property.district}, ${property.city}</p>
+        const lat = parseFloat(property.latitude);
+        const lng = parseFloat(property.longitude);
+
+        const customIcon = L.divIcon({
+          className: 'custom-property-marker',
+          html: `
+            <div style="
+              width: 28px; 
+              height: 28px; 
+              background: #FFD700; 
+              border: 2px solid #000; 
+              border-radius: 6px; 
+              box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 14px;
+              cursor: pointer;
+              transition: transform 0.2s;
+            ">${getPropertyIcon(property.propertyType)}</div>
+          `,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+
+        const marker = L.marker([lat, lng], {
+          icon: customIcon
+        });
+
+        // Popup with property details
+        const popupContent = `
+          <div class="property-popup" style="min-width: 200px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+              ${property.imageUrl ? `<img src="${property.imageUrl}" alt="${property.title}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">` : ''}
+              <div>
+                <h3 style="margin: 0; font-size: 13px; font-weight: bold; color: #1a1a1a;">${property.title}</h3>
+                <p style="margin: 0; font-size: 11px; color: #666;">${property.district}, ${property.city}</p>
+              </div>
+            </div>
+            <div style="font-size: 11px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span>Fiyat:</span>
+                <span style="font-weight: bold; color: #2563eb;">${formatPrice(property.price)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span>Tip:</span>
+                <span>${property.propertyType}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span>Alan:</span>
+                <span>${property.brutArea}m²</span>
+              </div>
+              <div style="background: #2563eb; color: white; padding: 4px 6px; border-radius: 3px; text-align: center; font-size: 10px; font-weight: bold; cursor: pointer; margin-top: 6px;" onclick="window.location.href='/property/${property.id}'">
+                🔍 Detayları Görüntüle
+              </div>
             </div>
           </div>
-          <div style="font-size: 12px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-              <span>Fiyat:</span>
-              <span style="font-weight: bold; color: #2563eb;">${formatPrice(property.price)}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-              <span>Tip:</span>
-              <span>${property.propertyType}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-              <span>Alan:</span>
-              <span>${property.brutArea}m²</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-              <span>Oda:</span>
-              <span>${property.roomConfiguration || property.rooms + ' oda'}</span>
-            </div>
-            <div style="background: #2563eb; color: white; padding: 6px 8px; border-radius: 4px; text-align: center; font-size: 11px; font-weight: bold; cursor: pointer;" onclick="window.location.href='/property/${property.id}'">
-              🔍 Detayları Görüntüle
-            </div>
-          </div>
-        </div>
-      `;
+        `;
 
-      marker.bindPopup(popupContent, {
-        closeButton: true,
-        autoPan: false // Prevent map jumping when popup opens
+        marker.bindPopup(popupContent, {
+          closeButton: true,
+          autoPan: false,
+          maxWidth: 250
+        });
+
+        // Hover events
+        marker.on('mouseover', () => {
+          setHoveredProperty(property);
+          marker.openPopup();
+        });
+
+        marker.on('mouseout', () => {
+          setHoveredProperty(null);
+          marker.closePopup();
+        });
+
+        // Click event
+        marker.on('click', () => {
+          window.location.href = `/property/${property.id}`;
+        });
+
+        markers.push(marker);
+      }
+
+      return markers;
+    };
+
+    // Process properties in batches to avoid blocking UI
+    const batchSize = 50;
+    let currentIndex = 0;
+
+    const processBatch = () => {
+      if (currentIndex >= filteredProperties.length) {
+        // All markers processed, fit bounds
+        if (markersRef.current.length > 0) {
+          const group = new L.FeatureGroup(markersRef.current);
+          mapInstanceRef.current!.fitBounds(group.getBounds(), { 
+            padding: [20, 20],
+            maxZoom: 15 
+          });
+        }
+        return;
+      }
+
+      const markers = createMarkerBatch(filteredProperties, currentIndex, batchSize);
+      
+      // Add markers to cluster group
+      markers.forEach(marker => {
+        markerClusterGroupRef.current!.addLayer(marker);
+        markersRef.current.push(marker);
       });
 
-      // Hover events - show popup on mouseover
-      marker.on('mouseover', () => {
-        setHoveredProperty(property);
-        marker.openPopup();
-      });
+      currentIndex += batchSize;
 
-      marker.on('mouseout', () => {
-        setHoveredProperty(null);
-        marker.closePopup();
-      });
+      // Process next batch after a short delay
+      setTimeout(processBatch, 10);
+    };
 
-      // Click event for marker - navigate to property detail
-      marker.on('click', () => {
-        window.location.href = `/property/${property.id}`;
-      });
-
-      markersRef.current.push(marker);
-    });
-
-    // Fit map to show all markers
-    if (markersRef.current.length > 0) {
-      const group = new L.FeatureGroup(markersRef.current);
-      mapInstanceRef.current.fitBounds(group.getBounds(), { padding: [20, 20] });
-    }
+    // Start processing
+    processBatch();
   }, [filteredProperties]);
 
   // Get unique districts and neighborhoods
