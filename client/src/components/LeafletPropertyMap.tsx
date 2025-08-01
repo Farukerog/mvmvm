@@ -227,15 +227,27 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
           autoPan: false,
           autoClose: false,
           closeOnClick: false,
-          maxWidth: 250
+          maxWidth: 250,
+          keepInView: false,
+          autoPanPadding: [0, 0],
+          autoPanPaddingBottomRight: [0, 0],
+          autoPanPaddingTopLeft: [0, 0]
         });
 
-        // Hover events with no map movement
+        // Hover events with absolutely no map movement
         marker.on('mouseover', (e) => {
           setHoveredProperty(property);
-          // Prevent map from moving during hover
-          e.target._map.panBy([0, 0]); 
+          // Disable all map interactions during popup display
+          const map = e.target._map;
+          const originalAutoPan = map.options.autoPan;
+          map.options.autoPan = false;
+          
           marker.openPopup();
+          
+          // Restore original setting after popup opens
+          setTimeout(() => {
+            map.options.autoPan = originalAutoPan;
+          }, 0);
         });
 
         marker.on('mouseout', (e) => {
