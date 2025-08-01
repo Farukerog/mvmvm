@@ -59,7 +59,9 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
     const map = L.map(mapRef.current, {
       preferCanvas: true, // Better performance for many markers
       zoomControl: true,
-      attributionControl: true
+      attributionControl: true,
+      wheelPxPerZoomLevel: 100,
+      maxBoundsViscosity: 0.5
     }).setView(konyaCenter, 12);
 
     // OpenStreetMap katmanını ekle
@@ -223,16 +225,20 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
         marker.bindPopup(popupContent, {
           closeButton: true,
           autoPan: false,
+          autoClose: false,
+          closeOnClick: false,
           maxWidth: 250
         });
 
-        // Hover events
-        marker.on('mouseover', () => {
+        // Hover events with no map movement
+        marker.on('mouseover', (e) => {
           setHoveredProperty(property);
+          // Prevent map from moving during hover
+          e.target._map.panBy([0, 0]); 
           marker.openPopup();
         });
 
-        marker.on('mouseout', () => {
+        marker.on('mouseout', (e) => {
           setHoveredProperty(null);
           marker.closePopup();
         });
