@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import Header from "@/components/Header";
+import LeafletPropertyMap from "@/components/LeafletPropertyMap";
 import type { Property, Consultant } from "@shared/schema";
 
 export default function PropertyDetail() {
@@ -416,12 +417,15 @@ export default function PropertyDetail() {
               <Card className="bg-white">
                 <CardContent className="p-6">
                   <h3 className="text-xl font-semibold mb-4">Konum</h3>
-                  <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <div className="text-center text-gray-500">
-                      <MapPin className="w-8 h-8 mx-auto mb-2" />
-                      <p className="text-sm">{property.location}</p>
-                      <p className="text-xs mt-1">Harita yakında eklenecek</p>
-                    </div>
+                  <div className="h-64 rounded-lg overflow-hidden">
+                    <LeafletPropertyMap 
+                      properties={property.latitude && property.longitude ? [property] : []}
+                      isFullscreen={false}
+                    />
+                  </div>
+                  <div className="mt-3 flex items-center text-gray-600">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    <span className="text-sm">{property.location}</span>
                   </div>
                 </CardContent>
               </Card>
