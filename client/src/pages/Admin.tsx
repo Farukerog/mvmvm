@@ -240,8 +240,7 @@ export default function Admin() {
 
   const deleteConsultantMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await apiRequest("DELETE", `/api/consultants/${id}`);
-      return await response.json();
+      await apiRequest("DELETE", `/api/consultants/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/consultants"] });
@@ -255,8 +254,7 @@ export default function Admin() {
   // Property mutations
   const deletePropertyMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await apiRequest("DELETE", `/api/properties/${id}`);
-      return await response.json();
+      await apiRequest("DELETE", `/api/properties/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
@@ -315,8 +313,7 @@ export default function Admin() {
 
   const deleteHeroImageMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await apiRequest("DELETE", `/api/hero-images/${id}`);
-      return await response.json();
+      await apiRequest("DELETE", `/api/hero-images/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
@@ -1289,7 +1286,7 @@ export default function Admin() {
       {/* Property Form Modal */}
       {showPropertyForm && (
         <PropertyForm 
-          property={editingProperty} 
+          property={editingProperty as any} 
           onClose={closePropertyForm}
         />
       )}

@@ -68,11 +68,11 @@ export default function Team() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 justify-items-center">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8 justify-items-center">
                 {consultants.map((consultant, index) => (
                   <div key={consultant.id} className="group relative">
                     {/* MVM Style Consultant Card */}
-                    <div className="relative w-80 h-[520px] bg-white rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
+                    <div className="relative w-80 h-[500px] bg-white rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
                       {/* Admin Uploaded Card Background Image */}
                       <div className="relative w-full h-full">
                         {consultant.imageUrl ? (

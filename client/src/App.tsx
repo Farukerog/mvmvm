@@ -55,7 +55,7 @@ function App() {
     // Sayfa ilk yüklendiğinde loader'ı göster
     const timer = setTimeout(() => {
       setIsInitialLoading(false);
-    }, 1500); // 1.5 saniye loader göster
+    }, 1200); // 1.2 saniye loader göster
 
     return () => clearTimeout(timer);
   }, []);

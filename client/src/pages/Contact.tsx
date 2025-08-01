@@ -1,13 +1,20 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useMutation } from '@tanstack/react-query';
-import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import Header from "@/components/Header";
@@ -40,7 +47,11 @@ export default function Contact() {
 
   const contactMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
-      const response = await apiRequest("POST", "/api/contact-submissions", data);
+      const response = await apiRequest(
+        "POST",
+        "/api/contact-submissions",
+        data,
+      );
       return response.json();
     },
     onSuccess: () => {
@@ -54,7 +65,8 @@ export default function Contact() {
     onError: () => {
       toast({
         title: "Hata",
-        description: "Mesaj gönderilirken bir hata oluştu. Lütfen tekrar deneyin.",
+        description:
+          "Mesaj gönderilirken bir hata oluştu. Lütfen tekrar deneyin.",
         variant: "destructive",
       });
     },
@@ -66,21 +78,24 @@ export default function Contact() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
+      <div className="min-h-screen bg-[#1F1F1F]">
         <Header />
-        <div className="pt-20 flex items-center justify-center px-4 py-16">
+        <div className="pt-24 flex items-center justify-center px-4 py-16">
           <div className="max-w-md w-full text-center">
-            <div className="bg-white rounded-2xl p-8 shadow-2xl">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Send className="w-8 h-8 text-green-600" />
+            <div className="bg-[#F5F5F5] rounded-3xl p-10 shadow-xl">
+              <div className="w-16 h-16 bg-[#FFD60A] rounded-full flex items-center justify-center mx-auto mb-4">
+                <Send className="w-8 h-8 text-black" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Mesajınız Alındı!</h2>
+              <h2 className="text-3xl font-bold text-[#1F1F1F] mb-2">
+                Mesajınız Alındı!
+              </h2>
               <p className="text-gray-600 mb-6">
-                Mesajınız için teşekkür ederiz. En kısa sürede size dönüş yapacağız.
+                Mesajınız için teşekkür ederiz. En kısa sürede size dönüş
+                yapacağız.
               </p>
-              <Button 
+              <Button
                 onClick={() => setIsSubmitted(false)}
-                className="w-full bg-mvm-yellow hover:bg-yellow-300 text-black"
+                className="w-full bg-[#FFD60A] hover:bg-[#e6c500] text-black font-semibold rounded-xl py-3 transition"
               >
                 Yeni Mesaj Gönder
               </Button>
@@ -93,205 +108,164 @@ export default function Contact() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
+    <div className="min-h-screen bg-[#1F1F1F] text-white">
       <Header />
-      
-      {/* Hero Section */}
-      <div className="relative py-20 bg-gradient-to-r from-mvm-yellow to-yellow-400 mt-20">
-        <div className="absolute inset-0 bg-black bg-opacity-20"></div>
-        <div className="relative max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">
-            Bize Ulaşın
-          </h1>
-          <p className="text-xl text-black text-opacity-80 max-w-2xl mx-auto">
-            Gayrimenkul ihtiyaçlarınız için bizimle iletişime geçin
+
+      {/* Hero */}
+      <section className="pt-32 pb-20 text-center relative">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 bg-center bg-cover" />
+        <div className="relative z-10 max-w-3xl mx-auto">
+          <h1 className="text-5xl font-extrabold mb-4">Bize Ulaşın</h1>
+          <p className="text-lg text-gray-300">
+            Tüm gayrimenkul ihtiyaçlarınız için bizimle iletişime geçin.
           </p>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Form */}
-          <div className="bg-white rounded-2xl p-8 shadow-2xl">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Mesaj Gönderin</h2>
-            
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Ad Soyad *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Adınız ve soyadınız" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>E-posta *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="email@ornek.com" type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Telefon</FormLabel>
-                        <FormControl>
-                          <Input placeholder="0532 123 45 67" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="subject"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Konu</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Mesaj konusu" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
+      {/* Content */}
+      <section className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-2 gap-16">
+        {/* Form */}
+        <div className="bg-[#F5F5F5] text-black rounded-3xl p-10 shadow-2xl">
+          <h2 className="text-3xl font-bold mb-8">Mesaj Gönderin</h2>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
-                  name="message"
+                  name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mesaj *</FormLabel>
+                      <FormLabel>Ad Soyad *</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Mesajınızı buraya yazın..."
-                          className="min-h-[120px]"
+                        <Input {...field} placeholder="Adınız ve soyadınız" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>E-posta *</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
                           {...field}
+                          placeholder="email@ornek.com"
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Telefon</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="0532 123 45 67" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="subject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Konu</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Mesaj konusu" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mesaj *</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        className="min-h-[140px]"
+                        placeholder="Mesajınızı buraya yazın..."
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="w-full bg-[#FFD60A] hover:bg-[#e6c500] text-black font-semibold rounded-xl py-3 transition"
+                disabled={contactMutation.isPending}
+              >
+                {contactMutation.isPending ? "Gönderiliyor..." : "Mesaj Gönder"}
+              </Button>
+            </form>
+          </Form>
+        </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full bg-mvm-yellow hover:bg-yellow-300 text-black"
-                  disabled={contactMutation.isPending}
-                >
-                  {contactMutation.isPending ? "Gönderiliyor..." : "Mesaj Gönder"}
-                </Button>
-              </form>
-            </Form>
-          </div>
-
-          {/* Contact Info */}
-          <div className="space-y-8">
-            <div className="bg-white rounded-2xl p-8 shadow-2xl">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">İletişim Bilgileri</h2>
-              
-              <div className="space-y-6">
-                <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-6 h-6 text-black" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Adres</h3>
-                    <p className="text-gray-600">
-                      Konya / Türkiye<br />
-                      Detaylı adres bilgisi için arayınız
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-6 h-6 text-black" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Telefon</h3>
-                    <p className="text-gray-600">
-                      +90 XXX XXX XX XX<br />
-                      7/24 müşteri hizmetleri
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-6 h-6 text-black" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-1">E-posta</h3>
-                    <p className="text-gray-600">
-                      info@mvmgayrimenkul.com<br />
-                      destek@mvmgayrimenkul.com
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-6 h-6 text-black" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Çalışma Saatleri</h3>
-                    <p className="text-gray-600">
-                      Pazartesi - Cuma: 09:00 - 18:00<br />
-                      Cumartesi: 09:00 - 16:00<br />
-                      Pazar: Kapalı
-                    </p>
-                  </div>
-                </div>
+        {/* Info */}
+        <div className="space-y-8">
+          {[
+            {
+              icon: MapPin,
+              title: "Adres",
+              text: "Konya / Türkiye\nDetaylı adres bilgisi için arayınız",
+            },
+            {
+              icon: Phone,
+              title: "Telefon",
+              text: "   444 68 63\n7/24 müşteri hizmetleri",
+            },
+            {
+              icon: Mail,
+              title: "E-posta",
+              text: "info@mvmgayrimenkul.com\ndestek@mvmgayrimenkul.com",
+            },
+            {
+              icon: Clock,
+              title: "Çalışma Saatleri",
+              text: "Pazartesi - Cuma: 09:00 - 18:00\nCumartesi: 09:00 - 16:00\nPazar: Kapalı",
+            },
+          ].map(({ icon: Icon, title, text }, idx) => (
+            <div key={idx} className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-full bg-[#FFD60A] flex items-center justify-center">
+                <Icon className="w-6 h-6 text-black" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white mb-1">
+                  {title}
+                </h3>
+                <p className="text-gray-300 whitespace-pre-line">{text}</p>
               </div>
             </div>
+          ))}
 
-            <div className="bg-white rounded-2xl p-8 shadow-2xl">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Neden MVM Gayrimenkul?</h2>
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-mvm-yellow rounded-full"></div>
-                  <span className="text-gray-700">15+ yıl sektör deneyimi</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-mvm-yellow rounded-full"></div>
-                  <span className="text-gray-700">Güvenilir ve profesyonel hizmet</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-mvm-yellow rounded-full"></div>
-                  <span className="text-gray-700">Konya'da geniş portföy</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-mvm-yellow rounded-full"></div>
-                  <span className="text-gray-700">Ücretsiz danışmanlık</span>
-                </div>
-              </div>
-            </div>
+          <div className="mt-12">
+            <h2 className="text-2xl font-bold mb-4">Neden MVM Gayrimenkul?</h2>
+            <ul className="space-y-2 list-disc list-inside text-gray-300">
+              <li>15+ yıl sektör deneyimi</li>
+              <li>Güvenilir ve profesyonel hizmet</li>
+              <li>Konya'da geniş portföy</li>
+              <li>Ücretsiz danışmanlık</li>
+            </ul>
           </div>
         </div>
-      </div>
-      
+      </section>
+
       <Footer />
     </div>
   );

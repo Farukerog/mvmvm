@@ -16,7 +16,7 @@ export default function Header() {
           {/* Contact info */}
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-3">
-              <span className="text-sm">444 68 63</span>
+              <span className="text-sm"> ☎ 444 68 63</span>
               <span className="text-gray-400">|</span>
               <span className="text-sm">mvmgayrimenkul.com</span>
             </div>

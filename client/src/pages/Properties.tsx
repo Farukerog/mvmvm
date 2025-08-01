@@ -248,13 +248,13 @@ export default function Properties() {
       
       <main className="pt-20">
         {/* Hero Section */}
-        <div className="relative py-16 bg-gradient-to-r from-mvm-yellow to-yellow-400">
+        <div className="relative py-10 bg-gradient-to-r from-mvm-yellow to-yellow-400">
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>
           <div className="relative max-w-7xl mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
               Emlak İlanları
             </h1>
-            <p className="text-xl text-black text-opacity-80 max-w-2xl mx-auto">
+            <p className="text-xl text-white text-opacity-80 max-w-2xl mx-auto">
               Konya'nın en kaliteli gayrimenkul portföyünü keşfedin
             </p>
           </div>
@@ -444,13 +444,6 @@ export default function Properties() {
                         <div className="absolute top-2 left-2">
                           <Badge className={`${getStatusColor(property.status)} border font-medium text-xs`}>
                             {getStatusText(property.status)}
-                          </Badge>
-                        </div>
-
-                        {/* Property Type Badge */}
-                        <div className="absolute top-2 right-2">
-                          <Badge className="bg-mvm-yellow text-black font-medium text-xs">
-                            {property.propertyType}
                           </Badge>
                         </div>
 
