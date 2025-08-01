@@ -130,9 +130,9 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
         icon: customIcon
       }).addTo(mapInstanceRef.current!);
 
-      // Popup with property details and click to go to detail page
+      // Popup with property details - separate hover and click functionality
       const popupContent = `
-        <div class="property-popup" style="min-width: 220px; cursor: pointer;" onclick="window.location.href='/property/${property.id}'">
+        <div class="property-popup" style="min-width: 220px;">
           <div style="display: flex; gap: 10px; margin-bottom: 8px;">
             ${property.imageUrl ? `<img src="${property.imageUrl}" alt="${property.title}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">` : ''}
             <div>
@@ -149,12 +149,16 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
               <span>Tip:</span>
               <span>${property.propertyType}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
               <span>Alan:</span>
               <span>${property.brutArea}m²</span>
             </div>
-            <div style="background: #f3f4f6; padding: 4px 8px; border-radius: 4px; text-align: center; font-size: 11px; color: #374151;">
-              Detaylar için tıklayın
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span>Oda:</span>
+              <span>${property.roomConfiguration || property.rooms + ' oda'}</span>
+            </div>
+            <div style="background: #2563eb; color: white; padding: 6px 8px; border-radius: 4px; text-align: center; font-size: 11px; font-weight: bold; cursor: pointer;" onclick="window.location.href='/property/${property.id}'">
+              🔍 Detayları Görüntüle
             </div>
           </div>
         </div>
@@ -165,7 +169,18 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
         autoPan: false // Prevent map jumping when popup opens
       });
 
-      // Click event for marker
+      // Hover events - show popup on mouseover
+      marker.on('mouseover', () => {
+        setHoveredProperty(property);
+        marker.openPopup();
+      });
+
+      marker.on('mouseout', () => {
+        setHoveredProperty(null);
+        marker.closePopup();
+      });
+
+      // Click event for marker - navigate to property detail
       marker.on('click', () => {
         window.location.href = `/property/${property.id}`;
       });
