@@ -225,21 +225,46 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
           </div>
         `;
 
-        marker.bindPopup(popupContent, {
+        // Smart popup positioning to prevent overflow
+        const popupOptions = {
           closeButton: false,
           autoPan: false,
           autoClose: false,
           closeOnClick: false,
           closeOnEscapeKey: false,
-          maxWidth: 250,
-          keepInView: false,
-          className: 'leaflet-popup-no-pan',
-          offset: [0, -35]
-        });
+          maxWidth: 220,
+          className: 'leaflet-popup-no-pan'
+        };
 
-        // Simple hover events without any map manipulation
-        marker.on('mouseover', () => {
+        marker.bindPopup(popupContent, popupOptions);
+
+        // Hover events with smart popup positioning
+        marker.on('mouseover', (e) => {
           setHoveredProperty(property);
+          
+          const map = e.target._map;
+          const markerLatLng = marker.getLatLng();
+          const markerPoint = map.latLngToContainerPoint(markerLatLng);
+          const mapSize = map.getSize();
+          
+          // Determine offset based on marker position to keep popup visible
+          let offset = [0, -35]; // Default: above marker
+          
+          // If marker is in upper 40% of map, show popup below
+          if (markerPoint.y < mapSize.y * 0.4) {
+            offset = [0, 25]; // Below marker
+          }
+          // If marker is near right edge, shift popup left
+          if (markerPoint.x > mapSize.x * 0.8) {
+            offset[0] = -60;
+          }
+          // If marker is near left edge, shift popup right  
+          if (markerPoint.x < mapSize.x * 0.2) {
+            offset[0] = 60;
+          }
+          
+          // Update popup offset and open
+          marker.getPopup().options.offset = offset;
           marker.openPopup();
         });
 
