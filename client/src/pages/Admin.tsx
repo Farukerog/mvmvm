@@ -46,6 +46,7 @@ interface PropertyInterface {
   referenceNo?: string;
   consultant?: ConsultantInterface;
   isFeatured?: boolean;
+  createdAt?: string;
 }
 
 interface ContactSubmissionInterface {
@@ -758,6 +759,13 @@ export default function Admin() {
                   property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                   (property.referenceNo && property.referenceNo.toLowerCase().includes(searchTerm.toLowerCase()))
                 )
+                .sort((a, b) => {
+                  // Öne çıkan ilanlar önce
+                  if (a.isFeatured && !b.isFeatured) return -1;
+                  if (!a.isFeatured && b.isFeatured) return 1;
+                  // Sonra tarihe göre (yeni önce)
+                  return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+                })
                 .map((property) => {
                 const consultant = consultants.find(c => c.id === property.consultantId);
                 return (

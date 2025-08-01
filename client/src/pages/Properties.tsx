@@ -42,6 +42,11 @@ export default function Properties() {
   const [propertyType, setPropertyType] = useState<string>("");
   const [propertyStatus, setPropertyStatus] = useState<string>("");
 
+  // Öne çıkan ilanları al (aktif ve en fazla 5 adet)
+  const featuredProperties = properties.filter(property => 
+    property.status === 'active' && property.isFeatured
+  ).slice(0, 5);
+
   // Filtrelenmiş properties - sadece aktif ilanları göster
   const filteredProperties = properties.filter(property => {
     // Sadece aktif ilanları göster
@@ -269,6 +274,134 @@ export default function Properties() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 py-8">
+          {/* Öne Çıkan İlanlar */}
+          {featuredProperties.length > 0 && (
+            <div className="mb-12">
+              <div className="flex items-center gap-3 mb-8">
+                <Star className="w-8 h-8 text-mvm-yellow fill-current" />
+                <h2 className="text-3xl font-bold text-white">Öne Çıkan İlanlar</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                {featuredProperties.map(property => {
+                  const images = getPropertyImages(property);
+                  const currentImage = getCurrentCardImage(property.id, images);
+                  const consultant = consultants.find(c => c.id === property.consultantId);
+                  
+                  return (
+                    <Card 
+                      key={property.id} 
+                      className="group cursor-pointer overflow-hidden bg-white hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-2 border-mvm-yellow"
+                      onClick={() => setLocation(`/property/${property.id}`)}
+                    >
+                      <div className="relative h-48 overflow-hidden">
+                        {currentImage ? (
+                          <img 
+                            src={currentImage} 
+                            alt={property.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                            <span className="text-gray-400">Görsel Yok</span>
+                          </div>
+                        )}
+                        
+                        {/* Öne Çıkan Badge */}
+                        <div className="absolute top-3 left-3 bg-mvm-yellow text-black px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                          <Star className="w-3 h-3" />
+                          ÖNE ÇIKAN
+                        </div>
+                        
+                        {/* Image Navigation */}
+                        {images.length > 1 && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-1 w-8 h-8"
+                              onClick={(e) => prevCardImage(property.id, images, e)}
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-1 w-8 h-8"
+                              onClick={(e) => nextCardImage(property.id, images, e)}
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
+                        
+                        {/* Image Counter */}
+                        {images.length > 1 && (
+                          <div className="absolute bottom-3 right-3 bg-black bg-opacity-75 text-white px-2 py-1 rounded text-xs">
+                            {(cardImageIndexes[property.id] || 0) + 1} / {images.length}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-2">
+                          <h3 className="font-bold text-lg text-gray-900 group-hover:text-mvm-yellow transition-colors line-clamp-2">
+                            {property.title}
+                          </h3>
+                        </div>
+                        
+                        <div className="flex items-center gap-1 text-gray-600 mb-3">
+                          <MapPin className="w-4 h-4" />
+                          <span className="text-sm">{property.location}</span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center mb-3">
+                          <div className="text-2xl font-bold text-mvm-yellow">
+                            {formatPrice(property.price)}
+                          </div>
+                        </div>
+                        
+                        <div className="flex gap-3 text-sm text-gray-600 mb-3">
+                          <div className="flex items-center gap-1">
+                            <Square className="w-4 h-4" />
+                            <span>{property.brutArea}m²</span>
+                          </div>
+                          {property.rooms && (
+                            <div className="flex items-center gap-1">
+                              <Bed className="w-4 h-4" />
+                              <span>{property.rooms}</span>
+                            </div>
+                          )}
+                          {property.bathrooms && (
+                            <div className="flex items-center gap-1">
+                              <Bath className="w-4 h-4" />
+                              <span>{property.bathrooms}</span>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {consultant && (
+                          <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                            {consultant.imageUrl && (
+                              <img 
+                                src={consultant.imageUrl}
+                                alt={consultant.name}
+                                className="w-6 h-6 rounded-full object-cover"
+                              />
+                            )}
+                            <div className="text-xs">
+                              <p className="font-medium text-gray-900">{consultant.name}</p>
+                              <p className="text-gray-500">{consultant.title}</p>
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Search and Filters */}
           <div className="bg-white rounded-2xl p-6 shadow-2xl mb-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
