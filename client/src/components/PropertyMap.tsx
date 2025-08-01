@@ -76,11 +76,44 @@ export default function PropertyMap({ properties, isFullscreen = false, onToggle
     mapElement.style.cssText = `
       width: 100%;
       height: 100%;
-      background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 100%);
+      background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 50%, #7dd3c9 100%);
       position: relative;
       overflow: hidden;
       border-radius: 8px;
     `;
+    
+    // Add Konya city outline
+    const cityOutline = document.createElement('div');
+    cityOutline.style.cssText = `
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      right: 20%;
+      bottom: 15%;
+      border: 2px dashed #2c5530;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    `;
+    mapElement.appendChild(cityOutline);
+    
+    // Add Konya label
+    const cityLabel = document.createElement('div');
+    cityLabel.style.cssText = `
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      pointer-events: none;
+    `;
+    cityLabel.textContent = 'KONYA';
+    mapElement.appendChild(cityLabel);
     
     mapRef.current.appendChild(mapElement);
     setMap(mapElement);
@@ -117,16 +150,17 @@ export default function PropertyMap({ properties, isFullscreen = false, onToggle
       const marker = document.createElement('div');
       marker.style.cssText = `
         position: absolute;
-        width: 12px;
-        height: 12px;
+        width: 16px;
+        height: 16px;
         background: #FFD700;
-        border: 2px solid #000;
+        border: 3px solid #000;
         border-radius: 50%;
         cursor: pointer;
-        top: ${20 + (index % 3) * 20}%;
-        left: ${30 + (index % 4) * 15}%;
+        top: ${30 + (index % 4) * 15}%;
+        left: ${25 + (index % 5) * 12}%;
         z-index: 10;
         transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
       `;
       
       marker.addEventListener('mouseenter', () => {
