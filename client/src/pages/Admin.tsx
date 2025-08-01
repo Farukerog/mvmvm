@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, Edit, Plus, Upload, X, Lock, Eye, Home, Bath, Square, MessageSquare, Check, Trash } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star } from "lucide-react";
 import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
@@ -45,6 +45,7 @@ interface PropertyInterface {
   bathrooms?: number;
   referenceNo?: string;
   consultant?: ConsultantInterface;
+  isFeatured?: boolean;
 }
 
 interface ContactSubmissionInterface {
@@ -69,6 +70,9 @@ export default function Admin() {
     username: "",
     password: ""
   });
+  
+  // Search state
+  const [searchTerm, setSearchTerm] = useState("");
   
   // Consultant form state
   const [consultantForm, setConsultantForm] = useState({
@@ -262,6 +266,30 @@ export default function Admin() {
     },
     onError: () => {
       toast({ title: "Hata", description: "İlan silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const togglePropertyStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) => 
+      apiRequest("PATCH", `/api/properties/${id}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({ title: "İlan durumu güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "İlan durumu güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const togglePropertyFeaturedMutation = useMutation({
+    mutationFn: ({ id, isFeatured }: { id: string; isFeatured: boolean }) => 
+      apiRequest("PATCH", `/api/properties/${id}`, { isFeatured }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+      toast({ title: "Öne çıkan durum güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Öne çıkan durum güncellenirken hata oluştu", variant: "destructive" });
     },
   });
 
@@ -712,8 +740,25 @@ export default function Admin() {
               </Button>
             </div>
 
+            {/* Arama Kutusu */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="İlan başlığı veya referans numarası ile ara..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
             <div className="grid gap-4">
-              {properties.map((property) => {
+              {properties
+                .filter(property => 
+                  !searchTerm || 
+                  property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                  (property.referenceNo && property.referenceNo.toLowerCase().includes(searchTerm.toLowerCase()))
+                )
+                .map((property) => {
                 const consultant = consultants.find(c => c.id === property.consultantId);
                 return (
                   <Card key={property.id} className="border-l-4 border-l-mvm-yellow">
@@ -786,6 +831,40 @@ export default function Admin() {
                         </div>
                         
                         <div className="flex gap-2">
+                          {/* Öne Çıkar/Kaldır Butonu */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => togglePropertyFeaturedMutation.mutate({
+                              id: property.id,
+                              isFeatured: !property.isFeatured
+                            })}
+                            className={`${
+                              property.isFeatured 
+                                ? 'border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white' 
+                                : 'border-gray-300 text-gray-500 hover:bg-gray-100'
+                            }`}
+                            title={property.isFeatured ? 'Öne çıkarılanlardan kaldır' : 'Öne çıkar'}
+                          >
+                            <Star className="w-4 h-4" />
+                          </Button>
+                          {/* Aktif/Pasif Butonu */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => togglePropertyStatusMutation.mutate({
+                              id: property.id,
+                              status: property.status === 'active' ? 'inactive' : 'active'
+                            })}
+                            className={`${
+                              property.status === 'active' 
+                                ? 'border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white' 
+                                : 'border-green-500 text-green-500 hover:bg-green-500 hover:text-white'
+                            }`}
+                            title={property.status === 'active' ? 'Pasife al' : 'Aktife al'}
+                          >
+                            {property.status === 'active' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </Button>
                           <Button
                             variant="outline"
                             size="sm"
