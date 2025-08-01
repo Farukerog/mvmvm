@@ -55,9 +55,9 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
     // Konya merkez koordinatları
     const konyaCenter: [number, number] = [37.8667, 32.4833];
 
-    // Haritayı oluştur
+    // Haritayı oluştur - popup ile hareket engellenmiş
     const map = L.map(mapRef.current, {
-      preferCanvas: true, // Better performance for many markers
+      preferCanvas: true,
       zoomControl: true,
       attributionControl: true,
       wheelPxPerZoomLevel: 100,
@@ -66,6 +66,25 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
       fadeAnimation: true,
       markerZoomAnimation: true
     }).setView(konyaCenter, 12);
+
+    // Popup açılırken harita hareketini tamamen engelle
+    map.on('popupopen', () => {
+      map.dragging.disable();
+      map.touchZoom.disable();
+      map.doubleClickZoom.disable();
+      map.scrollWheelZoom.disable();
+      map.boxZoom.disable();
+      map.keyboard.disable();
+    });
+
+    map.on('popupclose', () => {
+      map.dragging.enable();
+      map.touchZoom.enable();
+      map.doubleClickZoom.enable();
+      map.scrollWheelZoom.enable();
+      map.boxZoom.enable();
+      map.keyboard.enable();
+    });
 
     // OpenStreetMap katmanını ekle
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -225,36 +244,52 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
           </div>
         `;
 
-        marker.bindPopup(popupContent, {
+        // Dinamik popup pozisyonu
+        const popupOptions = {
           closeButton: false,
           autoPan: false,
           autoClose: false,
           closeOnClick: false,
           closeOnEscapeKey: false,
-          maxWidth: 220,
-          className: 'leaflet-popup-no-pan',
-          offset: [0, -30]
-        });
+          maxWidth: 200,
+          className: 'leaflet-popup-smart'
+        };
 
-        // Stable hover events without offset changes
-        let isHovering = false;
-        
-        marker.on('mouseover', () => {
-          if (!isHovering) {
-            isHovering = true;
-            setHoveredProperty(property);
-            marker.openPopup();
+        marker.bindPopup(popupContent, popupOptions);
+
+        // Akıllı popup konumlandırma ile hover
+        marker.on('mouseover', (e) => {
+          const map = e.target._map;
+          const markerLatLng = marker.getLatLng();
+          const markerPoint = map.latLngToContainerPoint(markerLatLng);
+          const mapSize = map.getSize();
+          
+          // Popup pozisyonunu belirle
+          let offset = [0, -35]; // Varsayılan: üstte
+          
+          // Eğer marker haritanın üst yarısında ise popup'ı altta göster
+          if (markerPoint.y < mapSize.y * 0.5) {
+            offset = [0, 20]; // Alt
           }
+          
+          // Sol/sağ kenar kontrolü
+          if (markerPoint.x > mapSize.x * 0.75) {
+            offset[0] = -80; // Popup'ı sola kaydır
+          } else if (markerPoint.x < mapSize.x * 0.25) {
+            offset[0] = 80; // Popup'ı sağa kaydır
+          }
+          
+          // Popup offset'ini güncelle
+          marker.getPopup().setLatLng(markerLatLng);
+          marker.getPopup().options.offset = offset;
+          
+          setHoveredProperty(property);
+          marker.openPopup();
         });
 
         marker.on('mouseout', () => {
-          isHovering = false;
-          setTimeout(() => {
-            if (!isHovering) {
-              setHoveredProperty(null);
-              marker.closePopup();
-            }
-          }, 50);
+          setHoveredProperty(null);
+          marker.closePopup();
         });
 
         // Click event

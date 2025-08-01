@@ -234,22 +234,30 @@ html {
   transform: scale(1.1);
 }
 
-/* Property popup styling */
-.leaflet-popup-no-pan {
+/* Akıllı popup stilleri */
+.leaflet-popup-smart {
   pointer-events: none !important;
 }
 
-.leaflet-popup-no-pan .leaflet-popup-content-wrapper {
+.leaflet-popup-smart .leaflet-popup-content-wrapper {
   background: white !important;
   border: 2px solid #FFD700 !important;
   border-radius: 8px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
   pointer-events: auto !important;
+  max-width: 200px !important;
+  min-width: 180px !important;
 }
 
-.leaflet-popup-no-pan .leaflet-popup-tip {
+.leaflet-popup-smart .leaflet-popup-tip {
   background: white !important;
   border: 2px solid #FFD700 !important;
   border-top: none !important;
   border-right: none !important;
+}
+
+.leaflet-popup-smart .leaflet-popup-content {
+  margin: 8px 12px !important;
+  line-height: 1.3 !important;
+  font-size: 11px !important;
 }
