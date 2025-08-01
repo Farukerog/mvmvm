@@ -63,7 +63,7 @@ export default function Header() {
                 <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                   <div className="py-2">
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Hakkımızda</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Vizyonumuz</a>
+                    <a href="/vizyonumuz" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Vizyonumuz</a>
                     <a href="/misyonumuz" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Misyonumuz</a>
                     <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Referanslarımız</a>
                   </div>
