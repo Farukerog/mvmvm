@@ -23,7 +23,7 @@ export default function Team() {
     <div className="min-h-screen bg-black text-white">
       <Header />
       
-      <main className="pt-1">
+      <main className="pt-24">
         {/* Hero Section */}
         <section 
           className="py-10 relative"

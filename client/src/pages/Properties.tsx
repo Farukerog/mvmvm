@@ -202,7 +202,7 @@ export default function Properties() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
         <Header />
-        <div className="pt-20 flex items-center justify-center py-16">
+        <div className="pt-24 flex items-center justify-center py-16">
           <div className="text-center">
             <div className="w-16 h-16 border-4 border-gray-700 border-t-mvm-yellow rounded-full animate-spin mx-auto mb-4"></div>
             <p className="text-mvm-yellow font-semibold">İlanlar yükleniyor...</p>
@@ -249,7 +249,7 @@ export default function Properties() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
       <Header />
       
-      <main className="pt-1">
+      <main className="pt-24">
         {/* Hero Section */}
         <div className="relative py-10 bg-gradient-to-r from-mvm-yellow to-yellow-400">
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>

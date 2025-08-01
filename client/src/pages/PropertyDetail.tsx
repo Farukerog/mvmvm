@@ -139,8 +139,7 @@ export default function PropertyDetail() {
           <div className="mb-6">
             <Button 
               onClick={() => setLocation("/properties")} 
-              variant="outline"
-              className="border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black"
+              className="bg-mvm-yellow text-black hover:bg-yellow-500 font-semibold"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               İlanlara Dön
