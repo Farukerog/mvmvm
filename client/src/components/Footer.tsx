@@ -72,9 +72,12 @@ export default function Footer() {
                 GEÇİN
               </h3>
               <div className="flex space-x-4 mt-6">
-                <button className="mvm-yellow px-6 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-colors">
+                <a 
+                  href="/iletisim"
+                  className="mvm-yellow px-6 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-colors text-black"
+                >
                   İletişim Formu
-                </button>
+                </a>
                 <a 
                   href="tel:4446863" 
                   className="border mvm-yellow-border mvm-yellow-text px-6 py-3 rounded-lg font-semibold hover:bg-mvm-yellow hover:text-black transition-colors"
