@@ -11,7 +11,7 @@ import Team from "@/pages/Team";
 import Properties from "@/pages/Properties";
 import PropertyDetail from "@/pages/PropertyDetail";
 import Contact from "@/pages/Contact";
-import Mission from "@/pages/Mission";
+import Mission from "@/pages/misyonumuz";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
