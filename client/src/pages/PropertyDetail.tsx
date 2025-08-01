@@ -261,15 +261,14 @@ export default function PropertyDetail() {
                 </CardContent>
               </Card>
 
-              {/* Danışman Bilgileri - Sticky */}
-              <Card className="bg-white sticky top-20 z-10 shadow-lg">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Danışman Bilgileri</h3>
-                  
-                  {consultant ? (
-                    <>
-                      <div className="flex items-center gap-4 mb-4">
-                        <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
+              {/* Danışman Bilgileri - Sticky Yatay Tasarım */}
+              <div className="sticky top-20 z-10">
+                <Card className="bg-white shadow-lg">
+                  <CardContent className="p-4">
+                    {consultant ? (
+                      <div className="flex items-center gap-4">
+                        {/* Danışman Fotoğrafı */}
+                        <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 flex-shrink-0">
                           {consultant.imageUrl ? (
                             <img 
                               src={consultant.imageUrl} 
@@ -278,120 +277,116 @@ export default function PropertyDetail() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
-                              <span className="text-black font-semibold text-lg">
+                              <span className="text-black font-bold text-xl">
                                 {consultant.name.charAt(0)}
                               </span>
                             </div>
                           )}
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900">{consultant.name}</h4>
-                          <p className="text-sm text-gray-600">{consultant.title}</p>
+                        
+                        {/* Danışman Bilgileri ve İletişim */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-gray-900 text-lg truncate">{consultant.name}</h4>
+                              <p className="text-sm text-gray-600 mb-2">{consultant.title}</p>
+                              {consultant.bio && (
+                                <p className="text-xs text-gray-700 line-clamp-2 mb-3">
+                                  {consultant.bio}
+                                </p>
+                              )}
+                            </div>
+                            
+                            {/* İletişim Butonları */}
+                            <div className="flex gap-2 ml-4">
+                              {consultant.phone && (
+                                <a 
+                                  href={`tel:${consultant.phone}`}
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                  title="Telefon"
+                                >
+                                  <Phone className="w-5 h-5 text-green-600" />
+                                </a>
+                              )}
+
+                              {consultant.email && (
+                                <a 
+                                  href={`mailto:${consultant.email}`}
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors"
+                                  title="E-posta"
+                                >
+                                  <Mail className="w-5 h-5 text-blue-600" />
+                                </a>
+                              )}
+
+                              {consultant.phone && (
+                                <a 
+                                  href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                  title="WhatsApp"
+                                >
+                                  <MessageCircle className="w-5 h-5 text-green-600" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
+                    ) : (
+                      <div className="flex items-center gap-4">
+                        {/* MVM Logo/Avatar */}
+                        <div className="w-20 h-20 rounded-full overflow-hidden bg-mvm-yellow flex items-center justify-center flex-shrink-0">
+                          <span className="text-black font-bold text-xl">MVM</span>
+                        </div>
+                        
+                        {/* MVM Bilgileri ve İletişim */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-gray-900 text-lg">MVM Gayrimenkul</h4>
+                              <p className="text-sm text-gray-600 mb-2">Emlak Danışmanı</p>
+                              <p className="text-xs text-gray-700 line-clamp-2 mb-3">
+                                Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
+                              </p>
+                            </div>
+                            
+                            {/* İletişim Butonları */}
+                            <div className="flex gap-2 ml-4">
+                              <a 
+                                href="tel:+904448663"
+                                className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                title="Telefon"
+                              >
+                                <Phone className="w-5 h-5 text-green-600" />
+                              </a>
 
-                      {consultant.bio && (
-                        <p className="text-sm text-gray-700 mb-4 leading-relaxed">
-                          {consultant.bio}
-                        </p>
-                      )}
+                              <a 
+                                href="mailto:info@mvmgayrimenkul.com"
+                                className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors"
+                                title="E-posta"
+                              >
+                                <Mail className="w-5 h-5 text-blue-600" />
+                              </a>
 
-                      <div className="space-y-3">
-                        {consultant.phone && (
-                          <a 
-                            href={`tel:${consultant.phone}`}
-                            className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
-                          >
-                            <Phone className="w-5 h-5 text-green-600" />
-                            <span className="text-green-700 font-medium">Ara</span>
-                          </a>
-                        )}
-
-                        {consultant.email && (
-                          <a 
-                            href={`mailto:${consultant.email}`}
-                            className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
-                          >
-                            <Mail className="w-5 h-5 text-blue-600" />
-                            <span className="text-blue-700 font-medium">E-posta Gönder</span>
-                          </a>
-                        )}
-
-                        {consultant.phone && (
-                          <a 
-                            href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
-                          >
-                            <MessageCircle className="w-5 h-5 text-green-600" />
-                            <span className="text-green-700 font-medium">WhatsApp</span>
-                          </a>
-                        )}
-                      </div>
-
-                      <div className="mt-4 pt-4 border-t border-gray-200">
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Calendar className="w-4 h-4" />
-                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
+                              <a 
+                                href="https://wa.me/904448663"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 transition-colors"
+                                title="WhatsApp"
+                              >
+                                <MessageCircle className="w-5 h-5 text-green-600" />
+                              </a>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      {/* Fallback Danışman Bilgileri */}
-                      <div className="flex items-center gap-4 mb-4">
-                        <div className="w-16 h-16 rounded-full overflow-hidden bg-mvm-yellow flex items-center justify-center">
-                          <span className="text-black font-semibold text-lg">MVM</span>
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900">MVM Gayrimenkul</h4>
-                          <p className="text-sm text-gray-600">Emlak Danışmanı</p>
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-gray-700 mb-4 leading-relaxed">
-                        Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
-                      </p>
-
-                      <div className="space-y-3">
-                        <a 
-                          href="tel:+904448663"
-                          className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
-                        >
-                          <Phone className="w-5 h-5 text-green-600" />
-                          <span className="text-green-700 font-medium">444 86 63</span>
-                        </a>
-
-                        <a 
-                          href="mailto:info@mvmgayrimenkul.com"
-                          className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
-                        >
-                          <Mail className="w-5 h-5 text-blue-600" />
-                          <span className="text-blue-700 font-medium">E-posta Gönder</span>
-                        </a>
-
-                        <a 
-                          href="https://wa.me/904448663"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100 transition-colors"
-                        >
-                          <MessageCircle className="w-5 h-5 text-green-600" />
-                          <span className="text-green-700 font-medium">WhatsApp</span>
-                        </a>
-                      </div>
-
-                      <div className="mt-4 pt-4 border-t border-gray-200">
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Calendar className="w-4 h-4" />
-                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
 
