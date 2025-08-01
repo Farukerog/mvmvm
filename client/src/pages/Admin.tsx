@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star, Smartphone } from "lucide-react";
 import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
@@ -74,6 +75,17 @@ export default function Admin() {
   
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // SMS Authentication state
+  const [smsAuthRequired, setSmsAuthRequired] = useState(false);
+  const [smsCodeSent, setSmsCodeSent] = useState(false);
+  const [smsCode, setSmsCode] = useState("");
+  const [selectedPhoneNumber, setSelectedPhoneNumber] = useState("");
+  const [smsVerified, setSmsVerified] = useState(false);
+  const [currentTab, setCurrentTab] = useState("properties");
+  
+  // İzin verilen telefon numaraları
+  const ALLOWED_PHONES = ['+905332008273', '+905370487474'];
   
   // Consultant form state
   const [consultantForm, setConsultantForm] = useState({
@@ -645,6 +657,65 @@ export default function Admin() {
     setConsultantImagePreview(null);
   };
 
+  // SMS Authentication Functions
+  const sendSMSCode = async () => {
+    try {
+      const response = await fetch('/api/admin/send-sms-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phoneNumber: selectedPhoneNumber,
+          userId: 'admin-user'
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        setSmsCodeSent(true);
+        toast({ title: "SMS Kodu Gönderildi", description: result.message });
+      } else {
+        toast({ title: "Hata", description: result.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Hata", description: "SMS gönderilirken hata oluştu", variant: "destructive" });
+    }
+  };
+
+  const verifySMSCode = async () => {
+    try {
+      const response = await fetch('/api/admin/verify-sms-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: smsCode,
+          userId: 'admin-user'
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        setSmsVerified(true);
+        setSmsAuthRequired(false);
+        toast({ title: "Doğrulama Başarılı", description: "Tüm sekmelere erişim sağlandı" });
+      } else {
+        toast({ title: "Hata", description: result.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Hata", description: "Doğrulama sırasında hata oluştu", variant: "destructive" });
+    }
+  };
+
+  const handleTabChange = (value: string) => {
+    if (value !== "properties" && !smsVerified) {
+      setSmsAuthRequired(true);
+      setCurrentTab(value);
+    } else {
+      setCurrentTab(value);
+    }
+  };
+
   // Login screen
   if (!isLoggedIn) {
     return (
@@ -708,17 +779,25 @@ export default function Admin() {
           </Button>
         </div>
 
-        <Tabs defaultValue="properties" className="space-y-6">
+        <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
-            <TabsTrigger value="consultants">Danışmanlar</TabsTrigger>
-            <TabsTrigger value="hero-images">Ana Sayfa Görselleri</TabsTrigger>
-            <TabsTrigger value="hero-videos">Ana Sayfa Videoları</TabsTrigger>
-            <TabsTrigger value="media">Medya Galerisi</TabsTrigger>
-            <TabsTrigger value="contact-submissions">
+            <TabsTrigger value="consultants" disabled={!smsVerified}>
+              Danışmanlar {!smsVerified && "🔒"}
+            </TabsTrigger>
+            <TabsTrigger value="hero-images" disabled={!smsVerified}>
+              Ana Sayfa Görselleri {!smsVerified && "🔒"}
+            </TabsTrigger>
+            <TabsTrigger value="hero-videos" disabled={!smsVerified}>
+              Ana Sayfa Videoları {!smsVerified && "🔒"}
+            </TabsTrigger>
+            <TabsTrigger value="media" disabled={!smsVerified}>
+              Medya Galerisi {!smsVerified && "🔒"}
+            </TabsTrigger>
+            <TabsTrigger value="contact-submissions" disabled={!smsVerified}>
               <div className="flex items-center space-x-2">
                 <MessageSquare className="w-4 h-4" />
-                <span>Mesajlar</span>
+                <span>Mesajlar {!smsVerified && "🔒"}</span>
                 {contactSubmissions.filter(sub => !sub.isRead).length > 0 && (
                   <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
                     {contactSubmissions.filter(sub => !sub.isRead).length}
@@ -1441,6 +1520,86 @@ export default function Admin() {
           onClose={closePropertyForm}
         />
       )}
+
+      {/* SMS Authentication Modal */}
+      <Dialog open={smsAuthRequired} onOpenChange={setSmsAuthRequired}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Smartphone className="w-5 h-5 text-mvm-yellow" />
+              İki Aşamalı Doğrulama
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              Bu sekmeye erişmek için SMS doğrulaması gereklidir.
+            </p>
+            
+            {!smsCodeSent ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium">Telefon Numarası Seçin</label>
+                  <select 
+                    value={selectedPhoneNumber}
+                    onChange={(e) => setSelectedPhoneNumber(e.target.value)}
+                    className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow"
+                  >
+                    <option value="">Telefon numarası seçin...</option>
+                    {ALLOWED_PHONES.map(phone => (
+                      <option key={phone} value={phone}>
+                        {phone.replace('+90', '0')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <Button 
+                  onClick={sendSMSCode}
+                  disabled={!selectedPhoneNumber}
+                  className="w-full bg-mvm-yellow text-black hover:bg-yellow-500"
+                >
+                  SMS Kodu Gönder
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium">Doğrulama Kodu</label>
+                  <Input
+                    type="text"
+                    placeholder="6 haneli kodu girin"
+                    value={smsCode}
+                    onChange={(e) => setSmsCode(e.target.value)}
+                    maxLength={6}
+                    className="mt-1 text-center text-2xl tracking-widest"
+                  />
+                </div>
+                
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={verifySMSCode}
+                    disabled={smsCode.length !== 6}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    Doğrula
+                  </Button>
+                  <Button 
+                    onClick={() => {
+                      setSmsCodeSent(false);
+                      setSmsCode("");
+                    }}
+                    variant="outline"
+                    className="flex-1"
+                  >
+                    Geri
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

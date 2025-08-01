@@ -3,6 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { smsService } from "./smsService";
 import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema, insertMediaGallerySchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -42,6 +43,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // SMS Authentication routes
+  app.post('/api/admin/send-sms-code', async (req, res) => {
+    try {
+      const { phoneNumber, userId } = req.body;
+      
+      if (!phoneNumber || !userId) {
+        return res.status(400).json({ message: 'Telefon numarası ve kullanıcı ID gerekli' });
+      }
+
+      const result = await smsService.sendSMSCode(phoneNumber, userId);
+      
+      if (result.success) {
+        res.json({ success: true, message: result.message });
+      } else {
+        res.status(400).json({ success: false, message: result.message });
+      }
+    } catch (error) {
+      console.error('SMS gönderme hatası:', error);
+      res.status(500).json({ success: false, message: 'SMS gönderilirken hata oluştu' });
+    }
+  });
+
+  app.post('/api/admin/verify-sms-code', async (req, res) => {
+    try {
+      const { code, userId } = req.body;
+      
+      if (!code || !userId) {
+        return res.status(400).json({ message: 'Doğrulama kodu ve kullanıcı ID gerekli' });
+      }
+
+      const result = smsService.verifyCode(userId, code);
+      
+      if (result.success) {
+        res.json({ success: true, message: result.message });
+      } else {
+        res.status(400).json({ success: false, message: result.message });
+      }
+    } catch (error) {
+      console.error('SMS doğrulama hatası:', error);
+      res.status(500).json({ success: false, message: 'Doğrulama sırasında hata oluştu' });
     }
   });
 
