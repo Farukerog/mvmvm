@@ -282,9 +282,11 @@ export default function Properties() {
 
               {/* City Filter */}
               <div className="lg:col-span-2">
-                <Select value={selectedCity} onValueChange={handleCityChange}>
+                <Select value={selectedCity || ""} onValueChange={handleCityChange}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Şehir" />
+                    <SelectValue placeholder="Şehir">
+                      {selectedCity && selectedCity !== "all" ? selectedCity : "Şehir"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tüm Şehirler</SelectItem>
@@ -298,12 +300,14 @@ export default function Properties() {
               {/* District Filter */}
               <div className="lg:col-span-2">
                 <Select 
-                  value={selectedDistrict} 
+                  value={selectedDistrict || ""} 
                   onValueChange={handleDistrictChange}
                   disabled={!selectedCity || selectedCity === "all"}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="İlçe" />
+                    <SelectValue placeholder="İlçe">
+                      {selectedDistrict && selectedDistrict !== "all" ? selectedDistrict : "İlçe"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tüm İlçeler</SelectItem>
@@ -316,9 +320,16 @@ export default function Properties() {
 
               {/* Property Type Filter */}
               <div className="lg:col-span-2">
-                <Select value={propertyType} onValueChange={setPropertyType}>
+                <Select value={propertyType || ""} onValueChange={setPropertyType}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Tip" />
+                    <SelectValue placeholder="Tip">
+                      {propertyType && propertyType !== "all" ? 
+                        (propertyType === "daire" ? "Daire" :
+                         propertyType === "villa" ? "Villa" :
+                         propertyType === "ofis" ? "Ofis" :
+                         propertyType === "arsa" ? "Arsa" :
+                         propertyType === "isyeri" ? "İşyeri" : "Tip") : "Tip"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tüm Tipler</SelectItem>
@@ -333,9 +344,16 @@ export default function Properties() {
 
               {/* Price Range Filter */}
               <div className="lg:col-span-2">
-                <Select value={priceRange} onValueChange={setPriceRange}>
+                <Select value={priceRange || ""} onValueChange={setPriceRange}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Fiyat" />
+                    <SelectValue placeholder="Fiyat">
+                      {priceRange && priceRange !== "all" ? 
+                        (priceRange === "0-500000" ? "500K'ya kadar" :
+                         priceRange === "500000-1000000" ? "500K - 1M" :
+                         priceRange === "1000000-2000000" ? "1M - 2M" :
+                         priceRange === "2000000-5000000" ? "2M - 5M" :
+                         priceRange === "5000000+" ? "5M üzeri" : "Fiyat") : "Fiyat"}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tüm Fiyatlar</SelectItem>

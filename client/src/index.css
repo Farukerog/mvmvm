@@ -254,3 +254,18 @@ html {
   line-height: 1.4 !important;
   font-size: 12px !important;
 }
+
+/* Harita navbar çakışması önleme */
+.leaflet-container {
+  z-index: 1 !important;
+}
+
+.leaflet-control-container {
+  z-index: 2 !important;
+}
+
+/* Navbar harita üstünde kalması için */
+header {
+  z-index: 50 !important;
+  position: relative !important;
+}
