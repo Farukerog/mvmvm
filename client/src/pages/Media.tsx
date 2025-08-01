@@ -34,8 +34,9 @@ export default function Media() {
     setCurrentSlide((prev) => (prev - 1 + heroImages.length) % heroImages.length);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('tr-TR', {
+  const formatDate = (date: string | Date) => {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return dateObj.toLocaleDateString('tr-TR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -89,7 +90,7 @@ export default function Media() {
                         <div className="bg-black bg-opacity-70 rounded-lg p-4">
                           <p className="text-white text-lg font-medium">{item.description}</p>
                           <p className="text-mvm-yellow text-sm mt-1">
-                            {formatDate(item.uploadDate!)}
+                            {item.uploadDate && formatDate(item.uploadDate)}
                           </p>
                         </div>
                       </div>
@@ -175,7 +176,7 @@ export default function Media() {
                   )}
                   <div className="flex items-center text-gray-500 text-sm">
                     <Calendar className="w-4 h-4 mr-1" />
-                    {formatDate(item.uploadDate!)}
+                    {item.uploadDate && formatDate(item.uploadDate)}
                   </div>
                 </div>
               </div>
@@ -212,7 +213,7 @@ export default function Media() {
                 <p className="text-gray-800 text-lg mb-2">{selectedImage.description}</p>
                 <div className="flex items-center text-gray-500">
                   <Calendar className="w-4 h-4 mr-1" />
-                  {formatDate(selectedImage.uploadDate!)}
+                  {selectedImage.uploadDate && formatDate(selectedImage.uploadDate)}
                 </div>
               </div>
             )}

@@ -55,6 +55,8 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
       rooms: property?.rooms || 0,
       bathrooms: property?.bathrooms || 0,
       referenceNo: property?.referenceNo || "",
+      latitude: property?.latitude || "",
+      longitude: property?.longitude || "",
     },
   });
 
@@ -534,6 +536,45 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           {...field}
                           className="bg-gray-800 border-gray-700 text-white"
                           placeholder="MVM001"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Konum Koordinatları */}
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="latitude"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Enlem (Latitude)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          className="bg-gray-800 border-gray-700 text-white"
+                          placeholder="37.8667"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="longitude"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white">Boylam (Longitude)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          className="bg-gray-800 border-gray-700 text-white"
+                          placeholder="32.4833"
                         />
                       </FormControl>
                       <FormMessage />

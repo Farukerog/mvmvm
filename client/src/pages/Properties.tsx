@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed, Phone, Mail, Search, Filter, Grid, List, Eye, Heart, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed, Phone, Mail, Search, Filter, Grid, List, Eye, Heart, Star, Map } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PropertyMap from "@/components/PropertyMap";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
 import { useLocation } from "wouter";
 
@@ -27,6 +28,8 @@ export default function Properties() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [cardImageIndexes, setCardImageIndexes] = useState<{[key: string]: number}>({});
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showMap, setShowMap] = useState(false);
+  const [isMapFullscreen, setIsMapFullscreen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = viewMode === 'grid' ? 20 : 10;
@@ -378,6 +381,7 @@ export default function Properties() {
                 onClick={() => {
                   setViewMode('grid');
                   setCurrentPage(1);
+                  setShowMap(false);
                 }}
                 className={viewMode === 'grid' ? 'bg-mvm-yellow text-black' : ''}
               >
@@ -389,16 +393,37 @@ export default function Properties() {
                 onClick={() => {
                   setViewMode('list');
                   setCurrentPage(1);
+                  setShowMap(false);
                 }}
                 className={viewMode === 'list' ? 'bg-mvm-yellow text-black' : ''}
               >
                 <List className="w-4 h-4" />
               </Button>
+              <Button
+                variant={showMap ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setShowMap(!showMap)}
+                className={showMap ? 'bg-mvm-yellow text-black' : ''}
+              >
+                <Map className="w-4 h-4 mr-1" />
+                Harita
+              </Button>
             </div>
           </div>
 
+          {/* Map View */}
+          {showMap && (
+            <div className="mb-8">
+              <PropertyMap 
+                properties={filteredProperties}
+                isFullscreen={isMapFullscreen}
+                onToggleFullscreen={() => setIsMapFullscreen(!isMapFullscreen)}
+              />
+            </div>
+          )}
+
           {/* Properties Grid/List */}
-          {filteredProperties.length === 0 ? (
+          {!showMap && filteredProperties.length === 0 ? (
             <div className="text-center py-16">
               <div className="text-6xl mb-6">🏠</div>
               <h3 className="text-2xl font-bold text-white mb-4">
@@ -413,7 +438,7 @@ export default function Properties() {
                 </Button>
               ) : null}
             </div>
-          ) : (
+          ) : !showMap && (
             <div className={viewMode === 'grid' ? 
               "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4" : 
               "space-y-4"
