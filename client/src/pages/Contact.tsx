@@ -123,7 +123,7 @@ export default function Contact() {
       </section>
 
       {/* Content */}
-      <section className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-2 gap-16">
+      <section id="contact-section" className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-2 gap-16">
         {/* Form */}
         <div className="bg-[#F5F5F5] text-black rounded-3xl p-10 shadow-2xl">
           <h2 className="text-3xl font-bold mb-8">Mesaj Gönderin</h2>

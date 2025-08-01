@@ -8,6 +8,19 @@ export default function Header() {
   const { isAuthenticated, user } = useAuth();
   const [, setLocation] = useLocation();
 
+  const scrollToContact = () => {
+    const contactSection = document.getElementById('contact-section');
+    if (contactSection) {
+      contactSection.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    } else {
+      // Eğer mevcut sayfada contact bölümü yoksa, contact sayfasına git
+      setLocation('/iletisim');
+    }
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height">
       {/* Top header bar */}
@@ -75,7 +88,12 @@ export default function Header() {
               </a>
               
               <a href="/medya" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">MEDYA</a>
-              <a href="/iletisim" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLETİŞİM</a>
+              <button 
+                onClick={scrollToContact}
+                className="text-black font-semibold text-sm hover:text-gray-700 transition-colors cursor-pointer"
+              >
+                İLETİŞİM
+              </button>
             </div>
 
             <div className="flex items-center">
