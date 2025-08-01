@@ -479,15 +479,15 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                             {consultant.imageUrl && (
                               <img
                                 src={consultant.imageUrl}
-                                alt={`${consultant.firstName} ${consultant.lastName}`}
+                                alt={consultant.name}
                                 className="w-16 h-16 object-cover rounded-full"
                               />
                             )}
                             <div>
                               <h4 className="text-white font-semibold">
-                                {consultant.firstName} {consultant.lastName}
+                                {consultant.name}
                               </h4>
-                              <p className="text-gray-400 text-sm">{consultant.position}</p>
+                              <p className="text-gray-400 text-sm">{consultant.title}</p>
                               <p className="text-gray-400 text-sm">{consultant.email}</p>
                             </div>
                           </div>
