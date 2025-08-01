@@ -1512,7 +1512,8 @@ export default function Admin() {
                     value={tabPassword}
                     onChange={(e) => setTabPassword(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && verifyTabPassword()}
-                    className="mt-1 pr-10"
+                    className="mt-1 pr-10 text-black dark:text-white"
+                    style={{ color: '#000000' }}
                   />
                   <Button
                     type="button"
