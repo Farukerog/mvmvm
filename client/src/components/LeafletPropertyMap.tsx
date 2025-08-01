@@ -231,23 +231,36 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
           keepInView: false,
           autoPanPadding: [0, 0],
           autoPanPaddingBottomRight: [0, 0],
-          autoPanPaddingTopLeft: [0, 0]
+          autoPanPaddingTopLeft: [0, 0],
+          offset: [0, -10] // Popup'ı marker'ın üstünde göster
         });
 
-        // Hover events with absolutely no map movement
+        // Hover events with no map movement and smart popup positioning
         marker.on('mouseover', (e) => {
           setHoveredProperty(property);
-          // Disable all map interactions during popup display
           const map = e.target._map;
-          const originalAutoPan = map.options.autoPan;
-          map.options.autoPan = false;
           
+          // Completely disable map panning
+          map._panAnim = null;
+          
+          // Get marker position and map bounds
+          const markerLatLng = marker.getLatLng();
+          const markerPoint = map.latLngToContainerPoint(markerLatLng);
+          const mapSize = map.getSize();
+          
+          // Determine popup offset based on marker position
+          let popupOffset = [0, -10];
+          
+          // If marker is in top half, show popup below
+          if (markerPoint.y < mapSize.y / 2) {
+            popupOffset = [0, 20];
+          }
+          
+          // Update popup offset
+          marker.getPopup().options.offset = popupOffset;
+          
+          // Open popup without triggering map movement
           marker.openPopup();
-          
-          // Restore original setting after popup opens
-          setTimeout(() => {
-            map.options.autoPan = originalAutoPan;
-          }, 0);
         });
 
         marker.on('mouseout', (e) => {
