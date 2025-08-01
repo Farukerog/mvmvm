@@ -207,7 +207,7 @@ export default function LeafletPropertyMap({ properties, isFullscreen = false, o
             ">${getPropertyIcon(property.propertyType)}</div>
           `,
           iconSize: [28, 28],
-          iconAnchor: [14, 14],
+          iconAnchor: [14, 28], // Y'yi 28 yaparak ikonu tam ortaya alıyoruz
         });
 
         const marker = L.marker([lat, lng], {
