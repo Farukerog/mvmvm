@@ -26,7 +26,7 @@ export default function Team() {
       <main className="pt-20">
         {/* Hero Section */}
         <section 
-          className="py-12 relative"
+          className="py-10 relative"
           style={{
             background: `
               radial-gradient(circle at 20% 50%, rgba(234, 216, 37, 0.1) 0%, transparent 50%),
@@ -48,7 +48,7 @@ export default function Team() {
         </section>
 
         {/* Team Section */}
-        <section className="py-16">
+        <section className="py-12">
           <div className="container mx-auto px-4">
             {isLoading ? (
               <div className="flex items-center justify-center py-24">
@@ -72,7 +72,7 @@ export default function Team() {
                 {consultants.map((consultant, index) => (
                   <div key={consultant.id} className="group relative">
                     {/* MVM Style Consultant Card */}
-                    <div className="relative w-80 h-[500px] bg-white rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
+                    <div className="relative w-60 h-[400px] bg-white rounded-3xl shadow-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:shadow-3xl overflow-hidden">
                       {/* Admin Uploaded Card Background Image */}
                       <div className="relative w-full h-full">
                         {consultant.imageUrl ? (

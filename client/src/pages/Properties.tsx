@@ -249,7 +249,7 @@ export default function Properties() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
       <Header />
       
-      <main className="pt-20">
+      <main className="pt-1">
         {/* Hero Section */}
         <div className="relative py-10 bg-gradient-to-r from-mvm-yellow to-yellow-400">
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>

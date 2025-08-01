@@ -45,7 +45,7 @@ export default function HeroSection() {
   }, [backgroundImages.length]);
 
   return (
-    <section className="relative h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative h-screen flex items-center justify-center overflow-hidden -mt-1">
       {backgroundImages.map((image, index) => (
         <div
           key={index}
