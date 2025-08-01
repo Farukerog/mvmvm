@@ -217,12 +217,34 @@ export default function PropertyListings() {
         
         {properties.length > 0 && (
           <div className="text-center mt-12">
-            <Button 
-              className="bg-mvm-yellow text-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-400 transition-colors transform hover:scale-105 shadow-lg"
+            <button 
+              style={{
+                backgroundColor: '#ead825',
+                color: '#000000',
+                padding: '12px 32px',
+                borderRadius: '8px',
+                fontWeight: '600',
+                fontSize: '16px',
+                border: 'none',
+                cursor: 'pointer',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                transition: 'all 0.3s ease',
+                opacity: '1',
+                visibility: 'visible',
+                display: 'inline-block'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#d4bd1f';
+                e.currentTarget.style.transform = 'scale(1.05)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#ead825';
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
               onClick={() => setLocation('/properties')}
             >
               Tüm İlanları Gör
-            </Button>
+            </button>
           </div>
         )}
       </div>
