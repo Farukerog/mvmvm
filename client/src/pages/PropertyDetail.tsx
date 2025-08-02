@@ -149,12 +149,14 @@ export default function PropertyDetail() {
       
       <main className="pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-4">
-          {/* İlan Başlığı */}
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
-            <div className="flex items-center text-white/90">
-              <MapPin className="w-5 h-5 mr-2" />
-              <span className="text-lg">{property.location}</span>
+          {/* İlan Başlığı - Güzel Tasarım */}
+          <div className="mb-8 bg-black/60 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3 leading-tight break-words">
+              {property.title}
+            </h1>
+            <div className="flex items-start text-white/90">
+              <MapPin className="w-5 h-5 mr-2 mt-1 flex-shrink-0" />
+              <span className="text-lg break-words">{property.location}</span>
             </div>
           </div>
 
@@ -213,10 +215,10 @@ export default function PropertyDetail() {
                 )}
               </div>
 
-              {/* Küçük Fotoğraf Galerisi - 2-3 Sıra */}
+              {/* Küçük Fotoğraf Galerisi - 2 Sıra */}
               {images.length > 1 && (
                 <div className="grid grid-cols-6 gap-3">
-                  {images.map((image, index) => (
+                  {images.slice(0, 12).map((image, index) => (
                     <div
                       key={index}
                       className={`aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
@@ -425,6 +427,16 @@ export default function PropertyDetail() {
                               </a>
                             )}
                           </div>
+                          
+                          {/* Konum Bilgisi */}
+                          {!isScrolled && (
+                            <div className="mt-4 pt-3 border-t border-gray-100">
+                              <div className="flex items-start text-gray-600 text-sm">
+                                <MapPin className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
+                                <span className="break-words leading-relaxed">{property.location}</span>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ) : (
@@ -486,6 +498,16 @@ export default function PropertyDetail() {
                               {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
                             </a>
                           </div>
+                          
+                          {/* Konum Bilgisi */}
+                          {!isScrolled && (
+                            <div className="mt-4 pt-3 border-t border-gray-100">
+                              <div className="flex items-start text-gray-600 text-sm">
+                                <MapPin className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
+                                <span className="break-words leading-relaxed">{property.location}</span>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
