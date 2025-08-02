@@ -45,11 +45,11 @@ export default function PropertyDetail() {
     queryKey: ["/api/properties"],
   });
 
-  // Property map effect
+  // Property detail map effect
   useEffect(() => {
-    if (!property?.latitude || !property?.longitude) return;
+    if (!property?.latitude || !property?.longitude || !allProperties.length) return;
     
-    const mapId = `property-map-${property.id}`;
+    const mapId = `property-detail-map-${property.id}`;
     const mapElement = document.getElementById(mapId);
     if (!mapElement) return;
     
@@ -57,37 +57,85 @@ export default function PropertyDetail() {
     mapElement.innerHTML = '';
     
     // Create map
-    const map = L.map(mapElement).setView([parseFloat(property.latitude), parseFloat(property.longitude)], 16);
+    const map = L.map(mapElement).setView([parseFloat(property.latitude), parseFloat(property.longitude)], 14);
     
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors'
     }).addTo(map);
     
-    // Create custom icon
-    const propertyIcon = L.divIcon({
-      html: `<div style="background-color: #FFD700; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">🏠</div>`,
-      className: 'custom-div-icon',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15]
+    // Calculate nearby properties (within 5km)
+    const currentLat = parseFloat(property.latitude);
+    const currentLng = parseFloat(property.longitude);
+    
+    const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const R = 6371; // km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng/2) * Math.sin(dLng/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    };
+    
+    const nearbyProperties = allProperties.filter(p => {
+      if (!p.latitude || !p.longitude || p.id === property.id) return false;
+      const distance = calculateDistance(currentLat, currentLng, parseFloat(p.latitude), parseFloat(p.longitude));
+      return distance <= 5; // 5km içinde
     });
     
-    // Add marker
-    L.marker([parseFloat(property.latitude), parseFloat(property.longitude)], { icon: propertyIcon })
+    // Create main property icon (large)
+    const mainPropertyIcon = L.divIcon({
+      html: `<div style="background-color: #FFD700; color: black; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; border: 3px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);">🏠</div>`,
+      className: 'main-property-icon',
+      iconSize: [40, 40],
+      iconAnchor: [20, 20]
+    });
+    
+    // Add main property marker
+    L.marker([currentLat, currentLng], { icon: mainPropertyIcon })
       .addTo(map)
       .bindPopup(`
-        <div style="text-align: center; min-width: 150px;">
+        <div style="text-align: center; min-width: 200px;">
+          <strong style="color: #FFD700;">📍 Bu İlan</strong><br/>
           <strong>${property.title}</strong><br/>
-          <span style="color: #2563eb; font-weight: bold;">${property.price.toLocaleString('tr-TR')} ₺</span><br/>
+          <span style="color: #2563eb; font-weight: bold; font-size: 16px;">${property.price.toLocaleString('tr-TR')} ₺</span><br/>
           <small style="color: #666;">${property.location}</small>
         </div>
-      `);
+      `)
+      .openPopup();
+    
+    // Create nearby property icons (small)
+    const nearbyPropertyIcon = L.divIcon({
+      html: `<div style="background-color: #ef4444; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">•</div>`,
+      className: 'nearby-property-icon',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+    
+    // Add nearby property markers
+    nearbyProperties.forEach(nearbyProp => {
+      if (nearbyProp.latitude && nearbyProp.longitude) {
+        L.marker([parseFloat(nearbyProp.latitude), parseFloat(nearbyProp.longitude)], { icon: nearbyPropertyIcon })
+          .addTo(map)
+          .bindPopup(`
+            <div style="text-align: center; min-width: 180px;">
+              <strong>🏘️ Yakındaki İlan</strong><br/>
+              <strong style="font-size: 14px;">${nearbyProp.title}</strong><br/>
+              <span style="color: #ef4444; font-weight: bold;">${nearbyProp.price.toLocaleString('tr-TR')} ₺</span><br/>
+              <small style="color: #666;">${nearbyProp.location}</small><br/>
+              <a href="/property/${nearbyProp.id}" style="color: #2563eb; text-decoration: underline; font-size: 12px;">İlana Git →</a>
+            </div>
+          `);
+      }
+    });
     
     // Cleanup function
     return () => {
       map.remove();
     };
-  }, [property]);
+  }, [property, allProperties]);
 
   // Otomatik ana fotoğraf kaydırma
   useEffect(() => {
@@ -285,29 +333,42 @@ export default function PropertyDetail() {
 
             </div>
 
-            {/* Orta - İlan Bilgileri */}
-            <div className="flex-1 max-w-xs">
+            {/* Orta - İlan Bilgileri ve Harita */}
+            <div className="flex-1">
               <Card className="bg-white">
-                <CardContent className="p-4">
-                  <div className="text-xl font-bold text-blue-600 mb-3">
+                <CardContent className="p-0">
+                  <div className="text-xl font-bold text-blue-600 p-4 pb-2">
                     {property.price.toLocaleString('tr-TR')} ₺
                   </div>
                   
-                  <Badge variant="secondary" className="mb-4">
-                    {property.propertyType === 'apartment' ? 'Daire' :
-                     property.propertyType === 'house' ? 'Ev' :
-                     property.propertyType === 'office' ? 'Ofis' :
-                     property.propertyType === 'land' ? 'Arsa' :
-                     property.propertyType === 'commercial' ? 'Ticari' :
-                     property.propertyType}
-                  </Badge>
+                  <div className="px-4 pb-4">
+                    <Badge variant="secondary" className="mb-4">
+                      {property.propertyType === 'apartment' ? 'Daire' :
+                       property.propertyType === 'house' ? 'Ev' :
+                       property.propertyType === 'office' ? 'Ofis' :
+                       property.propertyType === 'land' ? 'Arsa' :
+                       property.propertyType === 'commercial' ? 'Ticari' :
+                       property.propertyType}
+                    </Badge>
 
-                  {/* İlan Özellikleri */}
-                  <div className="space-y-3 mb-6">
-                    <h3 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">İlan Özellikleri</h3>
+                    <div className="flex items-center text-sm text-gray-600 mb-4">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      {property.location}
+                    </div>
+                  </div>
+
+                  <Tabs defaultValue="details" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2 mx-4 mb-4" style={{ width: 'calc(100% - 2rem)' }}>
+                      <TabsTrigger value="details">İlan Detayları</TabsTrigger>
+                      <TabsTrigger value="map">Konum & Çevre</TabsTrigger>
+                    </TabsList>
                     
-                    {/* Temel Bilgiler */}
-                    <div className="space-y-2">
+                    <TabsContent value="details" className="px-4 pb-4 mt-0">
+                      <div className="space-y-3 mb-6">
+                        <h3 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">İlan Özellikleri</h3>
+                        
+                        {/* Temel Bilgiler */}
+                        <div className="space-y-2">
                       {property.roomConfiguration && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Oda Sayısı:</span>
@@ -385,14 +446,27 @@ export default function PropertyDetail() {
                           <span className="font-medium">{property.parking}</span>
                         </div>
                       )}
-                      {property.furnished && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Eşyalı:</span>
-                          <span className="font-medium">{property.furnished ? 'Evet' : 'Hayır'}</span>
                         </div>
-                      )}
-                    </div>
-                  </div>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="map" className="px-4 pb-4 mt-0">
+                      <div className="h-80 rounded-lg overflow-hidden bg-gray-100 border">
+                        {property.latitude && property.longitude ? (
+                          <div className="h-full w-full" id={`property-detail-map-${property.id}`}></div>
+                        ) : (
+                          <div className="h-full flex items-center justify-center text-gray-500 text-sm">
+                            <MapPin className="w-6 h-6 mr-2" />
+                            Konum bilgisi mevcut değil
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-3 text-xs text-gray-600 flex items-start">
+                        <MapPin className="w-3 h-3 mr-1 mt-0.5 flex-shrink-0" />
+                        <span className="break-words">{property.location}</span>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
                 </CardContent>
               </Card>
             </div>
