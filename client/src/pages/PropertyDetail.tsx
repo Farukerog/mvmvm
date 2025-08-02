@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Header from "@/components/Header";
 import LeafletPropertyMap from "@/components/LeafletPropertyMap";
 import type { Property, Consultant } from "@shared/schema";
@@ -227,22 +228,73 @@ export default function PropertyDetail() {
                 </div>
               )}
 
-              {/* İlan Açıklaması - Galeri Altında */}
-              {property.description && (
-                <Card className="bg-white mt-4">
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
-                    <div 
-                      className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
-                      dangerouslySetInnerHTML={{ __html: property.description }}
-                    />
-                  </CardContent>
-                </Card>
-              )}
+              {/* Tab Sistemi - Galeri Altında */}
+              <div className="mt-4">
+                <Tabs defaultValue="details" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="details" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">İlan Detayları</TabsTrigger>
+                    <TabsTrigger value="location" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">Konum ve Sokak Görünümü</TabsTrigger>
+                    <TabsTrigger value="index" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">Emlak Endeksi</TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="details" className="mt-4">
+                    {property.description && (
+                      <Card className="bg-white">
+                        <CardContent className="p-6">
+                          <h3 className="text-xl font-semibold mb-4">Açıklama</h3>
+                          <div 
+                            className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
+                            dangerouslySetInnerHTML={{ __html: property.description }}
+                          />
+                        </CardContent>
+                      </Card>
+                    )}
+                  </TabsContent>
+                  
+                  <TabsContent value="location" className="mt-4">
+                    <Card className="bg-white">
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-semibold mb-4">Konum ve Sokak Görünümü</h3>
+                        {property.latitude && property.longitude ? (
+                          <div className="space-y-4">
+                            <LeafletPropertyMap
+                              properties={[property]}
+                              selectedProperty={property}
+                              zoom={16}
+                              height="400px"
+                            />
+                            <div className="text-sm text-gray-600">
+                              <MapPin className="w-4 h-4 inline mr-1" />
+                              {property.location}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-center text-gray-500 py-8">
+                            <MapPin className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                            <p>Bu ilan için konum bilgisi bulunmamaktadır.</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                  
+                  <TabsContent value="index" className="mt-4">
+                    <Card className="bg-white">
+                      <CardContent className="p-6">
+                        <h3 className="text-xl font-semibold mb-4">Emlak Endeksi</h3>
+                        <div className="text-center text-gray-500 py-8">
+                          <Building className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                          <p>Emlak endeksi bilgileri yakında eklenecektir.</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </div>
             </div>
 
-            {/* Sağ Taraf - İlan Bilgileri ve Danışman Yan Yana */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Sağ Taraf - İlan Bilgileri ve Danışman Alt Alta */}
+            <div className="space-y-6">
               {/* İlan Bilgileri */}
               <Card className="bg-white h-[600px] overflow-y-auto">
                 <CardContent className="p-6">
@@ -572,30 +624,41 @@ export default function PropertyDetail() {
                   </CardContent>
                 </Card>
                 </div>
+
+                {/* Konum Haritası - Danışman Kartının Altında */}
+                <Card className="bg-white">
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">🗺️ Konum Haritası</h3>
+                    {property.latitude && property.longitude ? (
+                      <div className="space-y-4">
+                        <div className="h-80 rounded-lg overflow-hidden">
+                          <LeafletPropertyMap 
+                            properties={[property]}
+                            selectedProperty={property}
+                            zoom={16}
+                            isFullscreen={false}
+                          />
+                        </div>
+                        <div className="flex items-center text-gray-600">
+                          <MapPin className="w-4 h-4 mr-1" />
+                          <span className="text-sm">{property.location}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center text-gray-500 py-8">
+                        <MapPin className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                        <p>Bu ilan için konum bilgisi bulunmamaktadır.</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
 
-          {/* Alt Bölüm - Harita ve Benzer İlanlar */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
-            {/* Sol Taraf - Harita */}
+          {/* Alt Bölüm - Benzer İlanlar */}
+          <div className="mt-12">
             <div>
-              {/* Konum Haritası */}
-              <Card className="bg-white">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-4">🗺️ Konum Haritası</h3>
-                  <div className="h-80 rounded-lg overflow-hidden">
-                    <LeafletPropertyMap 
-                      properties={property.latitude && property.longitude ? [property] : []}
-                      isFullscreen={false}
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center text-gray-600">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{property.location}</span>
-                  </div>
-                </CardContent>
-              </Card>
 
               {/* Benzer İlanlar */}
               {similarProperties.length > 0 && (
