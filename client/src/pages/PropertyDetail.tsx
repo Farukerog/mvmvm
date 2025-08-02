@@ -45,23 +45,22 @@ export default function PropertyDetail() {
     queryKey: ["/api/properties"],
   });
 
-  // Property detail map effect - sadece harita sekmesi aktif olduğunda çalışır
+  const [activeTab, setActiveTab] = useState("details");
+
+  // Property detail map effect - harita sekmesi aktif olduğunda çalışır
   useEffect(() => {
-    if (!property?.latitude || !property?.longitude || !allProperties.length) return;
-    
-    // Harita sekmesinin aktif olup olmadığını kontrol et
-    const tabButton = document.querySelector('[value="map"]');
-    if (!tabButton?.getAttribute('data-state')?.includes('active')) return;
+    if (!property?.latitude || !property?.longitude || !allProperties.length || activeTab !== "map") return;
     
     const mapId = `property-detail-map-${property.id}`;
-    const mapElement = document.getElementById(mapId);
-    if (!mapElement) return;
     
-    // Eğer harita zaten varsa, temizle ve yeniden oluştur
-    mapElement.innerHTML = '';
-    
-    // Harita oluşturmadan önce biraz bekle (DOM güncellemesi için)
-    const timeoutId = setTimeout(() => {
+    // Harita elementini kontrol et
+    const checkMapElement = () => {
+      const mapElement = document.getElementById(mapId);
+      if (!mapElement) return false;
+      
+      // Eğer harita zaten varsa, temizle
+      mapElement.innerHTML = '';
+      
       try {
         // Create map
         const map = L.map(mapElement, {
@@ -145,23 +144,44 @@ export default function PropertyDetail() {
         // Force map resize after creation
         setTimeout(() => {
           map.invalidateSize();
-        }, 100);
+        }, 200);
         
-        // Cleanup function
-        return () => {
-          if (map) {
-            map.remove();
-          }
-        };
+        // Store map reference for cleanup
+        (window as any)[`map_${property.id}`] = map;
+        
+        return true;
       } catch (error) {
         console.error('Map creation error:', error);
+        return false;
       }
-    }, 200);
+    };
+    
+    // Try to create map with retries
+    const timeoutId = setTimeout(() => {
+      let attempts = 0;
+      const maxAttempts = 5;
+      
+      const tryCreateMap = () => {
+        if (checkMapElement() || attempts >= maxAttempts) {
+          return;
+        }
+        attempts++;
+        setTimeout(tryCreateMap, 300);
+      };
+      
+      tryCreateMap();
+    }, 100);
     
     return () => {
       clearTimeout(timeoutId);
+      // Cleanup map
+      const existingMap = (window as any)[`map_${property.id}`];
+      if (existingMap) {
+        existingMap.remove();
+        delete (window as any)[`map_${property.id}`];
+      }
     };
-  }, [property, allProperties]);
+  }, [property, allProperties, activeTab]);
 
   // Otomatik ana fotoğraf kaydırma
   useEffect(() => {
@@ -383,7 +403,7 @@ export default function PropertyDetail() {
                     </div>
                   </div>
 
-                  <Tabs defaultValue="details" className="w-full">
+                  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList className="grid w-full grid-cols-2 mx-4 mb-4" style={{ width: 'calc(100% - 2rem)' }}>
                       <TabsTrigger value="details">İlan Detayları</TabsTrigger>
                       <TabsTrigger value="map">Konum & Çevre</TabsTrigger>
