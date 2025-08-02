@@ -29,6 +29,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Header from "@/components/Header";
 import LeafletPropertyMap from "@/components/LeafletPropertyMap";
+import SEOHead from "@/components/SEOHead";
 import type { Property, Consultant } from "@shared/schema";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -270,6 +271,98 @@ export default function PropertyDetail() {
     )
     .slice(0, 3);
 
+  // SEO Data Generation
+  const generateSEOData = (property: Property, consultant?: Consultant) => {
+    const propertyTypeMap = {
+      apartment: "Daire",
+      house: "Ev", 
+      office: "Ofis",
+      land: "Arsa",
+      commercial: "Ticari"
+    };
+
+    const propertyType = propertyTypeMap[property.propertyType as keyof typeof propertyTypeMap] || property.propertyType;
+    const location = property.location;
+    const price = property.price.toLocaleString("tr-TR");
+    const area = property.netArea || property.brutArea;
+    
+    // SEO Title
+    const seoTitle = `${property.title} | ${propertyType} Satılık | MVM Gayrimenkul Konya`;
+    
+    // SEO Description  
+    const seoDescription = `${propertyType} satılık ${location}. ${price} ₺${area ? `, ${area}m²` : ''}${property.roomConfiguration ? `, ${property.roomConfiguration}` : ''}. MVM Gayrimenkul ile güvenli alışveriş. Konya emlak uzmanları.`;
+
+    // Canonical URL
+    const canonical = `${window.location.origin}/property/${property.id}`;
+    
+    // Open Graph Image (use first property image)
+    const ogImage = property.images && property.images.length > 0 ? property.images[0] : undefined;
+
+    // Structured Data (JSON-LD) - Using RealEstateListing schema
+    const structuredData: any = {
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      "name": property.title,
+      "description": property.description || seoDescription,
+      "url": canonical,
+      "image": property.images || [],
+      "price": {
+        "@type": "PriceSpecification",
+        "price": property.price,
+        "priceCurrency": "TRY"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": location.split(',')[0]?.trim(),
+        "addressRegion": "Konya",
+        "addressCountry": "TR"
+      },
+      "geo": property.latitude && property.longitude ? {
+        "@type": "GeoCoordinates", 
+        "latitude": property.latitude,
+        "longitude": property.longitude
+      } : undefined,
+      "floorSize": area ? {
+        "@type": "QuantitativeValue",
+        "value": area,
+        "unitCode": "MTK"
+      } : undefined,
+      "numberOfRooms": property.roomConfiguration,
+      "numberOfBathroomsTotal": property.bathrooms,
+      "availableFrom": new Date().toISOString(),
+      "datePosted": new Date().toISOString(),
+      "offers": {
+        "@type": "Offer",
+        "price": property.price,
+        "priceCurrency": "TRY",
+        "availability": "https://schema.org/InStock",
+        "category": 'Satış'
+      },
+      "brand": {
+        "@type": "Brand",
+        "name": "MVM Gayrimenkul"
+      }
+    };
+
+    // Add consultant info if available
+    if (consultant) {
+      structuredData.agent = {
+        "@type": "RealEstateAgent",
+        "name": consultant.name,
+        "telephone": consultant.phone,
+        "email": consultant.email
+      };
+    }
+
+    return {
+      title: seoTitle,
+      description: seoDescription,
+      canonical,
+      ogImage,
+      structuredData
+    };
+  };
+
   if (isLoading) {
     return (
       <div
@@ -331,6 +424,9 @@ export default function PropertyDetail() {
   const images = property.images || [];
   const currentImage = images[selectedImageIndex];
 
+  // Generate SEO data
+  const seoData = generateSEOData(property, consultant);
+
   return (
     <div
       className="min-h-screen"
@@ -342,6 +438,14 @@ export default function PropertyDetail() {
         backgroundAttachment: "fixed",
       }}
     >
+      <SEOHead
+        title={seoData.title}
+        description={seoData.description}
+        canonical={seoData.canonical}
+        ogImage={seoData.ogImage}
+        ogType="product"
+        structuredData={seoData.structuredData}
+      />
       <Header />
 
       <main className="pt-20 sm:pt-24 pb-8 sm:pb-12">
@@ -484,9 +588,9 @@ export default function PropertyDetail() {
 
                     <TabsContent value="details" className="px-2 sm:px-3 pb-3 mt-0">
                       <div className="space-y-2">
-                        <h3 className="text-sm font-semibold text-gray-900 border-b border-gray-200 pb-1 mb-2">
+                        <h2 className="text-sm font-semibold text-gray-900 border-b border-gray-200 pb-1 mb-2">
                           İlan Özellikleri
-                        </h3>
+                        </h2>
 
                         {/* Temel Bilgiler - Grid Layout */}
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-sm">
@@ -820,9 +924,9 @@ export default function PropertyDetail() {
             {property.description && (
               <Card className="bg-white">
                 <CardContent className="p-4 sm:p-6">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
+                  <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
                     İlan Açıklaması
-                  </h3>
+                  </h2>
                   <div
                     className="text-gray-700 leading-relaxed prose prose-sm sm:prose-lg max-w-none"
                     dangerouslySetInnerHTML={{ __html: property.description }}

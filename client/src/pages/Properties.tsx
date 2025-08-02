@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, MapPin, Square, Bath, Bed, Phone, Mail, Sear
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LeafletPropertyMap from "@/components/LeafletPropertyMap";
+import SEOHead from "@/components/SEOHead";
 import { getAllCities, getDistrictsOfCity, getNeighborhoodsOfDistrict } from "@/data/turkishCities";
 import { useLocation } from "wouter";
 
@@ -255,8 +256,42 @@ export default function Properties() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // SEO Data for Properties page
+  const seoData = {
+    title: "Konya Emlak İlanları - Satılık Ev, Daire, Arsa | MVM Gayrimenkul",
+    description: "Konya'da satılık ev, daire, arsa ve ticari gayrimenkul ilanları. Meram, Selçuklu, Karatay bölgelerinde güvenilir emlak danışmanlığı. MVM Gayrimenkul ile hayalinizdeki evi bulun.",
+    canonical: `${window.location.origin}/properties`,
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "MVM Gayrimenkul",
+      "url": `${window.location.origin}`,
+      "description": "Konya'da güvenilir emlak danışmanlığı hizmeti veren gayrimenkul ofisi",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Konya",
+        "addressRegion": "Konya",
+        "addressCountry": "TR"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+904448663",
+        "contactType": "customer service",
+        "availableLanguage": "tr"
+      },
+      "areaServed": "Konya",
+      "knowsAbout": ["Emlak", "Gayrimenkul", "Satılık Ev", "Kiralık Daire", "Arsa"]
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
+      <SEOHead
+        title={seoData.title}
+        description={seoData.description}
+        canonical={seoData.canonical}
+        structuredData={seoData.structuredData}
+      />
       <Header />
       
       <main className="pt-20 sm:pt-24">
@@ -265,7 +300,7 @@ export default function Properties() {
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>
           <div className="relative max-w-7xl mx-auto px-4 text-center">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4">
-              Emlak İlanları
+              Konya Emlak İlanları
             </h1>
             <p className="text-base sm:text-xl text-white text-opacity-80 max-w-2xl mx-auto">
               Konya'nın en kaliteli gayrimenkul portföyünü keşfedin
