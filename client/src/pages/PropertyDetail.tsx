@@ -149,14 +149,14 @@ export default function PropertyDetail() {
       
       <main className="pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-4">
-          {/* İlan Başlığı - Güzel Tasarım */}
-          <div className="mb-8 bg-black/60 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3 leading-tight break-words">
+          {/* İlan Başlığı */}
+          <div className="mb-6">
+            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2 leading-tight break-words">
               {property.title}
             </h1>
-            <div className="flex items-start text-white/90">
-              <MapPin className="w-5 h-5 mr-2 mt-1 flex-shrink-0" />
-              <span className="text-lg break-words">{property.location}</span>
+            <div className="flex items-start text-white/80">
+              <MapPin className="w-4 h-4 mr-2 mt-1 flex-shrink-0" />
+              <span className="text-base break-words">{property.location}</span>
             </div>
           </div>
 
@@ -240,7 +240,7 @@ export default function PropertyDetail() {
             </div>
 
             {/* Orta - İlan Bilgileri */}
-            <div className="flex-1 max-w-sm">
+            <div className="flex-1 max-w-xs">
               <Card className="bg-white">
                 <CardContent className="p-4">
                   <div className="text-xl font-bold text-blue-600 mb-3">
@@ -248,7 +248,12 @@ export default function PropertyDetail() {
                   </div>
                   
                   <Badge variant="secondary" className="mb-4">
-                    {property.propertyType}
+                    {property.propertyType === 'apartment' ? 'Daire' :
+                     property.propertyType === 'house' ? 'Ev' :
+                     property.propertyType === 'office' ? 'Ofis' :
+                     property.propertyType === 'land' ? 'Arsa' :
+                     property.propertyType === 'commercial' ? 'Ticari' :
+                     property.propertyType}
                   </Badge>
 
                   {/* İlan Özellikleri */}
@@ -277,7 +282,14 @@ export default function PropertyDetail() {
                       )}
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Emlak Tipi:</span>
-                        <span className="font-medium">{property.propertyType}</span>
+                        <span className="font-medium">
+                          {property.propertyType === 'apartment' ? 'Daire' :
+                           property.propertyType === 'house' ? 'Ev' :
+                           property.propertyType === 'office' ? 'Ofis' :
+                           property.propertyType === 'land' ? 'Arsa' :
+                           property.propertyType === 'commercial' ? 'Ticari' :
+                           property.propertyType}
+                        </span>
                       </div>
                       {property.bathrooms && (
                         <div className="flex justify-between text-sm">
@@ -427,16 +439,6 @@ export default function PropertyDetail() {
                               </a>
                             )}
                           </div>
-                          
-                          {/* Konum Bilgisi */}
-                          {!isScrolled && (
-                            <div className="mt-4 pt-3 border-t border-gray-100">
-                              <div className="flex items-start text-gray-600 text-sm">
-                                <MapPin className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                                <span className="break-words leading-relaxed">{property.location}</span>
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </div>
                     ) : (
@@ -498,16 +500,6 @@ export default function PropertyDetail() {
                               {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
                             </a>
                           </div>
-                          
-                          {/* Konum Bilgisi */}
-                          {!isScrolled && (
-                            <div className="mt-4 pt-3 border-t border-gray-100">
-                              <div className="flex items-start text-gray-600 text-sm">
-                                <MapPin className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                                <span className="break-words leading-relaxed">{property.location}</span>
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </div>
                     )}
