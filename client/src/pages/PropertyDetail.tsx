@@ -357,15 +357,16 @@ export default function PropertyDetail() {
               </Card>
             </div>
 
-            {/* Sağ - Danışman Kartı */}
-            <div className="w-[250px] flex-shrink-0">
-              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-16 right-4 z-40 w-[250px]' : 'relative'}`}>
-                <Card className={`bg-white shadow-lg ${isScrolled ? 'border border-gray-200' : ''}`}>
-                  <CardContent className={`p-4 ${isScrolled ? 'p-3' : ''}`}>
+            {/* Sağ - Danışman Kartı ve Harita */}
+            <div className="w-[220px] flex-shrink-0 space-y-4">
+              {/* Danışman Kartı */}
+              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-16 right-4 z-40 w-[220px]' : 'relative'}`}>
+                <Card className={`bg-white shadow-md ${isScrolled ? 'border border-gray-200' : ''}`}>
+                  <CardContent className={`p-3 ${isScrolled ? 'p-2' : ''}`}>
                     {consultant ? (
                       <div className={`transition-all duration-300 ${isScrolled ? 'space-y-2' : 'space-y-3'}`}>
                         {/* Danışman Fotoğrafı */}
-                        <div className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 mx-auto transition-all duration-300 ${isScrolled ? 'w-12 h-12' : 'w-16 h-16'}`}>
+                        <div className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 mx-auto transition-all duration-300 ${isScrolled ? 'w-10 h-10' : 'w-14 h-14'}`}>
                           {consultant.imageUrl ? (
                             <img 
                               src={consultant.imageUrl} 
@@ -374,7 +375,7 @@ export default function PropertyDetail() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
-                              <span className={`text-black font-bold transition-all duration-300 ${isScrolled ? 'text-sm' : 'text-lg'}`}>
+                              <span className={`text-black font-bold transition-all duration-300 ${isScrolled ? 'text-xs' : 'text-base'}`}>
                                 {consultant.name.charAt(0)}
                               </span>
                             </div>
@@ -383,15 +384,15 @@ export default function PropertyDetail() {
                         
                         {/* Danışman Bilgileri */}
                         <div className="text-center">
-                          <h4 className={`font-bold text-gray-900 transition-all duration-300 ${isScrolled ? 'text-sm mb-1' : 'text-base mb-2'}`}>
+                          <h4 className={`font-semibold text-gray-900 transition-all duration-300 ${isScrolled ? 'text-xs mb-1' : 'text-sm mb-1'}`}>
                             {consultant.name}
                           </h4>
-                          <p className={`text-gray-600 transition-all duration-300 ${isScrolled ? 'text-xs mb-2' : 'text-sm mb-3'}`}>
-                            {consultant.title || 'Emlak Danışmanı'}
+                          <p className={`text-gray-500 transition-all duration-300 ${isScrolled ? 'text-xs mb-2' : 'text-xs mb-2'}`}>
+                            {consultant.title || 'Meram Sorumlusu'}
                           </p>
                           
                           {/* İletişim Butonları */}
-                          <div className={`transition-all duration-300 ${isScrolled ? 'flex gap-1 justify-center' : 'space-y-2'}`}>
+                          <div className={`transition-all duration-300 ${isScrolled ? 'flex gap-1 justify-center' : 'space-y-1'}`}>
                             {consultant.phone && (
                               <a 
                                 href={`tel:${consultant.phone}`}
@@ -506,6 +507,34 @@ export default function PropertyDetail() {
                   </CardContent>
                 </Card>
               </div>
+              
+              {/* Harita - Sadece scroll yapılmadığında görünür */}
+              {!isScrolled && (
+                <Card className="bg-white shadow-md">
+                  <CardContent className="p-3">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Konum</h4>
+                    <div className="h-48 rounded-lg overflow-hidden bg-gray-100">
+                      {property.latitude && property.longitude ? (
+                        <LeafletPropertyMap
+                          properties={[property]}
+                          center={[parseFloat(property.latitude), parseFloat(property.longitude)]}
+                          zoom={15}
+                          className="h-full w-full"
+                        />
+                      ) : (
+                        <div className="h-full flex items-center justify-center text-gray-500 text-sm">
+                          <MapPin className="w-6 h-6 mr-2" />
+                          Konum bilgisi mevcut değil
+                        </div>
+                      )}
+                    </div>
+                    <div className="mt-2 text-xs text-gray-600 flex items-start">
+                      <MapPin className="w-3 h-3 mr-1 mt-0.5 flex-shrink-0" />
+                      <span className="break-words">{property.location}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
 
