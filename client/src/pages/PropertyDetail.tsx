@@ -75,7 +75,7 @@ export default function PropertyDetail() {
       setShowLocationInfo(true);
       const timer = setTimeout(() => {
         setShowLocationInfo(false);
-      }, 5000); // 5 saniye sonra kapat
+      }, 7500); // 7.5 saniye sonra kapat
       
       return () => clearTimeout(timer);
     }

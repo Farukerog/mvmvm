@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Instagram, Linkedin, Facebook, ArrowLeft } from "lucide-react";
+import { Instagram, Linkedin, Youtube, ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
@@ -43,8 +43,8 @@ export default function Header() {
             <a href="https://linkedin.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
               <Linkedin size={16} className="sm:w-[18px] sm:h-[18px]" />
             </a>
-            <a href="https://facebook.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <Facebook size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <a href="https://youtube.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
+              <Youtube size={16} className="sm:w-[18px] sm:h-[18px]" />
             </a>
           </div>
         </div>
