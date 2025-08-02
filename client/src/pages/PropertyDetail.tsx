@@ -45,95 +45,121 @@ export default function PropertyDetail() {
     queryKey: ["/api/properties"],
   });
 
-  // Property detail map effect
+  // Property detail map effect - sadece harita sekmesi aktif olduğunda çalışır
   useEffect(() => {
     if (!property?.latitude || !property?.longitude || !allProperties.length) return;
+    
+    // Harita sekmesinin aktif olup olmadığını kontrol et
+    const tabButton = document.querySelector('[value="map"]');
+    if (!tabButton?.getAttribute('data-state')?.includes('active')) return;
     
     const mapId = `property-detail-map-${property.id}`;
     const mapElement = document.getElementById(mapId);
     if (!mapElement) return;
     
-    // Clear existing map
+    // Eğer harita zaten varsa, temizle ve yeniden oluştur
     mapElement.innerHTML = '';
     
-    // Create map
-    const map = L.map(mapElement).setView([parseFloat(property.latitude), parseFloat(property.longitude)], 14);
-    
-    // Add tile layer
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-    
-    // Calculate nearby properties (within 5km)
-    const currentLat = parseFloat(property.latitude);
-    const currentLng = parseFloat(property.longitude);
-    
-    const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-      const R = 6371; // km
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLng = (lng2 - lng1) * Math.PI / 180;
-      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLng/2) * Math.sin(dLng/2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-      return R * c;
-    };
-    
-    const nearbyProperties = allProperties.filter(p => {
-      if (!p.latitude || !p.longitude || p.id === property.id) return false;
-      const distance = calculateDistance(currentLat, currentLng, parseFloat(p.latitude), parseFloat(p.longitude));
-      return distance <= 5; // 5km içinde
-    });
-    
-    // Create main property icon (large)
-    const mainPropertyIcon = L.divIcon({
-      html: `<div style="background-color: #FFD700; color: black; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; border: 3px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);">🏠</div>`,
-      className: 'main-property-icon',
-      iconSize: [40, 40],
-      iconAnchor: [20, 20]
-    });
-    
-    // Add main property marker
-    L.marker([currentLat, currentLng], { icon: mainPropertyIcon })
-      .addTo(map)
-      .bindPopup(`
-        <div style="text-align: center; min-width: 200px;">
-          <strong style="color: #FFD700;">📍 Bu İlan</strong><br/>
-          <strong>${property.title}</strong><br/>
-          <span style="color: #2563eb; font-weight: bold; font-size: 16px;">${property.price.toLocaleString('tr-TR')} ₺</span><br/>
-          <small style="color: #666;">${property.location}</small>
-        </div>
-      `)
-      .openPopup();
-    
-    // Create nearby property icons (small)
-    const nearbyPropertyIcon = L.divIcon({
-      html: `<div style="background-color: #ef4444; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">•</div>`,
-      className: 'nearby-property-icon',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
-    });
-    
-    // Add nearby property markers
-    nearbyProperties.forEach(nearbyProp => {
-      if (nearbyProp.latitude && nearbyProp.longitude) {
-        L.marker([parseFloat(nearbyProp.latitude), parseFloat(nearbyProp.longitude)], { icon: nearbyPropertyIcon })
+    // Harita oluşturmadan önce biraz bekle (DOM güncellemesi için)
+    const timeoutId = setTimeout(() => {
+      try {
+        // Create map
+        const map = L.map(mapElement, {
+          scrollWheelZoom: true,
+          dragging: true,
+          zoomControl: true
+        }).setView([parseFloat(property.latitude), parseFloat(property.longitude)], 14);
+        
+        // Add tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Calculate nearby properties (within 5km)
+        const currentLat = parseFloat(property.latitude);
+        const currentLng = parseFloat(property.longitude);
+        
+        const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+          const R = 6371; // km
+          const dLat = (lat2 - lat1) * Math.PI / 180;
+          const dLng = (lng2 - lng1) * Math.PI / 180;
+          const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng/2) * Math.sin(dLng/2);
+          const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+          return R * c;
+        };
+        
+        const nearbyProperties = allProperties.filter(p => {
+          if (!p.latitude || !p.longitude || p.id === property.id) return false;
+          const distance = calculateDistance(currentLat, currentLng, parseFloat(p.latitude), parseFloat(p.longitude));
+          return distance <= 5; // 5km içinde
+        });
+        
+        // Create main property icon (large)
+        const mainPropertyIcon = L.divIcon({
+          html: `<div style="background-color: #FFD700; color: black; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; border: 3px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);">🏠</div>`,
+          className: 'main-property-icon',
+          iconSize: [40, 40],
+          iconAnchor: [20, 20]
+        });
+        
+        // Add main property marker
+        L.marker([currentLat, currentLng], { icon: mainPropertyIcon })
           .addTo(map)
           .bindPopup(`
-            <div style="text-align: center; min-width: 180px;">
-              <strong>🏘️ Yakındaki İlan</strong><br/>
-              <strong style="font-size: 14px;">${nearbyProp.title}</strong><br/>
-              <span style="color: #ef4444; font-weight: bold;">${nearbyProp.price.toLocaleString('tr-TR')} ₺</span><br/>
-              <small style="color: #666;">${nearbyProp.location}</small><br/>
-              <a href="/property/${nearbyProp.id}" style="color: #2563eb; text-decoration: underline; font-size: 12px;">İlana Git →</a>
+            <div style="text-align: center; min-width: 200px;">
+              <strong style="color: #FFD700;">📍 Bu İlan</strong><br/>
+              <strong>${property.title}</strong><br/>
+              <span style="color: #2563eb; font-weight: bold; font-size: 16px;">${property.price.toLocaleString('tr-TR')} ₺</span><br/>
+              <small style="color: #666;">${property.location}</small>
             </div>
-          `);
+          `)
+          .openPopup();
+        
+        // Create nearby property icons (small)
+        const nearbyPropertyIcon = L.divIcon({
+          html: `<div style="background-color: #ef4444; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">•</div>`,
+          className: 'nearby-property-icon',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+        
+        // Add nearby property markers
+        nearbyProperties.forEach(nearbyProp => {
+          if (nearbyProp.latitude && nearbyProp.longitude) {
+            L.marker([parseFloat(nearbyProp.latitude), parseFloat(nearbyProp.longitude)], { icon: nearbyPropertyIcon })
+              .addTo(map)
+              .bindPopup(`
+                <div style="text-align: center; min-width: 180px;">
+                  <strong>🏘️ Yakındaki İlan</strong><br/>
+                  <strong style="font-size: 14px;">${nearbyProp.title}</strong><br/>
+                  <span style="color: #ef4444; font-weight: bold;">${nearbyProp.price.toLocaleString('tr-TR')} ₺</span><br/>
+                  <small style="color: #666;">${nearbyProp.location}</small><br/>
+                  <a href="/property/${nearbyProp.id}" style="color: #2563eb; text-decoration: underline; font-size: 12px;">İlana Git →</a>
+                </div>
+              `);
+          }
+        });
+        
+        // Force map resize after creation
+        setTimeout(() => {
+          map.invalidateSize();
+        }, 100);
+        
+        // Cleanup function
+        return () => {
+          if (map) {
+            map.remove();
+          }
+        };
+      } catch (error) {
+        console.error('Map creation error:', error);
       }
-    });
+    }, 200);
     
-    // Cleanup function
     return () => {
-      map.remove();
+      clearTimeout(timeoutId);
     };
   }, [property, allProperties]);
 
@@ -451,9 +477,9 @@ export default function PropertyDetail() {
                     </TabsContent>
                     
                     <TabsContent value="map" className="px-4 pb-4 mt-0">
-                      <div className="h-80 rounded-lg overflow-hidden bg-gray-100 border">
+                      <div className="h-80 rounded-lg overflow-hidden bg-gray-100 border" key={`map-container-${property.id}`}>
                         {property.latitude && property.longitude ? (
-                          <div className="h-full w-full" id={`property-detail-map-${property.id}`}></div>
+                          <div className="h-full w-full" id={`property-detail-map-${property.id}`} key={`map-${property.id}`}></div>
                         ) : (
                           <div className="h-full flex items-center justify-center text-gray-500 text-sm">
                             <MapPin className="w-6 h-6 mr-2" />
@@ -622,66 +648,68 @@ export default function PropertyDetail() {
                 </Card>
               </div>
               
-              {/* MVM Reklam Bannerı - Sadece scroll yapılmadığında görünür */}
+              {/* MVM Premium Reklam Bannerı - Sadece scroll yapılmadığında görünür */}
               {!isScrolled && (
-                <Card className="bg-gradient-to-br from-mvm-yellow via-yellow-300 to-amber-400 shadow-lg border-0 overflow-hidden relative">
-                  <CardContent className="p-0 relative h-56">
-                    {/* Arka plan deseni */}
-                    <div className="absolute inset-0 opacity-10">
-                      <div className="absolute top-4 left-4 w-16 h-16 border-2 border-black rounded-full"></div>
-                      <div className="absolute top-8 right-8 w-12 h-12 border-2 border-black rounded-full"></div>
-                      <div className="absolute bottom-6 left-8 w-8 h-8 border-2 border-black rounded-full"></div>
-                      <div className="absolute bottom-4 right-4 w-20 h-20 border-2 border-black rounded-full"></div>
+                <div className="w-full h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-r from-black via-gray-900 to-black">
+                  {/* Animasyonlu arka plan */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/20 to-amber-400/20 animate-pulse"></div>
+                  
+                  {/* Geometrik desenler */}
+                  <div className="absolute inset-0 opacity-20">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-mvm-yellow to-transparent"></div>
+                    <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-mvm-yellow to-transparent"></div>
+                    <div className="absolute top-4 right-4 w-12 h-12 border border-mvm-yellow rounded-full animate-spin" style={{animationDuration: '8s'}}></div>
+                    <div className="absolute bottom-4 left-4 w-8 h-8 border border-mvm-yellow/50 rounded-full animate-bounce"></div>
+                  </div>
+                  
+                  {/* Ana içerik */}
+                  <div className="relative h-full flex flex-col justify-center items-center text-center p-6">
+                    {/* MVM Logo ve Başlık */}
+                    <div className="mb-4">
+                      <div className="inline-flex items-center bg-mvm-yellow text-black px-6 py-2 rounded-full font-black text-xl tracking-wider shadow-lg">
+                        🏠 MVM GAYRİMENKUL
+                      </div>
                     </div>
                     
-                    {/* Ana içerik */}
-                    <div className="relative h-full flex flex-col justify-center items-center text-center p-4">
-                      {/* MVM Logo */}
-                      <div className="mb-3">
-                        <div className="bg-black text-mvm-yellow px-4 py-2 rounded-lg font-bold text-lg tracking-wider">
-                          MVM
-                        </div>
-                        <div className="text-black text-xs font-medium mt-1">GAYRİMENKUL</div>
-                      </div>
-                      
-                      {/* Ana mesaj */}
-                      <h3 className="text-black font-bold text-base mb-2 leading-tight">
-                        Bizi Tercih Edin!
-                      </h3>
-                      <p className="text-black text-xs mb-3 leading-relaxed">
-                        Konya'nın en güvenilir<br/>
-                        gayrimenkul danışmanları
+                    {/* Ana Slogan */}
+                    <div className="text-center mb-4">
+                      <h2 className="text-white font-bold text-lg mb-2 leading-tight">
+                        KONYA'NIN <span className="text-mvm-yellow">LİDER</span> GAYRİMENKUL FİRMASI
+                      </h2>
+                      <p className="text-gray-300 text-sm">
+                        20+ yıllık deneyim • 1000+ memnun müşteri • 7/24 hizmet
                       </p>
-                      
-                      {/* Özellikler */}
-                      <div className="grid grid-cols-2 gap-2 w-full text-xs text-black mb-3">
-                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
-                          <span>✓ Profesyonel</span>
-                        </div>
-                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
-                          <span>✓ Güvenilir</span>
-                        </div>
-                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
-                          <span>✓ Hızlı</span>
-                        </div>
-                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
-                          <span>✓ Uzman</span>
-                        </div>
-                      </div>
-                      
-                      {/* İletişim butonu */}
-                      <button 
-                        onClick={() => setLocation('/properties')}
-                        className="bg-black text-mvm-yellow px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800 transition-colors w-full"
-                      >
-                        🏠 Tüm İlanları Gör
-                      </button>
                     </div>
                     
-                    {/* Geçişli animasyon efekti */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-pulse opacity-30"></div>
-                  </CardContent>
-                </Card>
+                    {/* Öne Çıkan Özellikler */}
+                    <div className="flex justify-center space-x-4 mb-4 text-xs text-white">
+                      <div className="flex items-center bg-mvm-yellow/20 px-3 py-1 rounded-full">
+                        <span className="text-mvm-yellow mr-1">★</span>
+                        <span>En İyi Fiyat</span>
+                      </div>
+                      <div className="flex items-center bg-mvm-yellow/20 px-3 py-1 rounded-full">
+                        <span className="text-mvm-yellow mr-1">⚡</span>
+                        <span>Hızlı Satış</span>
+                      </div>
+                    </div>
+                    
+                    {/* CTA Butonu */}
+                    <button 
+                      onClick={() => setLocation('/properties')}
+                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-8 py-3 rounded-full font-bold text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide"
+                    >
+                      🚀 TÜM İLANLARI KEŞFET
+                    </button>
+                    
+                    {/* Alt slogan */}
+                    <p className="text-gray-400 text-xs mt-2 italic">
+                      "Hayalinizdeki ev bir tık uzağınızda"
+                    </p>
+                  </div>
+                  
+                  {/* Geçişli parlama efekti */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent transform -skew-x-12 translate-x-full animate-pulse opacity-50" style={{animation: 'shine 3s infinite'}}></div>
+                </div>
               )}
             </div>
           </div>
