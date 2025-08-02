@@ -228,72 +228,10 @@ export default function PropertyDetail() {
                 </div>
               )}
 
-              {/* Tab Sistemi - Galeri Altında */}
-              <div className="mt-4">
-                <Tabs defaultValue="details" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="details" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">İlan Detayları</TabsTrigger>
-                    <TabsTrigger value="location" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">Konum ve Sokak Görünümü</TabsTrigger>
-                    <TabsTrigger value="index" className="bg-mvm-yellow data-[state=active]:bg-mvm-yellow data-[state=active]:text-black">Emlak Endeksi</TabsTrigger>
-                  </TabsList>
-                  
-                  <TabsContent value="details" className="mt-4">
-                    {property.description && (
-                      <Card className="bg-white">
-                        <CardContent className="p-6">
-                          <h3 className="text-xl font-semibold mb-4">Açıklama</h3>
-                          <div 
-                            className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
-                            dangerouslySetInnerHTML={{ __html: property.description }}
-                          />
-                        </CardContent>
-                      </Card>
-                    )}
-                  </TabsContent>
-                  
-                  <TabsContent value="location" className="mt-4">
-                    <Card className="bg-white">
-                      <CardContent className="p-6">
-                        <h3 className="text-xl font-semibold mb-4">Konum ve Sokak Görünümü</h3>
-                        {property.latitude && property.longitude ? (
-                          <div className="space-y-4">
-                            <LeafletPropertyMap
-                              properties={[property]}
-                              selectedProperty={property}
-                              zoom={16}
-                              height="400px"
-                            />
-                            <div className="text-sm text-gray-600">
-                              <MapPin className="w-4 h-4 inline mr-1" />
-                              {property.location}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-center text-gray-500 py-8">
-                            <MapPin className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                            <p>Bu ilan için konum bilgisi bulunmamaktadır.</p>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                  
-                  <TabsContent value="index" className="mt-4">
-                    <Card className="bg-white">
-                      <CardContent className="p-6">
-                        <h3 className="text-xl font-semibold mb-4">Emlak Endeksi</h3>
-                        <div className="text-center text-gray-500 py-8">
-                          <Building className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                          <p>Emlak endeksi bilgileri yakında eklenecektir.</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                </Tabs>
-              </div>
+
             </div>
 
-            {/* Sağ Taraf - İlan Bilgileri ve Danışman Alt Alta */}
+            {/* Sağ Taraf - İlan Bilgileri ve Danışman */}
             <div className="space-y-6">
               {/* İlan Bilgileri */}
               <Card className="bg-white h-[600px] overflow-y-auto">
@@ -427,17 +365,14 @@ export default function PropertyDetail() {
                 </CardContent>
               </Card>
 
-              {/* Danışman Bilgileri - Dinamik Sticky Tasarım */}
-              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-20 right-4 z-40 w-96' : 'sticky top-20 z-10'}`}>
-                <div className={`${isScrolled ? '' : ''}`}>
-                <Card className={`${isScrolled ? 'bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200' : 'bg-white shadow-lg'}`}>
-                  <CardContent className={`transition-all duration-300 ${isScrolled ? 'p-3' : 'p-6'}`}>
+              {/* Danışman Bilgileri - Sticky Navbar Altında */}
+              <div className="sticky top-16 z-10">
+                <Card className="bg-white shadow-lg">
+                  <CardContent className="p-6">
                     {consultant ? (
-                      <div className={`transition-all duration-500 ${isScrolled ? 'flex items-center gap-4' : 'space-y-4'}`}>
+                      <div className="space-y-4">
                         {/* Danışman Fotoğrafı */}
-                        <div className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 transition-all duration-500 ${
-                          isScrolled ? 'w-16 h-16' : 'w-24 h-24 mx-auto'
-                        }`}>
+                        <div className="rounded-full overflow-hidden bg-gray-100 flex-shrink-0 w-24 h-24 mx-auto">
                           {consultant.imageUrl ? (
                             <img 
                               src={consultant.imageUrl} 
@@ -446,9 +381,7 @@ export default function PropertyDetail() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
-                              <span className={`text-black font-bold transition-all duration-500 ${
-                                isScrolled ? 'text-lg' : 'text-2xl'
-                              }`}>
+                              <span className="text-black font-bold text-2xl">
                                 {consultant.name.charAt(0)}
                               </span>
                             </div>
@@ -456,20 +389,16 @@ export default function PropertyDetail() {
                         </div>
                         
                         {/* Danışman Bilgileri */}
-                        <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : 'text-center'}`}>
-                          <div className={`transition-all duration-500 ${isScrolled ? 'flex items-start justify-between' : 'space-y-3'}`}>
-                            <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : ''}`}>
-                              <h4 className={`font-bold text-gray-900 transition-all duration-500 ${
-                                isScrolled ? 'text-lg' : 'text-xl mb-2'
-                              }`}>
+                        <div className="text-center">
+                          <div className="space-y-3">
+                            <div>
+                              <h4 className="text-xl font-bold text-gray-900 mb-2">
                                 {consultant.name}
                               </h4>
-                              <p className={`text-gray-600 transition-all duration-500 ${
-                                isScrolled ? 'text-sm mb-1' : 'text-base mb-3'
-                              }`}>
+                              <p className="text-base text-gray-600 mb-3">
                                 {consultant.title}
                               </p>
-                              {consultant.bio && !isScrolled && (
+                              {consultant.bio && (
                                 <p className="text-sm text-gray-700 mb-4 leading-relaxed">
                                   {consultant.bio}
                                 </p>
@@ -477,36 +406,26 @@ export default function PropertyDetail() {
                             </div>
                             
                             {/* İletişim Butonları */}
-                            <div className={`transition-all duration-500 ${
-                              isScrolled ? 'flex gap-2 ml-4' : 'space-y-3'
-                            }`}>
+                            <div className="space-y-3">
                               {consultant.phone && (
                                 <a 
                                   href={`tel:${consultant.phone}`}
-                                  className={`transition-all duration-500 ${
-                                    isScrolled 
-                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
-                                      : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
-                                  }`}
+                                  className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100"
                                   title="Telefon"
                                 >
                                   <Phone className="w-5 h-5 text-green-600" />
-                                  {!isScrolled && <span className="text-green-700 font-medium">Ara</span>}
+                                  <span className="text-green-700 font-medium">Ara</span>
                                 </a>
                               )}
 
                               {consultant.email && (
                                 <a 
                                   href={`mailto:${consultant.email}`}
-                                  className={`transition-all duration-500 ${
-                                    isScrolled 
-                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200' 
-                                      : 'flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100'
-                                  }`}
+                                  className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100"
                                   title="E-posta"
                                 >
                                   <Mail className="w-5 h-5 text-blue-600" />
-                                  {!isScrolled && <span className="text-blue-700 font-medium">E-posta Gönder</span>}
+                                  <span className="text-blue-700 font-medium">E-posta Gönder</span>
                                 </a>
                               )}
 
@@ -515,15 +434,11 @@ export default function PropertyDetail() {
                                   href={`https://wa.me/90${consultant.phone.replace(/\D/g, '')}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className={`transition-all duration-500 ${
-                                    isScrolled 
-                                      ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
-                                      : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
-                                  }`}
+                                  className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100"
                                   title="WhatsApp"
                                 >
                                   <MessageCircle className="w-5 h-5 text-green-600" />
-                                  {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
+                                  <span className="text-green-700 font-medium">WhatsApp</span>
                                 </a>
                               )}
                             </div>
@@ -531,80 +446,56 @@ export default function PropertyDetail() {
                         </div>
                       </div>
                     ) : (
-                      <div className={`transition-all duration-500 ${isScrolled ? 'flex items-center gap-4' : 'space-y-4'}`}>
+                      <div className="space-y-4">
                         {/* MVM Logo */}
-                        <div className={`bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-500 ${
-                          isScrolled ? 'w-16 h-16' : 'w-24 h-24 mx-auto'
-                        }`}>
-                          <span className={`text-black font-bold transition-all duration-500 ${
-                            isScrolled ? 'text-lg' : 'text-2xl'
-                          }`}>MVM</span>
+                        <div className="bg-mvm-yellow rounded-full flex items-center justify-center flex-shrink-0 w-24 h-24 mx-auto">
+                          <span className="text-black font-bold text-2xl">MVM</span>
                         </div>
                         
                         {/* MVM Bilgileri */}
-                        <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : 'text-center'}`}>
-                          <div className={`transition-all duration-500 ${isScrolled ? 'flex items-start justify-between' : 'space-y-3'}`}>
-                            <div className={`transition-all duration-500 ${isScrolled ? 'flex-1 min-w-0' : ''}`}>
-                              <h4 className={`font-bold text-gray-900 transition-all duration-500 ${
-                                isScrolled ? 'text-lg' : 'text-xl mb-2'
-                              }`}>
+                        <div className="text-center">
+                          <div className="space-y-3">
+                            <div>
+                              <h4 className="text-xl font-bold text-gray-900 mb-2">
                                 MVM Gayrimenkul
                               </h4>
-                              <p className={`text-gray-600 transition-all duration-500 ${
-                                isScrolled ? 'text-sm mb-1' : 'text-base mb-3'
-                              }`}>
+                              <p className="text-base text-gray-600 mb-3">
                                 Emlak Danışmanı
                               </p>
-                              {!isScrolled && (
-                                <p className="text-sm text-gray-700 mb-4 leading-relaxed">
-                                  Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
-                                </p>
-                              )}
+                              <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                                Konya'nın en güvenilir gayrimenkul firması. 15 yıllık deneyimimizle sizlere hizmet veriyoruz.
+                              </p>
                             </div>
                             
                             {/* İletişim Butonları */}
-                            <div className={`transition-all duration-500 ${
-                              isScrolled ? 'flex gap-2 ml-4' : 'space-y-3'
-                            }`}>
+                            <div className="space-y-3">
                               <a 
                                 href="tel:+904448663"
-                                className={`transition-all duration-500 ${
-                                  isScrolled 
-                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
-                                    : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
-                                }`}
+                                className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100"
                                 title="Telefon"
                               >
                                 <Phone className="w-5 h-5 text-green-600" />
-                                {!isScrolled && <span className="text-green-700 font-medium">444 86 63</span>}
+                                <span className="text-green-700 font-medium">444 86 63</span>
                               </a>
 
                               <a 
                                 href="mailto:info@mvmgayrimenkul.com"
-                                className={`transition-all duration-500 ${
-                                  isScrolled 
-                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200' 
-                                    : 'flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100'
-                                }`}
+                                className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 hover:bg-blue-100"
                                 title="E-posta"
                               >
                                 <Mail className="w-5 h-5 text-blue-600" />
-                                {!isScrolled && <span className="text-blue-700 font-medium">E-posta Gönder</span>}
+                                <span className="text-blue-700 font-medium">E-posta Gönder</span>
                               </a>
 
                               <a 
                                 href="https://wa.me/904448663"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`transition-all duration-500 ${
-                                  isScrolled 
-                                    ? 'flex items-center justify-center w-10 h-10 rounded-full bg-green-100 hover:bg-green-200' 
-                                    : 'flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100'
-                                }`}
+                                className="flex items-center gap-3 p-3 rounded-lg bg-green-50 hover:bg-green-100"
                                 title="WhatsApp"
                               >
                                 <MessageCircle className="w-5 h-5 text-green-600" />
-                                {!isScrolled && <span className="text-green-700 font-medium">WhatsApp</span>}
+                                <span className="text-green-700 font-medium">WhatsApp</span>
                               </a>
                             </div>
                           </div>
@@ -612,89 +503,28 @@ export default function PropertyDetail() {
                       </div>
                     )}
 
-                    {/* İlan Tarihi - Sadece scroll edilmediğinde göster */}
-                    {!isScrolled && (
-                      <div className="mt-4 pt-4 border-t border-gray-200">
-                        <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
-                          <Calendar className="w-4 h-4" />
-                          <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
-                        </div>
+                    {/* İlan Tarihi */}
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <Calendar className="w-4 h-4" />
+                        <span>İlan Tarihi: {property.createdAt ? new Date(property.createdAt).toLocaleDateString('tr-TR') : 'Belirtilmemiş'}</span>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-                </div>
-
-                {/* Konum Haritası - Danışman Kartının Altında */}
-                <Card className="bg-white">
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">🗺️ Konum Haritası</h3>
-                    {property.latitude && property.longitude ? (
-                      <div className="space-y-4">
-                        <div className="h-80 rounded-lg overflow-hidden">
-                          <LeafletPropertyMap 
-                            properties={[property]}
-                            selectedProperty={property}
-                            zoom={16}
-                            isFullscreen={false}
-                          />
-                        </div>
-                        <div className="flex items-center text-gray-600">
-                          <MapPin className="w-4 h-4 mr-1" />
-                          <span className="text-sm">{property.location}</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="text-center text-gray-500 py-8">
-                        <MapPin className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                        <p>Bu ilan için konum bilgisi bulunmamaktadır.</p>
-                      </div>
-                    )}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
             </div>
-          </div>
 
-          {/* Alt Bölüm - Benzer İlanlar */}
-          <div className="mt-12">
-            <div>
-
-              {/* Benzer İlanlar */}
-              {similarProperties.length > 0 && (
+            {/* Açıklama - Galeri Altında Tam Genişlik */}
+            <div className="mt-8 col-span-full">
+              {property.description && (
                 <Card className="bg-white">
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-4">Yakın Çevredeki İlanlar</h3>
-                    <div className="space-y-3">
-                      {similarProperties.map((similar) => (
-                        <div 
-                          key={similar.id}
-                          onClick={() => setLocation(`/property/${similar.id}`)}
-                          className="flex gap-3 p-3 border border-gray-200 rounded-lg hover:border-mvm-yellow cursor-pointer transition-colors"
-                        >
-                          <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                            {similar.images?.[0] || similar.imageUrl ? (
-                              <img 
-                                src={similar.images?.[0] || similar.imageUrl || ''} 
-                                alt={similar.title}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center">
-                                <Camera className="w-6 h-6 text-gray-400" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-sm text-gray-900 truncate">{similar.title}</h4>
-                            <p className="text-xs text-gray-600 truncate">{similar.location}</p>
-                            <p className="text-sm font-semibold text-mvm-yellow mt-1">
-                              {similar.price.toLocaleString('tr-TR')} ₺
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
+                    <div 
+                      className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
+                      dangerouslySetInnerHTML={{ __html: property.description }}
+                    />
                   </CardContent>
                 </Card>
               )}
@@ -710,7 +540,7 @@ export default function PropertyDetail() {
             {currentImage ? (
               <img 
                 src={currentImage} 
-                alt={property.title}
+                alt={property?.title || ''}
                 className="w-full h-full object-contain"
               />
             ) : (
