@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star, Smartphone } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star, Smartphone, ArrowLeft } from "lucide-react";
 import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
@@ -638,6 +638,17 @@ export default function Admin() {
     toast({ title: "Çıkış yapıldı" });
   };
 
+  const handleGoHome = () => {
+    // Logout işlemi yap ve ana sayfaya yönlendir
+    localStorage.removeItem('adminToken');
+    setIsLoggedIn(false);
+    setTabVerified(false);
+    setLoginForm({ username: "", password: "" });
+    toast({ title: "Ana sayfaya yönlendiriliyorsunuz" });
+    // Ana sayfaya yönlendir
+    window.location.href = "/";
+  };
+
   const handleConsultantImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -736,13 +747,23 @@ export default function Admin() {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
             <p className="text-gray-600">MVM Gayrimenkul yönetim paneli</p>
           </div>
-          <Button 
-            onClick={handleLogout}
-            variant="outline"
-            className="text-red-600 border-red-600 hover:bg-red-50"
-          >
-            Çıkış Yap
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={handleGoHome}
+              variant="outline"
+              className="text-mvm-yellow border-mvm-yellow hover:bg-yellow-50 flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Ana Sayfa
+            </Button>
+            <Button 
+              onClick={handleLogout}
+              variant="outline"
+              className="text-red-600 border-red-600 hover:bg-red-50"
+            >
+              Çıkış Yap
+            </Button>
+          </div>
         </div>
 
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
