@@ -544,7 +544,7 @@ export default function PropertyDetail() {
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Bina Yaşı:</span>
                               <span className="font-medium text-gray-900">
-                                {property.buildingAge === 0
+                                {Number(property.buildingAge) === 0
                                   ? "0-1"
                                   : property.buildingAge}
                               </span>
@@ -839,72 +839,83 @@ export default function PropertyDetail() {
 
               {/* MVM Premium Reklam Bannerı - Sadece desktop scroll yapılmadığında görünür */}
               {!(isScrolled && window.innerWidth >= 1024) && (
-                <div className="w-full h-44 sm:h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-r from-black via-gray-900 to-black">
-                  {/* Animasyonlu arka plan */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/20 to-amber-400/20 animate-pulse"></div>
-
-                  {/* Geometrik desenler */}
-                  <div className="absolute inset-0 opacity-20">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-mvm-yellow to-transparent"></div>
-                    <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-mvm-yellow to-transparent"></div>
-                    <div
-                      className="absolute top-4 right-4 w-12 h-12 border border-mvm-yellow rounded-full animate-spin"
-                      style={{ animationDuration: "8s" }}
-                    ></div>
-                    <div className="absolute bottom-4 left-4 w-8 h-8 border border-mvm-yellow/50 rounded-full animate-bounce"></div>
+                <div className="w-full h-44 sm:h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300">
+                  {/* Logo Arka Plan */}
+                  <div className="absolute inset-0 flex items-center justify-center opacity-5">
+                    <div className="text-gray-800 text-6xl sm:text-8xl font-black tracking-wider transform rotate-12">
+                      MVM
+                    </div>
                   </div>
 
                   {/* Ana içerik */}
-                  <div className="relative h-full flex flex-col justify-center items-center text-center p-3 sm:p-6">
+                  <div className="relative h-full flex flex-col justify-center items-center text-center p-3 sm:p-6 bg-black/5">
                     {/* MVM Logo ve Başlık */}
-                    <div className="mb-3 sm:mb-4">
+                    <div className="mb-2 sm:mb-3">
                       <div className="inline-flex items-center bg-mvm-yellow text-black px-3 sm:px-6 py-1.5 sm:py-2 rounded-full font-black text-sm sm:text-xl tracking-wider shadow-lg">
                         🏠 MVM GAYRİMENKUL
                       </div>
                     </div>
 
-                    {/* Ana Slogan */}
-                    <div className="text-center mb-3 sm:mb-4">
-                      <h2 className="text-white font-bold text-sm sm:text-lg mb-1 sm:mb-2 leading-tight">
-                        KONYA'NIN <span className="text-mvm-yellow">LİDER</span>{" "}
-                        GAYRİMENKUL FİRMASI
-                      </h2>
-                      <p className="text-gray-300 text-xs sm:text-sm">
-                        20+ yıllık deneyim • 1000+ memnun müşteri • 7/24 hizmet
-                      </p>
-                    </div>
-
-                    {/* Öne Çıkan Özellikler */}
-                    <div className="flex justify-center space-x-2 sm:space-x-4 mb-3 sm:mb-4 text-xs text-white">
-                      <div className="flex items-center bg-mvm-yellow/20 px-2 sm:px-3 py-1 rounded-full">
-                        <span className="text-mvm-yellow mr-1">★</span>
-                        <span>En İyi Fiyat</span>
+                    {/* Emlak Sloganları Grid */}
+                    <div className="w-full max-w-4xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 sm:gap-2 mb-3 sm:mb-4">
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">✨ Hayalinizin Evi</span>
                       </div>
-                      <div className="flex items-center bg-mvm-yellow/20 px-2 sm:px-3 py-1 rounded-full">
-                        <span className="text-mvm-yellow mr-1">⚡</span>
-                        <span>Hızlı Satış</span>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🏡 Güvenli Yatırım</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">⭐ En İyi Fiyat</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🚀 Hızlı Satış</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">💎 Kaliteli Hizmet</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🏆 20+ Yıl Deneyim</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🤝 Güvenilir Danışman</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">📍 Konya'da Lider</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">💰 Uygun Kredi</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🏠 Geniş Portföy</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">⚡ 7/24 Destek</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🎯 Hedef Odaklı</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">📞 Ücretsiz Danışma</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🎪 Müşteri Memnuniyeti</span>
+                      </div>
+                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
+                        <span className="text-xs font-medium text-gray-800">🔑 Anahtarı Teslim</span>
                       </div>
                     </div>
 
                     {/* CTA Butonu */}
                     <button
                       onClick={() => setLocation("/properties")}
-                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-4 sm:px-8 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide"
+                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-4 sm:px-8 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide shadow-lg"
                     >
-                      🚀 TÜM İLANLARI KEŞFET
+                      🏠 TÜM İLANLARI KEŞFET
                     </button>
-
-                    {/* Alt slogan */}
-                    <p className="text-gray-400 text-xs mt-2 italic">
-                      "Hayalinizdeki ev bir tık uzağınızda"
-                    </p>
                   </div>
 
-                  {/* Geçişli parlama efekti */}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent transform -skew-x-12 translate-x-full animate-pulse opacity-50"
-                    style={{ animation: "shine 3s infinite" }}
-                  ></div>
+                  {/* Gölge Efekti */}
+                  <div className="absolute inset-0 shadow-inner pointer-events-none"></div>
                 </div>
               )}
             </div>
