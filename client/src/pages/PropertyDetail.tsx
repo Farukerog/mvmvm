@@ -410,32 +410,32 @@ export default function PropertyDetail() {
                     </TabsList>
                     
                     <TabsContent value="details" className="px-4 pb-4 mt-0">
-                      <div className="space-y-3 mb-6">
-                        <h3 className="text-base font-semibold text-gray-900 border-b border-gray-200 pb-2">İlan Özellikleri</h3>
+                      <div className="space-y-2 mb-4">
+                        <h3 className="text-sm font-semibold text-gray-900 border-b border-gray-200 pb-1.5 mb-3">İlan Özellikleri</h3>
                         
-                        {/* Temel Bilgiler */}
-                        <div className="space-y-2">
+                        {/* Temel Bilgiler - Daha kompakt */}
+                        <div className="space-y-1.5 text-xs">
                       {property.roomConfiguration && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Oda Sayısı:</span>
-                          <span className="font-medium">{property.roomConfiguration}</span>
+                          <span className="font-medium text-gray-900">{property.roomConfiguration}</span>
                         </div>
                       )}
                       {property.netArea && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">m² (Net):</span>
-                          <span className="font-medium">{property.netArea}</span>
+                          <span className="font-medium text-gray-900">{property.netArea}</span>
                         </div>
                       )}
                       {property.brutArea && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">m² (Brüt):</span>
-                          <span className="font-medium">{property.brutArea}</span>
+                          <span className="font-medium text-gray-900">{property.brutArea}</span>
                         </div>
                       )}
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between py-0.5">
                         <span className="text-gray-600">Emlak Tipi:</span>
-                        <span className="font-medium">
+                        <span className="font-medium text-gray-900">
                           {property.propertyType === 'apartment' ? 'Daire' :
                            property.propertyType === 'house' ? 'Ev' :
                            property.propertyType === 'office' ? 'Ofis' :
@@ -445,51 +445,51 @@ export default function PropertyDetail() {
                         </span>
                       </div>
                       {property.bathrooms && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Banyo Sayısı:</span>
-                          <span className="font-medium">{property.bathrooms}</span>
+                          <span className="font-medium text-gray-900">{property.bathrooms}</span>
                         </div>
                       )}
                       {property.buildingAge !== null && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Bina Yaşı:</span>
-                          <span className="font-medium">{property.buildingAge === 0 ? 'Sıfır' : property.buildingAge}</span>
+                          <span className="font-medium text-gray-900">{property.buildingAge === 0 ? '0-1' : property.buildingAge}</span>
                         </div>
                       )}
                       {property.floor !== null && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Bulunduğu Kat:</span>
-                          <span className="font-medium">{property.floor}</span>
+                          <span className="font-medium text-gray-900">{property.floor}</span>
                         </div>
                       )}
                       {property.totalFloors && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Kat Sayısı:</span>
-                          <span className="font-medium">{property.totalFloors}</span>
+                          <span className="font-medium text-gray-900">{property.totalFloors}</span>
                         </div>
                       )}
                       {property.heating && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Isıtma:</span>
-                          <span className="font-medium">{property.heating}</span>
+                          <span className="font-medium text-gray-900">kombi</span>
                         </div>
                       )}
                       {property.balcony && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Balkon:</span>
-                          <span className="font-medium">{property.balcony}</span>
+                          <span className="font-medium text-gray-900">var</span>
                         </div>
                       )}
                       {property.elevator && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Asansör:</span>
-                          <span className="font-medium">{property.elevator}</span>
+                          <span className="font-medium text-gray-900">var</span>
                         </div>
                       )}
                       {property.parking && (
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between py-0.5">
                           <span className="text-gray-600">Otopark:</span>
-                          <span className="font-medium">{property.parking}</span>
+                          <span className="font-medium text-gray-900">var</span>
                         </div>
                       )}
                         </div>

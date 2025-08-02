@@ -122,7 +122,7 @@ export default function Contact() {
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 bg-center bg-cover" />
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <h1 className="text-3xl md:text-4xl font-extrabold mb-4 text-gray-300 leading-relaxed">
-            Aradığınız emlak talebinizi gönderin, emlakçılar sizinle iletişime geçsin
+            Aradığınız emlak talebinizi gönderin, danışmanlarımız sizinle iletişime geçsin
           </h1>
         </div>
       </section>
