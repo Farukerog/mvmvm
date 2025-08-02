@@ -622,25 +622,64 @@ export default function PropertyDetail() {
                 </Card>
               </div>
               
-              {/* Harita - Sadece scroll yapılmadığında görünür */}
+              {/* MVM Reklam Bannerı - Sadece scroll yapılmadığında görünür */}
               {!isScrolled && (
-                <Card className="bg-white shadow-md">
-                  <CardContent className="p-3">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Konum ve Çevre</h4>
-                    <div className="h-56 rounded-lg overflow-hidden bg-gray-100 border">
-                      {property.latitude && property.longitude ? (
-                        <div className="h-full w-full" id={`property-map-${property.id}`}></div>
-                      ) : (
-                        <div className="h-full flex items-center justify-center text-gray-500 text-sm">
-                          <MapPin className="w-6 h-6 mr-2" />
-                          Konum bilgisi mevcut değil
+                <Card className="bg-gradient-to-br from-mvm-yellow via-yellow-300 to-amber-400 shadow-lg border-0 overflow-hidden relative">
+                  <CardContent className="p-0 relative h-56">
+                    {/* Arka plan deseni */}
+                    <div className="absolute inset-0 opacity-10">
+                      <div className="absolute top-4 left-4 w-16 h-16 border-2 border-black rounded-full"></div>
+                      <div className="absolute top-8 right-8 w-12 h-12 border-2 border-black rounded-full"></div>
+                      <div className="absolute bottom-6 left-8 w-8 h-8 border-2 border-black rounded-full"></div>
+                      <div className="absolute bottom-4 right-4 w-20 h-20 border-2 border-black rounded-full"></div>
+                    </div>
+                    
+                    {/* Ana içerik */}
+                    <div className="relative h-full flex flex-col justify-center items-center text-center p-4">
+                      {/* MVM Logo */}
+                      <div className="mb-3">
+                        <div className="bg-black text-mvm-yellow px-4 py-2 rounded-lg font-bold text-lg tracking-wider">
+                          MVM
                         </div>
-                      )}
+                        <div className="text-black text-xs font-medium mt-1">GAYRİMENKUL</div>
+                      </div>
+                      
+                      {/* Ana mesaj */}
+                      <h3 className="text-black font-bold text-base mb-2 leading-tight">
+                        Bizi Tercih Edin!
+                      </h3>
+                      <p className="text-black text-xs mb-3 leading-relaxed">
+                        Konya'nın en güvenilir<br/>
+                        gayrimenkul danışmanları
+                      </p>
+                      
+                      {/* Özellikler */}
+                      <div className="grid grid-cols-2 gap-2 w-full text-xs text-black mb-3">
+                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
+                          <span>✓ Profesyonel</span>
+                        </div>
+                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
+                          <span>✓ Güvenilir</span>
+                        </div>
+                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
+                          <span>✓ Hızlı</span>
+                        </div>
+                        <div className="flex items-center justify-center bg-black/10 rounded-md py-1">
+                          <span>✓ Uzman</span>
+                        </div>
+                      </div>
+                      
+                      {/* İletişim butonu */}
+                      <button 
+                        onClick={() => setLocation('/properties')}
+                        className="bg-black text-mvm-yellow px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800 transition-colors w-full"
+                      >
+                        🏠 Tüm İlanları Gör
+                      </button>
                     </div>
-                    <div className="mt-2 text-xs text-gray-600 flex items-start">
-                      <MapPin className="w-3 h-3 mr-1 mt-0.5 flex-shrink-0" />
-                      <span className="break-words">{property.location}</span>
-                    </div>
+                    
+                    {/* Geçişli animasyon efekti */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-pulse opacity-30"></div>
                   </CardContent>
                 </Card>
               )}
