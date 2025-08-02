@@ -1,12 +1,12 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Instagram, Linkedin, Facebook } from "lucide-react";
+import { Instagram, Linkedin, Facebook, ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import mvmLogo from "@assets/mvmlogosiyah_1753957388539.png";
 
 export default function Header() {
   const { isAuthenticated, user } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
   const scrollToContact = () => {
     const contactSection = document.getElementById('contact-section');
@@ -54,10 +54,21 @@ export default function Header() {
       <nav className="mvm-yellow yellow-header">
         <div className="max-w-7xl mx-auto px-4 h-full">
           <div className="flex items-center justify-between h-full">
-            <div className="flex items-center">
+            <div className="flex items-center space-x-4">
               <a href="/">
                 <img src={mvmLogo} alt="MVM Logo" className="h-10 ml-8 cursor-pointer hover:opacity-80 transition-opacity" />
               </a>
+              
+              {/* İlanlara Dön Butonu - Sadece property detail sayfasında görünür */}
+              {location?.startsWith('/property/') && (
+                <button
+                  onClick={() => setLocation('/properties')}
+                  className="flex items-center space-x-2 px-3 py-1.5 text-black hover:text-gray-700 transition-colors text-sm font-medium"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>İlanlara Dön</span>
+                </button>
+              )}
             </div>
             
             <div className="flex items-center space-x-8">

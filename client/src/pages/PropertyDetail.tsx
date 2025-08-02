@@ -149,16 +149,13 @@ export default function PropertyDetail() {
       
       <main className="pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-4">
-          {/* Geri Dön Butonu */}
+          {/* İlan Başlığı */}
           <div className="mb-6">
-            <Button 
-              onClick={() => setLocation("/properties")} 
-              className="bg-mvm-yellow text-black hover:bg-yellow-500 font-semibold border-0 shadow-lg"
-              style={{ backgroundColor: '#ead825', color: '#000000' }}
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              İlanlara Dön
-            </Button>
+            <h1 className="text-3xl font-bold text-white mb-2">{property.title}</h1>
+            <div className="flex items-center text-white/90">
+              <MapPin className="w-5 h-5 mr-2" />
+              <span className="text-lg">{property.location}</span>
+            </div>
           </div>
 
           {/* Layout - Fotoğraftaki gibi: Sol ana foto+galeri, Orta ilan bilgileri, Sağ danışman */}
@@ -216,10 +213,10 @@ export default function PropertyDetail() {
                 )}
               </div>
 
-              {/* Küçük Fotoğraf Galerisi */}
+              {/* Küçük Fotoğraf Galerisi - 2-3 Sıra */}
               {images.length > 1 && (
-                <div className="grid grid-cols-8 gap-2">
-                  {images.slice(0, 8).map((image, index) => (
+                <div className="grid grid-cols-6 gap-3">
+                  {images.map((image, index) => (
                     <div
                       key={index}
                       className={`aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
@@ -244,13 +241,8 @@ export default function PropertyDetail() {
             <div className="flex-1 max-w-sm">
               <Card className="bg-white">
                 <CardContent className="p-4">
-                  <h1 className="text-lg font-bold text-gray-900 mb-2 leading-tight">{property.title}</h1>
                   <div className="text-xl font-bold text-blue-600 mb-3">
                     {property.price.toLocaleString('tr-TR')} ₺
-                  </div>
-                  <div className="flex items-center text-gray-600 mb-4">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{property.location}</span>
                   </div>
                   
                   <Badge variant="secondary" className="mb-4">
@@ -297,10 +289,10 @@ export default function PropertyDetail() {
                           <span className="font-medium">{property.buildingAge === 0 ? 'Sıfır' : property.buildingAge}</span>
                         </div>
                       )}
-                      {property.floorLevel !== null && (
+                      {property.floor !== null && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Bulunduğu Kat:</span>
-                          <span className="font-medium">{property.floorLevel}</span>
+                          <span className="font-medium">{property.floor}</span>
                         </div>
                       )}
                       {property.totalFloors && (
@@ -309,52 +301,40 @@ export default function PropertyDetail() {
                           <span className="font-medium">{property.totalFloors}</span>
                         </div>
                       )}
-                      {property.heatingType && (
+                      {property.heating && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Isıtma:</span>
-                          <span className="font-medium">{property.heatingType}</span>
+                          <span className="font-medium">{property.heating}</span>
                         </div>
                       )}
-                      {property.hasBalcony !== null && (
+                      {property.balcony && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Balkon:</span>
-                          <span className="font-medium">{property.hasBalcony ? 'Var' : 'Yok'}</span>
+                          <span className="font-medium">{property.balcony}</span>
                         </div>
                       )}
-                      {property.hasElevator !== null && (
+                      {property.elevator && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Asansör:</span>
-                          <span className="font-medium">{property.hasElevator ? 'Var' : 'Yok'}</span>
+                          <span className="font-medium">{property.elevator}</span>
                         </div>
                       )}
-                      {property.hasParking !== null && (
+                      {property.parking && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Otopark:</span>
-                          <span className="font-medium">{property.hasParking ? 'Var' : 'Yok'}</span>
+                          <span className="font-medium">{property.parking}</span>
                         </div>
                       )}
-                      {property.furnishingStatus && (
+                      {property.furnishing && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Eşyalı:</span>
-                          <span className="font-medium">{property.furnishingStatus}</span>
+                          <span className="font-medium">{property.furnishing}</span>
                         </div>
                       )}
-                      {property.usageStatus && (
+                      {property.deedStatus && (
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Kullanım Durumu:</span>
-                          <span className="font-medium">{property.usageStatus}</span>
-                        </div>
-                      )}
-                      {property.siteName && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Site İçerisinde:</span>
-                          <span className="font-medium">{property.siteName ? 'Evet' : 'Hayır'}</span>
-                        </div>
-                      )}
-                      {property.deed && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Aidat (TL):</span>
-                          <span className="font-medium">{property.deed}</span>
+                          <span className="text-gray-600">Tapu Durumu:</span>
+                          <span className="font-medium">{property.deedStatus}</span>
                         </div>
                       )}
                     </div>
