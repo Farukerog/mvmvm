@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Header from "@/components/Header";
 import LeafletPropertyMap from "@/components/LeafletPropertyMap";
 import type { Property, Consultant } from "@shared/schema";
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -42,6 +44,50 @@ export default function PropertyDetail() {
   const { data: allProperties = [] } = useQuery<Property[]>({
     queryKey: ["/api/properties"],
   });
+
+  // Property map effect
+  useEffect(() => {
+    if (!property?.latitude || !property?.longitude) return;
+    
+    const mapId = `property-map-${property.id}`;
+    const mapElement = document.getElementById(mapId);
+    if (!mapElement) return;
+    
+    // Clear existing map
+    mapElement.innerHTML = '';
+    
+    // Create map
+    const map = L.map(mapElement).setView([parseFloat(property.latitude), parseFloat(property.longitude)], 16);
+    
+    // Add tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Create custom icon
+    const propertyIcon = L.divIcon({
+      html: `<div style="background-color: #FFD700; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">🏠</div>`,
+      className: 'custom-div-icon',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
+    });
+    
+    // Add marker
+    L.marker([parseFloat(property.latitude), parseFloat(property.longitude)], { icon: propertyIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div style="text-align: center; min-width: 150px;">
+          <strong>${property.title}</strong><br/>
+          <span style="color: #2563eb; font-weight: bold;">${property.price.toLocaleString('tr-TR')} ₺</span><br/>
+          <small style="color: #666;">${property.location}</small>
+        </div>
+      `);
+    
+    // Cleanup function
+    return () => {
+      map.remove();
+    };
+  }, [property]);
 
   // Otomatik ana fotoğraf kaydırma
   useEffect(() => {
@@ -339,16 +385,10 @@ export default function PropertyDetail() {
                           <span className="font-medium">{property.parking}</span>
                         </div>
                       )}
-                      {property.furnishing && (
+                      {property.furnished && (
                         <div className="flex justify-between text-sm">
                           <span className="text-gray-600">Eşyalı:</span>
-                          <span className="font-medium">{property.furnishing}</span>
-                        </div>
-                      )}
-                      {property.deedStatus && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Tapu Durumu:</span>
-                          <span className="font-medium">{property.deedStatus}</span>
+                          <span className="font-medium">{property.furnished ? 'Evet' : 'Hayır'}</span>
                         </div>
                       )}
                     </div>
@@ -360,8 +400,8 @@ export default function PropertyDetail() {
             {/* Sağ - Danışman Kartı ve Harita */}
             <div className="w-[220px] flex-shrink-0 space-y-4">
               {/* Danışman Kartı */}
-              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-16 right-4 z-40 w-[220px]' : 'relative'}`}>
-                <Card className={`bg-white shadow-md ${isScrolled ? 'border border-gray-200' : ''}`}>
+              <div className={`transition-all duration-300 ${isScrolled ? 'fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg' : 'relative'}`}>
+                <Card className={`bg-white ${isScrolled ? 'shadow-2xl border border-gray-300 rounded-lg backdrop-blur-sm bg-white/95' : 'shadow-md'}`}>
                   <CardContent className={`p-3 ${isScrolled ? 'p-2' : ''}`}>
                     {consultant ? (
                       <div className={`transition-all duration-300 ${isScrolled ? 'space-y-2' : 'space-y-3'}`}>
@@ -512,15 +552,10 @@ export default function PropertyDetail() {
               {!isScrolled && (
                 <Card className="bg-white shadow-md">
                   <CardContent className="p-3">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Konum</h4>
-                    <div className="h-48 rounded-lg overflow-hidden bg-gray-100">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Konum ve Çevre</h4>
+                    <div className="h-56 rounded-lg overflow-hidden bg-gray-100 border">
                       {property.latitude && property.longitude ? (
-                        <LeafletPropertyMap
-                          properties={[property]}
-                          center={[parseFloat(property.latitude), parseFloat(property.longitude)]}
-                          zoom={15}
-                          className="h-full w-full"
-                        />
+                        <div className="h-full w-full" id={`property-map-${property.id}`}></div>
                       ) : (
                         <div className="h-full flex items-center justify-center text-gray-500 text-sm">
                           <MapPin className="w-6 h-6 mr-2" />
