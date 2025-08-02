@@ -72,9 +72,9 @@ export default function PropertyListings() {
 
   if (isLoading) {
     return (
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="mvm-yellow-text text-3xl font-bold text-center mb-12">İLANLARIMIZ</h2>
+      <section className="py-8 sm:py-16">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4">
+          <h2 className="mvm-yellow-text text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12">İLANLARIMIZ</h2>
           
           <div className="flex items-center justify-center py-16">
             <div className="text-center">
@@ -88,9 +88,9 @@ export default function PropertyListings() {
   }
 
   return (
-    <section className="py-16">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="mvm-yellow-text text-3xl font-bold text-center mb-12">İLANLARIMIZ</h2>
+    <section className="py-8 sm:py-16">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4">
+        <h2 className="mvm-yellow-text text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12">İLANLARIMIZ</h2>
         
         {activeProperties.length === 0 ? (
           <div className="text-center text-gray-400 py-12">
@@ -101,13 +101,13 @@ export default function PropertyListings() {
           <>
             {/* Öne Çıkan İlanlar */}
             {featuredProperties.length > 0 && (
-              <div className="mb-16">
-                <div className="flex items-center justify-center mb-8">
-                  <Star className="text-yellow-500 mr-2 h-6 w-6 fill-current" />
-                  <h3 className="mvm-yellow-text text-2xl font-bold">ÖNE ÇIKAN İLANLAR</h3>
-                  <Star className="text-yellow-500 ml-2 h-6 w-6 fill-current" />
+              <div className="mb-12 sm:mb-16">
+                <div className="flex items-center justify-center mb-6 sm:mb-8">
+                  <Star className="text-yellow-500 mr-1 sm:mr-2 h-5 w-5 sm:h-6 sm:w-6 fill-current" />
+                  <h3 className="mvm-yellow-text text-lg sm:text-2xl font-bold">ÖNE ÇIKAN İLANLAR</h3>
+                  <Star className="text-yellow-500 ml-1 sm:ml-2 h-5 w-5 sm:h-6 sm:w-6 fill-current" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
                   {featuredProperties.map((property) => {
                     const images = getPropertyImages(property);
                     const consultant = property.consultantId ? getConsultant(property.consultantId) : null;
@@ -119,17 +119,18 @@ export default function PropertyListings() {
                         onClick={() => setLocation(`/property/${property.id}`)}
                       >
                         {/* Öne Çıkan Badge */}
-                        <div className="absolute top-3 left-3 z-10 bg-yellow-400 text-black px-3 py-1 rounded-full text-sm font-bold flex items-center">
-                          <Star className="w-4 h-4 mr-1 fill-current" />
-                          ÖNE ÇIKAN
+                        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 z-10 bg-yellow-400 text-black px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold flex items-center">
+                          <Star className="w-3 h-3 sm:w-4 sm:h-4 mr-1 fill-current" />
+                          <span className="hidden sm:inline">ÖNE ÇIKAN</span>
+                          <span className="sm:hidden">ÖNE ÇIK.</span>
                         </div>
                         
                         {/* Property Image */}
-                        <div className="relative h-48">
+                        <div className="relative h-40 sm:h-48">
                           <img 
                             src={getCurrentCardImage(property.id, images) || "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250"}
                             alt={property.title} 
-                            className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-40 sm:h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           
                           {/* Image Navigation */}
@@ -137,15 +138,15 @@ export default function PropertyListings() {
                             <>
                               <button
                                 onClick={(e) => prevCardImage(property.id, images, e)}
-                                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 text-white p-1 rounded-full hover:bg-opacity-90 transition-all"
+                                className="absolute left-1 sm:left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 text-white p-1 rounded-full hover:bg-opacity-90 transition-all"
                               >
-                                <ChevronLeft className="w-4 h-4" />
+                                <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
                               </button>
                               <button
                                 onClick={(e) => nextCardImage(property.id, images, e)}
-                                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 text-white p-1 rounded-full hover:bg-opacity-90 transition-all"
+                                className="absolute right-1 sm:right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 text-white p-1 rounded-full hover:bg-opacity-90 transition-all"
                               >
-                                <ChevronRight className="w-4 h-4" />
+                                <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
                               </button>
                             </>
                           )}
@@ -168,43 +169,43 @@ export default function PropertyListings() {
                         </div>
                         
                         {/* Property Details */}
-                        <div className="p-4">
-                          <h3 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-mvm-yellow transition-colors">
+                        <div className="p-3 sm:p-4">
+                          <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-2 group-hover:text-mvm-yellow transition-colors line-clamp-2">
                             {property.title}
                           </h3>
                           
-                          <div className="flex items-center text-gray-600 mb-3">
-                            <MapPin className="w-4 h-4 mr-1" />
-                            <span className="text-sm">{property.location}</span>
+                          <div className="flex items-center text-gray-600 mb-2 sm:mb-3">
+                            <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" />
+                            <span className="text-xs sm:text-sm truncate">{property.location}</span>
                           </div>
                           
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="text-2xl font-bold text-mvm-yellow">
+                          <div className="flex items-center justify-between mb-2 sm:mb-3">
+                            <span className="text-lg sm:text-2xl font-bold text-mvm-yellow">
                               ₺ {property.price.toLocaleString('tr-TR')}
                             </span>
-                            <span className="bg-mvm-yellow text-black px-2 py-1 rounded text-sm font-medium">
+                            <span className="bg-mvm-yellow text-black px-2 py-1 rounded text-xs sm:text-sm font-medium">
                               {property.listingType || 'Satılık'}
                             </span>
                           </div>
                           
                           {/* Property Features */}
-                          <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                          <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm text-gray-600 mb-2 sm:mb-3">
                             {property.roomConfiguration && (
                               <div className="flex items-center">
-                                <Bed className="w-4 h-4 mr-1" />
-                                <span>{property.roomConfiguration}</span>
+                                <Bed className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                                <span className="text-xs sm:text-sm">{property.roomConfiguration}</span>
                               </div>
                             )}
                             {property.bathrooms && (
                               <div className="flex items-center">
-                                <Bath className="w-4 h-4 mr-1" />
-                                <span>{property.bathrooms}</span>
+                                <Bath className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                                <span className="text-xs sm:text-sm">{property.bathrooms}</span>
                               </div>
                             )}
                             {property.brutArea && (
                               <div className="flex items-center">
-                                <Square className="w-4 h-4 mr-1" />
-                                <span>{property.brutArea} m²</span>
+                                <Square className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                                <span className="text-xs sm:text-sm">{property.brutArea} m²</span>
                               </div>
                             )}
                           </div>

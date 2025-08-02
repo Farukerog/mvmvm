@@ -344,27 +344,27 @@ export default function PropertyDetail() {
     >
       <Header />
 
-      <main className="pt-24 pb-12">
-        <div className="max-w-6xl mx-auto px-4">
+      <main className="pt-20 sm:pt-24 pb-8 sm:pb-12">
+        <div className="max-w-6xl mx-auto px-2 sm:px-4">
           {/* İlan Başlığı */}
-          <div className="mb-6">
-            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2 leading-tight break-words">
+          <div className="mb-4 sm:mb-6">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 leading-tight break-words">
               {property.title}
             </h1>
             <div className="flex items-start text-white/80">
-              <MapPin className="w-4 h-4 mr-2 mt-1 flex-shrink-0" />
-              <span className="text-base break-words">{property.location}</span>
+              <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-2 mt-1 flex-shrink-0" />
+              <span className="text-sm sm:text-base break-words">{property.location}</span>
             </div>
           </div>
 
-          {/* Layout - Fotoğraftaki gibi: Sol ana foto+galeri, Orta ilan bilgileri, Sağ danışman */}
-          <div className="flex gap-6 items-stretch">
+          {/* Layout - Mobile: Stack vertically, Desktop: Side by side */}
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch">
             {/* Sol - Ana Fotoğraf ve Galeri */}
-            <div className="w-[465px] flex-shrink-0">
+            <div className="w-full lg:w-[465px] flex-shrink-0">
               {/* Ana Fotoğraf */}
-              <div className="relative mb-4">
+              <div className="relative mb-3 sm:mb-4">
                 <div
-                  className="w-full h-[350px] bg-gray-200 rounded-lg overflow-hidden cursor-pointer"
+                  className="w-full h-[250px] sm:h-[300px] lg:h-[350px] bg-gray-200 rounded-lg overflow-hidden cursor-pointer"
                   onClick={() => setShowImageModal(true)}
                 >
                   {currentImage ? (
@@ -382,7 +382,7 @@ export default function PropertyDetail() {
 
                 {/* Fotoğraf Sayısı */}
                 {images.length > 0 && (
-                  <div className="absolute top-4 right-4 bg-black/70 text-white px-2 py-1 rounded text-sm">
+                  <div className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-black/70 text-white px-2 py-1 rounded text-xs sm:text-sm">
                     📷 {images.length}
                   </div>
                 )}
@@ -397,9 +397,9 @@ export default function PropertyDetail() {
                           prev > 0 ? prev - 1 : images.length - 1,
                         );
                       }}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70"
+                      className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 sm:p-2 rounded-full hover:bg-black/70"
                     >
-                      <ArrowLeft className="w-5 h-5" />
+                      <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                     <button
                       onClick={(e) => {
@@ -408,9 +408,9 @@ export default function PropertyDetail() {
                           prev < images.length - 1 ? prev + 1 : 0,
                         );
                       }}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70"
+                      className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 sm:p-2 rounded-full hover:bg-black/70"
                     >
-                      <ArrowLeft className="w-5 h-5 rotate-180" />
+                      <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 rotate-180" />
                     </button>
                   </>
                 )}
@@ -418,7 +418,7 @@ export default function PropertyDetail() {
 
               {/* Küçük Fotoğraf Galerisi - 2 Sıra */}
               {images.length > 1 && (
-                <div className="grid grid-cols-6 gap-3">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-3">
                   {images.slice(0, 12).map((image, index) => (
                     <div
                       key={index}
@@ -441,10 +441,10 @@ export default function PropertyDetail() {
             </div>
 
             {/* Orta - İlan Bilgileri ve Harita */}
-            <div className="flex-1 flex flex-col h-full">
+            <div className="flex-1 flex flex-col h-full mt-4 lg:mt-0">
               <Card className="bg-white flex-grow">
                 <CardContent className="p-0">
-                  <div className="text-lg font-bold text-blue-600 px-3 pt-3 pb-1">
+                  <div className="text-base sm:text-lg font-bold text-blue-600 px-3 pt-3 pb-1">
                     {property.price.toLocaleString("tr-TR")} ₺
                   </div>
 
@@ -475,21 +475,21 @@ export default function PropertyDetail() {
                     className="w-full"
                   >
                     <TabsList
-                      className="grid w-full grid-cols-2 mx-3 mb-2 h-8"
-                      style={{ width: "calc(100% - 1.5rem)" }}
+                      className="grid w-full grid-cols-2 mx-2 sm:mx-3 mb-2 h-8"
+                      style={{ width: "calc(100% - 1rem)" }}
                     >
                       <TabsTrigger value="details" className="text-xs">İlan Detayları</TabsTrigger>
                       <TabsTrigger value="map" className="text-xs">Konum & Çevre</TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="details" className="px-3 pb-3 mt-0">
+                    <TabsContent value="details" className="px-2 sm:px-3 pb-3 mt-0">
                       <div className="space-y-1 mb-2">
-                        <h3 className="text-xs font-semibold text-gray-900 border-b border-gray-200 pb-1 mb-2">
+                        <h3 className="text-xs sm:text-sm font-semibold text-gray-900 border-b border-gray-200 pb-1 mb-2">
                           İlan Özellikleri
                         </h3>
 
                         {/* Temel Bilgiler - Daha kompakt */}
-                        <div className="space-y-1.5 text-xs">
+                        <div className="space-y-1.5 text-xs sm:text-sm">
                           {property.roomConfiguration && (
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Oda Sayısı:</span>
@@ -604,9 +604,9 @@ export default function PropertyDetail() {
                       </div>
                     </TabsContent>
 
-                    <TabsContent value="map" className="px-3 pb-3 mt-0">
+                    <TabsContent value="map" className="px-2 sm:px-3 pb-3 mt-0">
                       <div
-                        className="h-60 rounded-lg overflow-hidden bg-gray-100 border"
+                        className="h-48 sm:h-60 rounded-lg overflow-hidden bg-gray-100 border"
                         key={`map-container-${property.id}`}
                       >
                         {property.latitude && property.longitude ? (
@@ -632,23 +632,23 @@ export default function PropertyDetail() {
               </Card>
             </div>
 
-            {/* Sağ - Danışman Kartı ve Harita */}
-            <div className="w-[220px] flex-shrink-0 flex flex-col justify-between h-full space-y-4">
+            {/* Sağ - Danışman Kartı */}
+            <div className="w-full lg:w-[220px] flex-shrink-0 flex flex-col justify-between h-full space-y-4 mt-4 lg:mt-0">
               {/* Danışman Kartı */}
               <div
-                className={`transition-all duration-300 ${isScrolled ? "fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg" : "relative"}`}
+                className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg" : "relative"}`}
               >
                 <Card
-                  className={`bg-white ${isScrolled ? "shadow-2xl border border-gray-300 rounded-lg backdrop-blur-sm bg-white/95" : "shadow-md"}`}
+                  className={`bg-white ${isScrolled && window.innerWidth >= 1024 ? "shadow-2xl border border-gray-300 rounded-lg backdrop-blur-sm bg-white/95" : "shadow-md"}`}
                 >
-                  <CardContent className={`p-3 ${isScrolled ? "p-2" : ""}`}>
+                  <CardContent className={`p-3 ${isScrolled && window.innerWidth >= 1024 ? "p-2" : ""}`}>
                     {consultant ? (
                       <div
-                        className={`transition-all duration-300 ${isScrolled ? "space-y-2" : "space-y-3"}`}
+                        className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "space-y-2" : "space-y-3"}`}
                       >
                         {/* Danışman Fotoğrafı */}
                         <div
-                          className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 mx-auto transition-all duration-300 ${isScrolled ? "w-10 h-10" : "w-14 h-14"}`}
+                          className={`rounded-full overflow-hidden bg-gray-100 flex-shrink-0 mx-auto transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "w-10 h-10" : "w-12 h-12 sm:w-14 sm:h-14"}`}
                         >
                           {consultant.imageUrl ? (
                             <img
@@ -659,7 +659,7 @@ export default function PropertyDetail() {
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-mvm-yellow">
                               <span
-                                className={`text-black font-bold transition-all duration-300 ${isScrolled ? "text-xs" : "text-base"}`}
+                                className={`text-black font-bold transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "text-xs" : "text-sm sm:text-base"}`}
                               >
                                 {consultant.name.charAt(0)}
                               </span>
@@ -670,32 +670,32 @@ export default function PropertyDetail() {
                         {/* Danışman Bilgileri */}
                         <div className="text-center">
                           <h4
-                            className={`font-semibold text-gray-900 transition-all duration-300 ${isScrolled ? "text-xs mb-1" : "text-sm mb-1"}`}
+                            className={`font-semibold text-gray-900 transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "text-xs mb-1" : "text-sm mb-1"}`}
                           >
                             {consultant.name}
                           </h4>
                           <p
-                            className={`text-gray-500 transition-all duration-300 ${isScrolled ? "text-xs mb-2" : "text-xs mb-2"}`}
+                            className={`text-gray-500 transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "text-xs mb-2" : "text-xs mb-2"}`}
                           >
                             {consultant.title || "Meram Sorumlusu"}
                           </p>
 
                           {/* İletişim Butonları */}
                           <div
-                            className={`transition-all duration-300 ${isScrolled ? "flex gap-1 justify-center" : "space-y-1"}`}
+                            className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "flex gap-1 justify-center" : "space-y-1"}`}
                           >
                             {consultant.phone && (
                               <a
                                 href={`tel:${consultant.phone}`}
                                 className={`transition-all duration-300 ${
-                                  isScrolled
+                                  isScrolled && window.innerWidth >= 1024
                                     ? "flex items-center justify-center w-8 h-8 rounded-full bg-green-100 hover:bg-green-200"
-                                    : "flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 hover:bg-green-100 text-sm"
+                                    : "flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg bg-green-50 hover:bg-green-100 text-xs sm:text-sm"
                                 }`}
                                 title="Telefon"
                               >
-                                <Phone className="w-4 h-4 text-green-600" />
-                                {!isScrolled && (
+                                <Phone className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
+                                {!(isScrolled && window.innerWidth >= 1024) && (
                                   <span className="text-green-700 font-medium">
                                     Ara
                                   </span>
@@ -707,14 +707,14 @@ export default function PropertyDetail() {
                               <a
                                 href={`mailto:${consultant.email}`}
                                 className={`transition-all duration-300 ${
-                                  isScrolled
+                                  isScrolled && window.innerWidth >= 1024
                                     ? "flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 hover:bg-blue-200"
-                                    : "flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm"
+                                    : "flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-xs sm:text-sm"
                                 }`}
                                 title="E-posta"
                               >
-                                <Mail className="w-4 h-4 text-blue-600" />
-                                {!isScrolled && (
+                                <Mail className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
+                                {!(isScrolled && window.innerWidth >= 1024) && (
                                   <span className="text-blue-700 font-medium">
                                     E-posta
                                   </span>
@@ -728,14 +728,14 @@ export default function PropertyDetail() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={`transition-all duration-300 ${
-                                  isScrolled
+                                  isScrolled && window.innerWidth >= 1024
                                     ? "flex items-center justify-center w-8 h-8 rounded-full bg-green-100 hover:bg-green-200"
-                                    : "flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 hover:bg-green-100 text-sm"
+                                    : "flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg bg-green-50 hover:bg-green-100 text-xs sm:text-sm"
                                 }`}
                                 title="WhatsApp"
                               >
-                                <MessageCircle className="w-4 h-4 text-green-600" />
-                                {!isScrolled && (
+                                <MessageCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
+                                {!(isScrolled && window.innerWidth >= 1024) && (
                                   <span className="text-green-700 font-medium">
                                     WhatsApp
                                   </span>
@@ -837,9 +837,9 @@ export default function PropertyDetail() {
                 </Card>
               </div>
 
-              {/* MVM Premium Reklam Bannerı - Sadece scroll yapılmadığında görünür */}
-              {!isScrolled && (
-                <div className="w-full h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-r from-black via-gray-900 to-black">
+              {/* MVM Premium Reklam Bannerı - Sadece desktop scroll yapılmadığında görünür */}
+              {!(isScrolled && window.innerWidth >= 1024) && (
+                <div className="w-full h-44 sm:h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-r from-black via-gray-900 to-black">
                   {/* Animasyonlu arka plan */}
                   <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/20 to-amber-400/20 animate-pulse"></div>
 
@@ -855,32 +855,32 @@ export default function PropertyDetail() {
                   </div>
 
                   {/* Ana içerik */}
-                  <div className="relative h-full flex flex-col justify-center items-center text-center p-6">
+                  <div className="relative h-full flex flex-col justify-center items-center text-center p-3 sm:p-6">
                     {/* MVM Logo ve Başlık */}
-                    <div className="mb-4">
-                      <div className="inline-flex items-center bg-mvm-yellow text-black px-6 py-2 rounded-full font-black text-xl tracking-wider shadow-lg">
+                    <div className="mb-3 sm:mb-4">
+                      <div className="inline-flex items-center bg-mvm-yellow text-black px-3 sm:px-6 py-1.5 sm:py-2 rounded-full font-black text-sm sm:text-xl tracking-wider shadow-lg">
                         🏠 MVM GAYRİMENKUL
                       </div>
                     </div>
 
                     {/* Ana Slogan */}
-                    <div className="text-center mb-4">
-                      <h2 className="text-white font-bold text-lg mb-2 leading-tight">
+                    <div className="text-center mb-3 sm:mb-4">
+                      <h2 className="text-white font-bold text-sm sm:text-lg mb-1 sm:mb-2 leading-tight">
                         KONYA'NIN <span className="text-mvm-yellow">LİDER</span>{" "}
                         GAYRİMENKUL FİRMASI
                       </h2>
-                      <p className="text-gray-300 text-sm">
+                      <p className="text-gray-300 text-xs sm:text-sm">
                         20+ yıllık deneyim • 1000+ memnun müşteri • 7/24 hizmet
                       </p>
                     </div>
 
                     {/* Öne Çıkan Özellikler */}
-                    <div className="flex justify-center space-x-4 mb-4 text-xs text-white">
-                      <div className="flex items-center bg-mvm-yellow/20 px-3 py-1 rounded-full">
+                    <div className="flex justify-center space-x-2 sm:space-x-4 mb-3 sm:mb-4 text-xs text-white">
+                      <div className="flex items-center bg-mvm-yellow/20 px-2 sm:px-3 py-1 rounded-full">
                         <span className="text-mvm-yellow mr-1">★</span>
                         <span>En İyi Fiyat</span>
                       </div>
-                      <div className="flex items-center bg-mvm-yellow/20 px-3 py-1 rounded-full">
+                      <div className="flex items-center bg-mvm-yellow/20 px-2 sm:px-3 py-1 rounded-full">
                         <span className="text-mvm-yellow mr-1">⚡</span>
                         <span>Hızlı Satış</span>
                       </div>
@@ -889,7 +889,7 @@ export default function PropertyDetail() {
                     {/* CTA Butonu */}
                     <button
                       onClick={() => setLocation("/properties")}
-                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-8 py-3 rounded-full font-bold text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide"
+                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-4 sm:px-8 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide"
                     >
                       🚀 TÜM İLANLARI KEŞFET
                     </button>
@@ -911,15 +911,15 @@ export default function PropertyDetail() {
           </div>
 
           {/* Alt Kısım - Açıklama (Tam Genişlik) */}
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             {property.description && (
               <Card className="bg-white">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-4">
+                <CardContent className="p-4 sm:p-6">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
                     İlan Açıklaması
                   </h3>
                   <div
-                    className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
+                    className="text-gray-700 leading-relaxed prose prose-sm sm:prose-lg max-w-none"
                     dangerouslySetInnerHTML={{ __html: property.description }}
                   />
                 </CardContent>
@@ -931,7 +931,7 @@ export default function PropertyDetail() {
 
       {/* Fotoğraf Modal */}
       <Dialog open={showImageModal} onOpenChange={setShowImageModal}>
-        <DialogContent className="max-w-4xl w-full h-[80vh] p-0">
+        <DialogContent className="max-w-4xl w-[95vw] sm:w-full h-[70vh] sm:h-[80vh] p-0">
           <div className="relative w-full h-full">
             {currentImage ? (
               <img
@@ -941,7 +941,7 @@ export default function PropertyDetail() {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                <Camera className="w-16 h-16 text-gray-400" />
+                <Camera className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400" />
               </div>
             )}
 
@@ -954,9 +954,9 @@ export default function PropertyDetail() {
                       prev > 0 ? prev - 1 : images.length - 1,
                     )
                   }
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 sm:p-2 rounded-full hover:bg-black/70"
                 >
-                  <ArrowLeft className="w-6 h-6" />
+                  <ArrowLeft className="w-4 h-4 sm:w-6 sm:h-6" />
                 </button>
                 <button
                   onClick={() =>
@@ -964,9 +964,9 @@ export default function PropertyDetail() {
                       prev < images.length - 1 ? prev + 1 : 0,
                     )
                   }
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1.5 sm:p-2 rounded-full hover:bg-black/70"
                 >
-                  <ArrowLeft className="w-6 h-6 rotate-180" />
+                  <ArrowLeft className="w-4 h-4 sm:w-6 sm:h-6 rotate-180" />
                 </button>
               </>
             )}

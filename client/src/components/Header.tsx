@@ -25,26 +25,26 @@ export default function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-black header-height w-full">
       {/* Top header bar */}
       <div className="bg-black border-b border-gray-800 black-header">
-        <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 h-full flex items-center justify-between">
           {/* Contact info */}
-          <div className="flex items-center space-x-6">
-            <div className="flex items-center space-x-3">
-              <span className="text-sm"> ☎ 444 68 63</span>
-              <span className="text-gray-400">|</span>
-              <span className="text-sm">mvmgayrimenkul.com</span>
+          <div className="flex items-center space-x-2 sm:space-x-6">
+            <div className="flex items-center space-x-1 sm:space-x-3">
+              <span className="text-xs sm:text-sm"> ☎ 444 68 63</span>
+              <span className="text-gray-400 hidden sm:inline">|</span>
+              <span className="text-xs sm:text-sm hidden sm:inline">mvmgayrimenkul.com</span>
             </div>
           </div>
           
           {/* Social media icons only */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <a href="https://instagram.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <Instagram size={18} />
+              <Instagram size={16} className="sm:w-[18px] sm:h-[18px]" />
             </a>
             <a href="https://linkedin.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <Linkedin size={18} />
+              <Linkedin size={16} className="sm:w-[18px] sm:h-[18px]" />
             </a>
             <a href="https://facebook.com" className="text-white hover:text-mvm-yellow transition-colors" target="_blank" rel="noopener noreferrer">
-              <Facebook size={18} />
+              <Facebook size={16} className="sm:w-[18px] sm:h-[18px]" />
             </a>
           </div>
         </div>
@@ -52,27 +52,28 @@ export default function Header() {
       
       {/* Navigation bar */}
       <nav className="mvm-yellow yellow-header">
-        <div className="max-w-7xl mx-auto px-4 h-full">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 h-full">
           <div className="flex items-center justify-between h-full">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               <a href="/">
-                <img src={mvmLogo} alt="MVM Logo" className="h-10 ml-8 cursor-pointer hover:opacity-80 transition-opacity" />
+                <img src={mvmLogo} alt="MVM Logo" className="h-8 sm:h-10 ml-2 sm:ml-8 cursor-pointer hover:opacity-80 transition-opacity" />
               </a>
               
               {/* İlanlara Dön Butonu - Sadece property detail sayfasında görünür */}
               {location?.startsWith('/property/') && (
                 <button
                   onClick={() => setLocation('/properties')}
-                  className="flex items-center space-x-2 px-3 py-1.5 text-black hover:text-gray-700 transition-colors text-sm font-medium"
+                  className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1.5 text-black hover:text-gray-700 transition-colors text-xs sm:text-sm font-medium"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>İlanlara Dön</span>
+                  <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">İlanlara Dön</span>
+                  <span className="sm:hidden">İlanlar</span>
                 </button>
               )}
             </div>
             
-            <div className="flex items-center space-x-8">
-              <a href="/" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
+            <div className="hidden lg:flex items-center space-x-3 sm:space-x-8">
+              <a href="/" className="text-black font-semibold text-xs sm:text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
               <a href="/properties" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
               
@@ -107,17 +108,30 @@ export default function Header() {
               </button>
             </div>
 
+            {/* Mobile Menu - Compact links */}
+            <div className="flex lg:hidden items-center space-x-1">
+              <a href="/properties" className="text-black font-semibold text-xs px-2 py-1 hover:text-gray-700 transition-colors">İLANLAR</a>
+              <a href="/ekibimiz" className="text-black font-semibold text-xs px-2 py-1 hover:text-gray-700 transition-colors">EKİP</a>
+              <button 
+                onClick={scrollToContact}
+                className="text-black font-semibold text-xs px-2 py-1 hover:text-gray-700 transition-colors cursor-pointer"
+              >
+                İLETİŞİM
+              </button>
+            </div>
+
             <div className="flex items-center">
               <button
-                className="bg-gradient-to-r from-black to-gray-900 text-white hover:from-gray-900 hover:to-black font-semibold text-sm px-6 py-2.5 mr-8 rounded-full shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 border border-gray-700 hover:border-mvm-yellow group relative overflow-hidden"
+                className="bg-gradient-to-r from-black to-gray-900 text-white hover:from-gray-900 hover:to-black font-semibold text-xs sm:text-sm px-3 sm:px-6 py-2 sm:py-2.5 mr-2 sm:mr-8 rounded-full shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 border border-gray-700 hover:border-mvm-yellow group relative overflow-hidden"
                 onClick={() => {
                   setLocation('/iletisim');
                 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-mvm-yellow/0 via-mvm-yellow/10 to-mvm-yellow/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <span className="relative z-10 flex items-center space-x-2">
-                  <span>BİZE ULAŞIN</span>
-                  <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span className="relative z-10 flex items-center space-x-1 sm:space-x-2">
+                  <span className="hidden sm:inline">BİZE ULAŞIN</span>
+                  <span className="sm:hidden">ULAŞIN</span>
+                  <svg className="w-3 h-3 sm:w-4 sm:h-4 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
                 </span>

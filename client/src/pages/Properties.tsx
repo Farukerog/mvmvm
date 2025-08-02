@@ -259,29 +259,29 @@ export default function Properties() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
       <Header />
       
-      <main className="pt-24">
+      <main className="pt-20 sm:pt-24">
         {/* Hero Section */}
-        <div className="relative py-10 bg-gradient-to-r from-mvm-yellow to-yellow-400">
+        <div className="relative py-6 sm:py-10 bg-gradient-to-r from-mvm-yellow to-yellow-400">
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>
           <div className="relative max-w-7xl mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4">
               Emlak İlanları
             </h1>
-            <p className="text-xl text-white text-opacity-80 max-w-2xl mx-auto">
+            <p className="text-base sm:text-xl text-white text-opacity-80 max-w-2xl mx-auto">
               Konya'nın en kaliteli gayrimenkul portföyünü keşfedin
             </p>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 py-6 sm:py-8">
           {/* Öne Çıkan İlanlar */}
           {featuredProperties.length > 0 && (
-            <div className="mb-12">
-              <div className="flex items-center gap-3 mb-8">
-                <Star className="w-8 h-8 text-mvm-yellow fill-current" />
-                <h2 className="text-3xl font-bold text-white">Öne Çıkan İlanlar</h2>
+            <div className="mb-8 sm:mb-12">
+              <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
+                <Star className="w-6 h-6 sm:w-8 sm:h-8 text-mvm-yellow fill-current" />
+                <h2 className="text-xl sm:text-3xl font-bold text-white">Öne Çıkan İlanlar</h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6">
                 {featuredProperties.map(property => {
                   const images = getPropertyImages(property);
                   const currentImage = getCurrentCardImage(property.id, images);
@@ -293,7 +293,7 @@ export default function Properties() {
                       className="group cursor-pointer overflow-hidden bg-white hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-2 border-mvm-yellow"
                       onClick={() => setLocation(`/property/${property.id}`)}
                     >
-                      <div className="relative h-48 overflow-hidden">
+                      <div className="relative h-40 sm:h-48 overflow-hidden">
                         {currentImage ? (
                           <img 
                             src={currentImage} 
@@ -302,14 +302,15 @@ export default function Properties() {
                           />
                         ) : (
                           <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                            <span className="text-gray-400">Görsel Yok</span>
+                            <span className="text-gray-400 text-xs sm:text-sm">Görsel Yok</span>
                           </div>
                         )}
                         
                         {/* Öne Çıkan Badge */}
-                        <div className="absolute top-3 left-3 bg-mvm-yellow text-black px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1">
-                          <Star className="w-3 h-3" />
-                          ÖNE ÇIKAN
+                        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 bg-mvm-yellow text-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                          <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                          <span className="hidden sm:inline">ÖNE ÇIKAN</span>
+                          <span className="sm:hidden">★</span>
                         </div>
                         
                         {/* Image Navigation */}
@@ -318,79 +319,79 @@ export default function Properties() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-1 w-8 h-8"
+                              className="absolute left-1 sm:left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-0.5 sm:p-1 w-6 h-6 sm:w-8 sm:h-8"
                               onClick={(e) => prevCardImage(property.id, images, e)}
                             >
-                              <ChevronLeft className="w-4 h-4" />
+                              <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-1 w-8 h-8"
+                              className="absolute right-1 sm:right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-0.5 sm:p-1 w-6 h-6 sm:w-8 sm:h-8"
                               onClick={(e) => nextCardImage(property.id, images, e)}
                             >
-                              <ChevronRight className="w-4 h-4" />
+                              <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
                             </Button>
                           </>
                         )}
                         
                         {/* Image Counter */}
                         {images.length > 1 && (
-                          <div className="absolute bottom-3 right-3 bg-black bg-opacity-75 text-white px-2 py-1 rounded text-xs">
+                          <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 bg-black bg-opacity-75 text-white px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-xs">
                             {(cardImageIndexes[property.id] || 0) + 1} / {images.length}
                           </div>
                         )}
                       </div>
                       
-                      <CardContent className="p-4">
+                      <CardContent className="p-3 sm:p-4">
                         <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-bold text-lg text-gray-900 group-hover:text-mvm-yellow transition-colors line-clamp-2">
+                          <h3 className="font-bold text-sm sm:text-lg text-gray-900 group-hover:text-mvm-yellow transition-colors line-clamp-2">
                             {property.title}
                           </h3>
                         </div>
                         
-                        <div className="flex items-center gap-1 text-gray-600 mb-3">
-                          <MapPin className="w-4 h-4" />
-                          <span className="text-sm">{property.location}</span>
+                        <div className="flex items-center gap-1 text-gray-600 mb-2 sm:mb-3">
+                          <MapPin className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                          <span className="text-xs sm:text-sm truncate">{property.location}</span>
                         </div>
                         
-                        <div className="flex justify-between items-center mb-3">
-                          <div className="text-2xl font-bold text-mvm-yellow">
+                        <div className="flex justify-between items-center mb-2 sm:mb-3">
+                          <div className="text-lg sm:text-2xl font-bold text-mvm-yellow">
                             {formatPrice(property.price)}
                           </div>
                         </div>
                         
-                        <div className="flex gap-3 text-sm text-gray-600 mb-3">
+                        <div className="flex gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 mb-2 sm:mb-3">
                           <div className="flex items-center gap-1">
-                            <Square className="w-4 h-4" />
+                            <Square className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span>{property.brutArea}m²</span>
                           </div>
                           {property.rooms && (
                             <div className="flex items-center gap-1">
-                              <Bed className="w-4 h-4" />
+                              <Bed className="w-3 h-3 sm:w-4 sm:h-4" />
                               <span>{property.rooms}</span>
                             </div>
                           )}
                           {property.bathrooms && (
                             <div className="flex items-center gap-1">
-                              <Bath className="w-4 h-4" />
+                              <Bath className="w-3 h-3 sm:w-4 sm:h-4" />
                               <span>{property.bathrooms}</span>
                             </div>
                           )}
                         </div>
                         
                         {consultant && (
-                          <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                          <div className="flex items-center gap-2 p-1.5 sm:p-2 bg-gray-50 rounded-lg">
                             {consultant.imageUrl && (
                               <img 
                                 src={consultant.imageUrl}
                                 alt={consultant.name}
-                                className="w-6 h-6 rounded-full object-cover"
+                                className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover"
                               />
                             )}
                             <div className="text-xs">
-                              <p className="font-medium text-gray-900">{consultant.name}</p>
-                              <p className="text-gray-500">{consultant.title}</p>
+                              <p className="font-medium text-gray-900 truncate">{consultant.name}</p>
+                              <p className="text-gray-500 truncate">{consultant.title}</p>
                             </div>
                           </div>
                         )}
