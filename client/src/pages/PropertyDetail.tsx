@@ -358,7 +358,7 @@ export default function PropertyDetail() {
           </div>
 
           {/* Layout - Mobile: Stack vertically, Desktop: Side by side */}
-          <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch">
+          <div className="flex flex-col lg:flex-row gap-2 sm:gap-3 items-stretch">
             {/* Sol - Ana Fotoğraf ve Galeri */}
             <div className="w-full lg:w-[465px] flex-shrink-0">
               {/* Ana Fotoğraf */}
@@ -441,7 +441,7 @@ export default function PropertyDetail() {
             </div>
 
             {/* Orta - İlan Bilgileri ve Harita */}
-            <div className="flex-1 flex flex-col h-full mt-4 lg:mt-0">
+            <div className="flex-1 flex flex-col h-full mt-2 lg:mt-0">
               <Card className="bg-white flex-grow">
                 <CardContent className="p-0">
                   <div className="text-base sm:text-lg font-bold text-blue-600 px-3 pt-3 pb-1">
@@ -482,17 +482,17 @@ export default function PropertyDetail() {
                       <TabsTrigger value="map" className="text-xs">Konum & Çevre</TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="details" className="px-2 sm:px-3 pb-3 mt-0">
-                      <div className="space-y-1 mb-2">
-                        <h3 className="text-xs sm:text-sm font-semibold text-gray-900 border-b border-gray-200 pb-1 mb-2">
+                    <TabsContent value="details" className="px-2 sm:px-3 pb-2 mt-0">
+                      <div className="space-y-1">
+                        <h3 className="text-xs font-semibold text-gray-900 border-b border-gray-200 pb-0.5 mb-1">
                           İlan Özellikleri
                         </h3>
 
-                        {/* Temel Bilgiler - Daha kompakt */}
-                        <div className="space-y-1.5 text-xs sm:text-sm">
+                        {/* Temel Bilgiler - Çok Kompakt */}
+                        <div className="space-y-0.5 text-xs">
                           {property.roomConfiguration && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">Oda Sayısı:</span>
+                              <span className="text-gray-600">Oda:</span>
                               <span className="font-medium text-gray-900">
                                 {property.roomConfiguration}
                               </span>
@@ -500,22 +500,22 @@ export default function PropertyDetail() {
                           )}
                           {property.netArea && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">m² (Net):</span>
+                              <span className="text-gray-600">Net:</span>
                               <span className="font-medium text-gray-900">
-                                {property.netArea}
+                                {property.netArea}m²
                               </span>
                             </div>
                           )}
                           {property.brutArea && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">m² (Brüt):</span>
+                              <span className="text-gray-600">Brüt:</span>
                               <span className="font-medium text-gray-900">
-                                {property.brutArea}
+                                {property.brutArea}m²
                               </span>
                             </div>
                           )}
                           <div className="flex justify-between py-0.5">
-                            <span className="text-gray-600">Emlak Tipi:</span>
+                            <span className="text-gray-600">Tip:</span>
                             <span className="font-medium text-gray-900">
                               {property.propertyType === "apartment"
                                 ? "Daire"
@@ -532,9 +532,7 @@ export default function PropertyDetail() {
                           </div>
                           {property.bathrooms && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">
-                                Banyo Sayısı:
-                              </span>
+                              <span className="text-gray-600">Banyo:</span>
                               <span className="font-medium text-gray-900">
                                 {property.bathrooms}
                               </span>
@@ -542,7 +540,7 @@ export default function PropertyDetail() {
                           )}
                           {property.buildingAge !== null && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">Bina Yaşı:</span>
+                              <span className="text-gray-600">Yaş:</span>
                               <span className="font-medium text-gray-900">
                                 {Number(property.buildingAge) === 0
                                   ? "0-1"
@@ -552,9 +550,7 @@ export default function PropertyDetail() {
                           )}
                           {property.floor !== null && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">
-                                Bulunduğu Kat:
-                              </span>
+                              <span className="text-gray-600">Kat:</span>
                               <span className="font-medium text-gray-900">
                                 {property.floor}
                               </span>
@@ -562,7 +558,7 @@ export default function PropertyDetail() {
                           )}
                           {property.totalFloors && (
                             <div className="flex justify-between py-0.5">
-                              <span className="text-gray-600">Kat Sayısı:</span>
+                              <span className="text-gray-600">Toplam:</span>
                               <span className="font-medium text-gray-900">
                                 {property.totalFloors}
                               </span>
@@ -571,42 +567,34 @@ export default function PropertyDetail() {
                           {property.heating && (
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Isıtma:</span>
-                              <span className="font-medium text-gray-900">
-                                kombi
-                              </span>
+                              <span className="font-medium text-gray-900">✓</span>
                             </div>
                           )}
                           {property.balcony && (
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Balkon:</span>
-                              <span className="font-medium text-gray-900">
-                                var
-                              </span>
+                              <span className="font-medium text-gray-900">✓</span>
                             </div>
                           )}
                           {property.elevator && (
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Asansör:</span>
-                              <span className="font-medium text-gray-900">
-                                var
-                              </span>
+                              <span className="font-medium text-gray-900">✓</span>
                             </div>
                           )}
                           {property.parking && (
                             <div className="flex justify-between py-0.5">
                               <span className="text-gray-600">Otopark:</span>
-                              <span className="font-medium text-gray-900">
-                                var
-                              </span>
+                              <span className="font-medium text-gray-900">✓</span>
                             </div>
                           )}
                         </div>
                       </div>
                     </TabsContent>
 
-                    <TabsContent value="map" className="px-2 sm:px-3 pb-3 mt-0">
+                    <TabsContent value="map" className="px-2 sm:px-3 pb-2 mt-0">
                       <div
-                        className="h-48 sm:h-60 rounded-lg overflow-hidden bg-gray-100 border"
+                        className="h-32 sm:h-40 rounded-lg overflow-hidden bg-gray-100 border"
                         key={`map-container-${property.id}`}
                       >
                         {property.latitude && property.longitude ? (
@@ -622,7 +610,7 @@ export default function PropertyDetail() {
                           </div>
                         )}
                       </div>
-                      <div className="mt-2 text-xs text-gray-600 flex items-start">
+                      <div className="mt-1 text-xs text-gray-600 flex items-start">
                         <MapPin className="w-3 h-3 mr-1 mt-0.5 flex-shrink-0" />
                         <span className="break-words">{property.location}</span>
                       </div>
@@ -633,7 +621,7 @@ export default function PropertyDetail() {
             </div>
 
             {/* Sağ - Danışman Kartı */}
-            <div className="w-full lg:w-[220px] flex-shrink-0 flex flex-col justify-between h-full space-y-4 mt-4 lg:mt-0">
+            <div className="w-full lg:w-[220px] flex-shrink-0 flex flex-col justify-between h-full space-y-2 mt-2 lg:mt-0">
               {/* Danışman Kartı */}
               <div
                 className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg" : "relative"}`}
@@ -837,85 +825,25 @@ export default function PropertyDetail() {
                 </Card>
               </div>
 
-              {/* MVM Premium Reklam Bannerı - Sadece desktop scroll yapılmadığında görünür */}
+              {/* MVM Logo Banner - Sadece desktop scroll yapılmadığında görünür */}
               {!(isScrolled && window.innerWidth >= 1024) && (
-                <div className="w-full h-44 sm:h-56 relative overflow-hidden rounded-xl shadow-2xl bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300">
-                  {/* Logo Arka Plan */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-5">
-                    <div className="text-gray-800 text-6xl sm:text-8xl font-black tracking-wider transform rotate-12">
-                      MVM
+                <div className="w-full h-24 sm:h-32 relative overflow-hidden rounded-xl shadow-lg bg-mvm-yellow">
+                  {/* MVM Logo Arka Plan */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-black text-4xl sm:text-6xl font-black tracking-wider opacity-80">
+                      MVM GAYRİMENKUL
                     </div>
                   </div>
 
-                  {/* Ana içerik */}
-                  <div className="relative h-full flex flex-col justify-center items-center text-center p-3 sm:p-6 bg-black/5">
-                    {/* MVM Logo ve Başlık */}
-                    <div className="mb-2 sm:mb-3">
-                      <div className="inline-flex items-center bg-mvm-yellow text-black px-3 sm:px-6 py-1.5 sm:py-2 rounded-full font-black text-sm sm:text-xl tracking-wider shadow-lg">
-                        🏠 MVM GAYRİMENKUL
-                      </div>
-                    </div>
-
-                    {/* Emlak Sloganları Grid */}
-                    <div className="w-full max-w-4xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 sm:gap-2 mb-3 sm:mb-4">
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">✨ Hayalinizin Evi</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🏡 Güvenli Yatırım</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">⭐ En İyi Fiyat</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🚀 Hızlı Satış</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">💎 Kaliteli Hizmet</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🏆 20+ Yıl Deneyim</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🤝 Güvenilir Danışman</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">📍 Konya'da Lider</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">💰 Uygun Kredi</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🏠 Geniş Portföy</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">⚡ 7/24 Destek</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🎯 Hedef Odaklı</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">📞 Ücretsiz Danışma</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🎪 Müşteri Memnuniyeti</span>
-                      </div>
-                      <div className="bg-white/30 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg shadow-md border border-gray-300/30">
-                        <span className="text-xs font-medium text-gray-800">🔑 Anahtarı Teslim</span>
-                      </div>
-                    </div>
-
-                    {/* CTA Butonu */}
+                  {/* CTA Butonu */}
+                  <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3">
                     <button
                       onClick={() => setLocation("/properties")}
-                      className="bg-gradient-to-r from-mvm-yellow to-amber-400 text-black px-4 sm:px-8 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm hover:shadow-xl hover:scale-105 transition-all duration-300 uppercase tracking-wide shadow-lg"
+                      className="bg-black text-mvm-yellow px-3 sm:px-4 py-1 sm:py-1.5 rounded-full font-bold text-xs sm:text-sm hover:bg-gray-800 transition-all duration-300"
                     >
-                      🏠 TÜM İLANLARI KEŞFET
+                      TÜM İLANLAR
                     </button>
                   </div>
-
-                  {/* Gölge Efekti */}
-                  <div className="absolute inset-0 shadow-inner pointer-events-none"></div>
                 </div>
               )}
             </div>
