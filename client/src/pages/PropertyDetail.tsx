@@ -244,7 +244,7 @@ export default function PropertyDetail() {
             {/* Sağ Taraf - İlan Bilgileri ve Danışman Yan Yana */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {/* İlan Bilgileri */}
-              <Card className="bg-white">
+              <Card className="bg-white h-[600px] overflow-y-auto">
                 <CardContent className="p-6">
                   <h1 className="text-xl font-bold text-gray-900 mb-2">{property.title}</h1>
                   <div className="flex items-center text-gray-600 mb-4">
@@ -261,11 +261,11 @@ export default function PropertyDetail() {
                   </Badge>
 
                   {/* İlan Özellikleri */}
-                  <div className="space-y-4 mb-6">
+                  <div className="space-y-3 mb-6">
                     <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">İlan Özellikleri</h3>
                     
                     {/* Temel Bilgiler */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       {property.roomConfiguration && (
                         <div className="flex items-center gap-2">
                           <Building className="w-4 h-4 text-gray-500" />
@@ -293,7 +293,7 @@ export default function PropertyDetail() {
                     </div>
 
                     {/* Bina Bilgileri */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       {property.buildingAge && (
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-gray-500" />
@@ -321,7 +321,7 @@ export default function PropertyDetail() {
                     </div>
 
                     {/* Özellikler */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2">
                       {property.kitchen && (
                         <div className="flex items-center gap-2">
                           <ChefHat className="w-4 h-4 text-gray-500" />
