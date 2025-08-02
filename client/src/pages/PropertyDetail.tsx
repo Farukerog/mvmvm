@@ -69,9 +69,9 @@ export default function PropertyDetail() {
   const [activeTab, setActiveTab] = useState("details");
   const [showLocationInfo, setShowLocationInfo] = useState(false);
 
-  // Harita sekmesi bilgi kutucuğu effect'i
+  // İlan detayına girilince bilgi kutucuğu göster
   useEffect(() => {
-    if (activeTab === "map") {
+    if (property) {
       setShowLocationInfo(true);
       const timer = setTimeout(() => {
         setShowLocationInfo(false);
@@ -79,7 +79,7 @@ export default function PropertyDetail() {
       
       return () => clearTimeout(timer);
     }
-  }, [activeTab]);
+  }, [property]);
 
   // Property detail map effect - harita sekmesi aktif olduğunda çalışır
   useEffect(() => {
@@ -586,6 +586,32 @@ export default function PropertyDetail() {
                     </div>
                   </div>
 
+                  {/* Konum Bilgi Kutucuğu - İlan detayına girince çıkar */}
+                  {showLocationInfo && (
+                    <div className="mx-2 sm:mx-3 mb-3 bg-mvm-yellow/10 backdrop-blur-sm rounded-lg shadow-sm border border-mvm-yellow/20 p-2.5 animate-in fade-in-0 slide-in-from-top-1 duration-300">
+                      <div className="flex items-start gap-2">
+                        <div className="flex-shrink-0">
+                          <div className="w-5 h-5 bg-mvm-yellow rounded-full flex items-center justify-center">
+                            <MapPin className="w-2.5 h-2.5 text-black" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-gray-700 leading-relaxed">
+                            <span className="font-medium">Konum & Çevre</span> sekmesinden ilanın harita konumunu ve çevresini inceleyebilirsiniz.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => setShowLocationInfo(false)}
+                          className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+                        >
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <Tabs
                     value={activeTab}
                     onValueChange={setActiveTab}
@@ -711,43 +737,11 @@ export default function PropertyDetail() {
                         key={`map-container-${property.id}`}
                       >
                         {property.latitude && property.longitude ? (
-                          <>
-                            <div
-                              className="h-full w-full"
-                              id={`property-detail-map-${property.id}`}
-                              key={`map-${property.id}`}
-                            ></div>
-                            
-                            {/* Konum Bilgi Kutucuğu - 5 saniye görünür */}
-                            {showLocationInfo && (
-                              <div className="absolute top-2 left-2 right-2 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border border-gray-200 p-3 z-10 animate-in fade-in-0 slide-in-from-top-2 duration-300">
-                                <div className="flex items-start gap-2">
-                                  <div className="flex-shrink-0">
-                                    <div className="w-6 h-6 bg-mvm-yellow rounded-full flex items-center justify-center">
-                                      <MapPin className="w-3 h-3 text-black" />
-                                    </div>
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <h4 className="text-xs font-semibold text-gray-900 mb-1">
-                                      Konum ve Çevre
-                                    </h4>
-                                    <p className="text-xs text-gray-600 leading-relaxed">
-                                      Haritada sarı pin ile gösterilen konum, ilanın tam adresini göstermektedir. 
-                                      Çevredeki benzer ilanları da inceleyebilirsiniz.
-                                    </p>
-                                  </div>
-                                  <button
-                                    onClick={() => setShowLocationInfo(false)}
-                                    className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
-                                  >
-                                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </>
+                          <div
+                            className="h-full w-full"
+                            id={`property-detail-map-${property.id}`}
+                            key={`map-${property.id}`}
+                          ></div>
                         ) : (
                           <div className="h-full flex items-center justify-center text-gray-500 text-xs">
                             <MapPin className="w-4 h-4 mr-1" />
