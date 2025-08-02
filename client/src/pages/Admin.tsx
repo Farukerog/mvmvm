@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star, Smartphone, ArrowLeft } from "lucide-react";
+import { Trash2, Edit, Plus, Upload, X, Lock, Eye, EyeOff, Home, Bath, Square, MessageSquare, Check, Trash, Search, Star, Smartphone, ArrowLeft, AlertTriangle } from "lucide-react";
 import PropertyForm from "@/components/PropertyForm";
 
 interface ConsultantInterface {
@@ -73,6 +73,11 @@ export default function Admin() {
     password: ""
   });
   
+  // Security state - Failed login attempts
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockEndTime, setBlockEndTime] = useState<number | null>(null);
+  
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -128,11 +133,32 @@ export default function Admin() {
   const [heroVideoPreview, setHeroVideoPreview] = useState<string | null>(null);
   const [uploadingHeroVideo, setUploadingHeroVideo] = useState(false);
 
-  // Check if already logged in
+  // Check if already logged in and security status
   useEffect(() => {
     const adminToken = localStorage.getItem('adminToken');
     if (adminToken === 'mvmadmin2024') {
       setIsLoggedIn(true);
+    }
+    
+    // Check for blocked status
+    const blockedUntil = localStorage.getItem('adminBlockedUntil');
+    const attempts = localStorage.getItem('adminFailedAttempts');
+    
+    if (blockedUntil) {
+      const blockTime = parseInt(blockedUntil);
+      const now = Date.now();
+      
+      if (now < blockTime) {
+        setIsBlocked(true);
+        setBlockEndTime(blockTime);
+        setFailedAttempts(attempts ? parseInt(attempts) : 0);
+      } else {
+        // Block expired, clear data
+        localStorage.removeItem('adminBlockedUntil');
+        localStorage.removeItem('adminFailedAttempts');
+      }
+    } else if (attempts) {
+      setFailedAttempts(parseInt(attempts));
     }
   }, []);
 
@@ -618,16 +644,54 @@ export default function Admin() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginForm.username === "mvmgayrimenkul" && loginForm.password === "mvmmvm123") {
-      localStorage.setItem('adminToken', 'mvmadmin2024');
-      setIsLoggedIn(true);
-      toast({ title: "Giriş başarılı", description: "Admin paneline hoş geldiniz" });
-    } else {
+    
+    // Check if blocked
+    if (isBlocked && blockEndTime) {
+      const remainingTime = Math.ceil((blockEndTime - Date.now()) / (1000 * 60 * 60)); // hours
       toast({ 
-        title: "Giriş başarısız", 
-        description: "Kullanıcı adı veya şifre hatalı", 
+        title: "Erişim Engellendi", 
+        description: `Çok fazla başarısız giriş denemesi. ${remainingTime} saat sonra tekrar deneyin.`, 
         variant: "destructive" 
       });
+      return;
+    }
+    
+    if (loginForm.username === "mvmgayrimenkul" && loginForm.password === "mvmmvm123") {
+      // Successful login - clear failed attempts
+      localStorage.removeItem('adminFailedAttempts');
+      localStorage.removeItem('adminBlockedUntil');
+      localStorage.setItem('adminToken', 'mvmadmin2024');
+      setIsLoggedIn(true);
+      setFailedAttempts(0);
+      setIsBlocked(false);
+      setBlockEndTime(null);
+      toast({ title: "Giriş başarılı", description: "Admin paneline hoş geldiniz" });
+    } else {
+      // Failed login - increment attempts
+      const newAttempts = failedAttempts + 1;
+      setFailedAttempts(newAttempts);
+      localStorage.setItem('adminFailedAttempts', newAttempts.toString());
+      
+      if (newAttempts >= 5) {
+        // Block for 24 hours
+        const blockUntil = Date.now() + (24 * 60 * 60 * 1000); // 24 hours
+        localStorage.setItem('adminBlockedUntil', blockUntil.toString());
+        setIsBlocked(true);
+        setBlockEndTime(blockUntil);
+        
+        toast({ 
+          title: "Erişim Engellendi", 
+          description: "5 başarısız giriş denemesi. 24 saat boyunca erişim engellenmiştir.", 
+          variant: "destructive" 
+        });
+      } else {
+        const remainingAttempts = 5 - newAttempts;
+        toast({ 
+          title: "Giriş başarısız", 
+          description: `Kullanıcı adı veya şifre hatalı. ${remainingAttempts} deneme hakkınız kaldı.`, 
+          variant: "destructive" 
+        });
+      }
     }
   };
 
@@ -708,6 +772,31 @@ export default function Admin() {
             </div>
           </CardHeader>
           <CardContent>
+            {isBlocked && blockEndTime && (
+              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center gap-2 text-red-800">
+                  <AlertTriangle className="w-5 h-5" />
+                  <span className="font-medium">Erişim Engellendi</span>
+                </div>
+                <p className="text-red-700 text-sm mt-1">
+                  5 başarısız giriş denemesi nedeniyle erişim engellenmiştir. 
+                  {Math.ceil((blockEndTime - Date.now()) / (1000 * 60 * 60))} saat sonra tekrar deneyin.
+                </p>
+              </div>
+            )}
+            
+            {failedAttempts > 0 && failedAttempts < 5 && !isBlocked && (
+              <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <div className="flex items-center gap-2 text-yellow-800">
+                  <AlertTriangle className="w-5 h-5" />
+                  <span className="font-medium">Uyarı</span>
+                </div>
+                <p className="text-yellow-700 text-sm mt-1">
+                  {failedAttempts} başarısız giriş denemesi. {5 - failedAttempts} deneme hakkınız kaldı.
+                </p>
+              </div>
+            )}
+            
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="text-sm font-medium">Kullanıcı Adı</label>
@@ -717,6 +806,7 @@ export default function Admin() {
                   onChange={(e) => setLoginForm({...loginForm, username: e.target.value})}
                   placeholder="Kullanıcı adınızı girin"
                   required
+                  disabled={isBlocked}
                 />
               </div>
               <div>
@@ -727,10 +817,15 @@ export default function Admin() {
                   onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
                   placeholder="Şifrenizi girin"
                   required
+                  disabled={isBlocked}
                 />
               </div>
-              <Button type="submit" className="w-full bg-mvm-yellow text-black hover:bg-yellow-500">
-                Giriş Yap
+              <Button 
+                type="submit" 
+                className="w-full bg-mvm-yellow text-black hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isBlocked}
+              >
+                {isBlocked ? "Erişim Engellendi" : "Giriş Yap"}
               </Button>
             </form>
           </CardContent>
