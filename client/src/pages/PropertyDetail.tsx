@@ -232,9 +232,10 @@ export default function PropertyDetail() {
                 <Card className="bg-white mt-4">
                   <CardContent className="p-6">
                     <h3 className="text-xl font-semibold mb-4">İlan Açıklaması</h3>
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
-                      {property.description}
-                    </p>
+                    <div 
+                      className="text-gray-700 leading-relaxed prose prose-lg max-w-none"
+                      dangerouslySetInnerHTML={{ __html: property.description }}
+                    />
                   </CardContent>
                 </Card>
               )}
