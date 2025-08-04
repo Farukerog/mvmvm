@@ -222,34 +222,30 @@ KRİTİK TALIMAT:
       max_tokens: 2000
     });
 
-    const analysis = JSON.parse(response.choices[0].message.content || '{}');
-    
-    return {
-      estimatedValue: analysis.estimatedValue || 0,
-      minValue: analysis.minValue || 0,
-      maxValue: analysis.maxValue || 0,
-      pricePerSquareMeter: analysis.pricePerSquareMeter || 0,
-      marketTrend: analysis.marketTrend || 'sabit',
-      confidence: analysis.confidence || 50,
-      factors: analysis.factors || {
-        location: 'Gerçek verilerle analiz edildi',
-        condition: 'Sahibinden.com ilanlarına dayalı',
-        amenities: 'Aktif ilanlardan çıkarılan',
-        marketDemand: 'Güncel piyasa verileri'
-      },
-      comparables: analysis.comparables || realListings.slice(0, 3).map(listing => ({
-        address: listing.location,
-        price: listing.price,
-        area: listing.area,
-        rooms: listing.rooms,
-        distance: '0-2 km',
-        source: 'Sahibinden.com'
-      })),
-      dataSource: 'Sahibinden.com - Gerçek Zamanlı',
-      analysisDate: new Date().toISOString().split('T')[0]
-    };
-  } catch (error) {
-    console.error("AI analiz hatası:", error);
-    throw new Error(`Emlak analizi yapılamadı: ${error instanceof Error ? error.message : 'Bilinmeyen hata'}`);
-  }
+  const analysis = JSON.parse(response.choices[0].message.content || '{}');
+  
+  return {
+    estimatedValue: analysis.estimatedValue || 0,
+    minValue: analysis.minValue || 0,
+    maxValue: analysis.maxValue || 0,
+    pricePerSquareMeter: analysis.pricePerSquareMeter || 0,
+    marketTrend: analysis.marketTrend || 'sabit',
+    confidence: analysis.confidence || 50,
+    factors: analysis.factors || {
+      location: 'Gerçek verilerle analiz edildi',
+      condition: 'Sahibinden.com ilanlarına dayalı',
+      amenities: 'Aktif ilanlardan çıkarılan',
+      marketDemand: 'Güncel piyasa verileri'
+    },
+    comparables: analysis.comparables || realListings.slice(0, 3).map(listing => ({
+      address: listing.location,
+      price: listing.price,
+      area: listing.area,
+      rooms: listing.rooms,
+      distance: '0-2 km',
+      source: 'Sahibinden.com'
+    })),
+    dataSource: 'Sahibinden.com - Gerçek Zamanlı (AI Analiz)',
+    analysisDate: new Date().toISOString().split('T')[0]
+  };
 }
