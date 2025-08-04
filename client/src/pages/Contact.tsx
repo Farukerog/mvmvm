@@ -25,11 +25,12 @@ import Footer from "@/components/Footer";
 const contactFormSchema = z.object({
   name: z.string().min(2, "Ad en az 2 karakter olmalıdır"),
   phone: z.string().min(10, "Telefon numarası gereklidir"),
+  email: z.string().email("Geçerli bir e-posta adresi giriniz").optional(),
   location: z.string().min(2, "Konum bilgisi gereklidir"),
   propertyType: z.string().min(1, "Emlak tipi seçiniz"),
   listingType: z.string().min(1, "İlan türü seçiniz"),
   budget: z.string().min(1, "Bütçe bilgisi gereklidir"),
-  notes: z.string().optional(),
+  notes: z.string().min(1, "Lütfen detay bilgisi giriniz"),
 });
 
 type ContactFormData = z.infer<typeof contactFormSchema>;
@@ -43,6 +44,7 @@ export default function Contact() {
     defaultValues: {
       name: "",
       phone: "",
+      email: "",
       location: "",
       propertyType: "",
       listingType: "",
@@ -53,10 +55,19 @@ export default function Contact() {
 
   const contactMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
+      // Server schema'ya uygun formata dönüştür
+      const submissionData = {
+        name: data.name,
+        email: data.email || `${data.phone}@telefon.com`, // Email yoksa dummy email
+        phone: data.phone,
+        subject: `${data.propertyType} - ${data.listingType} - ${data.location}`,
+        message: `Konum: ${data.location}\nEmlak Tipi: ${data.propertyType}\nİlan Türü: ${data.listingType}\nBütçe: ${data.budget}\n\nEk Notlar: ${data.notes}`,
+      };
+      
       const response = await apiRequest(
         "POST",
         "/api/contact-submissions",
-        data,
+        submissionData,
       );
       return response.json();
     },
@@ -177,6 +188,25 @@ export default function Contact() {
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-semibold">E-posta (İsteğe Bağlı)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        {...field}
+                        placeholder="ornek@email.com"
+                        className="h-12"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
