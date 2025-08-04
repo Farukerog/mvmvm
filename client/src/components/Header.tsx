@@ -77,7 +77,7 @@ export default function Header() {
               <a href="/properties" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
               <a href="/analiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANALİZ</a>
               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
-               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANALİZ</a>
+          
               
               {/* KURUMSAL Dropdown */}
               <div className="relative group">
