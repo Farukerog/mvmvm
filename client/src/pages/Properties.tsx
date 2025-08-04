@@ -499,7 +499,14 @@ export default function Properties() {
                     <SelectValue placeholder="Tip">
                       {propertyType && propertyType !== "all" ? 
                         (propertyType === "daire" ? "Daire" :
+                         propertyType === "mustakil-ev" ? "Müstakil Ev" :
                          propertyType === "villa" ? "Villa" :
+                         propertyType === "dublex" ? "Dublex" :
+                         propertyType === "rezidans" ? "Rezidans" :
+                         propertyType === "apart" ? "Apart" :
+                         propertyType === "ciftlik-evi" ? "Çiftlik Evi" :
+                         propertyType === "kosk" ? "Köşk" :
+                         propertyType === "yazlik" ? "Yazlık" :
                          propertyType === "ofis" ? "Ofis" :
                          propertyType === "arsa" ? "Arsa" :
                          propertyType === "isyeri" ? "İşyeri" : "Tip") : "Tip"}
@@ -508,10 +515,17 @@ export default function Properties() {
                   <SelectContent>
                     <SelectItem value="all">Tüm Tipler</SelectItem>
                     <SelectItem value="daire">Daire</SelectItem>
+                    <SelectItem value="mustakil-ev">Müstakil Ev</SelectItem>
                     <SelectItem value="villa">Villa</SelectItem>
+                    <SelectItem value="dublex">Dublex</SelectItem>
+                    <SelectItem value="rezidans">Rezidans</SelectItem>
+                    <SelectItem value="apart">Apart</SelectItem>
+                    <SelectItem value="ciftlik-evi">Çiftlik Evi</SelectItem>
+                    <SelectItem value="kosk">Köşk</SelectItem>
+                    <SelectItem value="yazlik">Yazlık</SelectItem>
                     <SelectItem value="ofis">Ofis</SelectItem>
-                    <SelectItem value="arsa">Arsa</SelectItem>
                     <SelectItem value="isyeri">İşyeri</SelectItem>
+                    <SelectItem value="arsa">Arsa</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

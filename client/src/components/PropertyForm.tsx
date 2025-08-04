@@ -510,8 +510,15 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="apartment">Daire</SelectItem>
-                          <SelectItem value="house">Ev</SelectItem>
+                          <SelectItem value="daire">Daire</SelectItem>
+                          <SelectItem value="mustakil-ev">Müstakil Ev</SelectItem>
+                          <SelectItem value="villa">Villa</SelectItem>
+                          <SelectItem value="dublex">Dublex</SelectItem>
+                          <SelectItem value="rezidans">Rezidans</SelectItem>
+                          <SelectItem value="apart">Apart</SelectItem>
+                          <SelectItem value="ciftlik-evi">Çiftlik Evi</SelectItem>
+                          <SelectItem value="kosk">Köşk</SelectItem>
+                          <SelectItem value="yazlik">Yazlık</SelectItem>
                           <SelectItem value="office">Ofis</SelectItem>
                           <SelectItem value="land">Arsa</SelectItem>
                           <SelectItem value="commercial">Ticari</SelectItem>
@@ -535,6 +542,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value="1+0">1+0 (Stüdyo)</SelectItem>
                           <SelectItem value="1+1">1+1</SelectItem>
                           <SelectItem value="2+1">2+1</SelectItem>
                           <SelectItem value="3+1">3+1</SelectItem>
@@ -543,7 +551,7 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           <SelectItem value="5+1">5+1</SelectItem>
                           <SelectItem value="5+2">5+2</SelectItem>
                           <SelectItem value="6+1">6+1</SelectItem>
-                          <SelectItem value="7+1">7+1</SelectItem>
+                          <SelectItem value="7+">7+ oda</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -636,14 +644,14 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="0-1">0-1 yaş</SelectItem>
-                          <SelectItem value="2-5">2-5 yaş</SelectItem>
-                          <SelectItem value="6-10">6-10 yaş</SelectItem>
-                          <SelectItem value="11-15">11-15 yaş</SelectItem>
-                          <SelectItem value="16-20">16-20 yaş</SelectItem>
-                          <SelectItem value="21-25">21-25 yaş</SelectItem>
-                          <SelectItem value="26-30">26-30 yaş</SelectItem>
-                          <SelectItem value="31+">31+ yaş</SelectItem>
+                          <SelectItem value="0">0 (Sıfır Bina)</SelectItem>
+                          <SelectItem value="1-5">1-5 yıl</SelectItem>
+                          <SelectItem value="6-10">6-10 yıl</SelectItem>
+                          <SelectItem value="11-15">11-15 yıl</SelectItem>
+                          <SelectItem value="16-20">16-20 yıl</SelectItem>
+                          <SelectItem value="21-25">21-25 yıl</SelectItem>
+                          <SelectItem value="26-30">26-30 yıl</SelectItem>
+                          <SelectItem value="31+">31+ yıl</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -665,7 +673,6 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="bahce-kati">Bahçe Katı</SelectItem>
                           <SelectItem value="bodrum">Bodrum</SelectItem>
                           <SelectItem value="zemin">Zemin</SelectItem>
                           <SelectItem value="1">1. Kat</SelectItem>
@@ -677,7 +684,9 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           <SelectItem value="7">7. Kat</SelectItem>
                           <SelectItem value="8">8. Kat</SelectItem>
                           <SelectItem value="9">9. Kat</SelectItem>
-                          <SelectItem value="10+">10+ Kat</SelectItem>
+                          <SelectItem value="10">10. Kat</SelectItem>
+                          <SelectItem value="11+">11+ Kat</SelectItem>
+                          <SelectItem value="cati">Çatı Katı</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -732,13 +741,17 @@ export default function PropertyForm({ property, onClose }: PropertyFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="dogalgaz">Doğalgaz</SelectItem>
-                          <SelectItem value="kombi">Kombi</SelectItem>
+                          <SelectItem value="merkezi">Merkezi Sistem</SelectItem>
+                          <SelectItem value="kombi">Kombi (Doğalgaz)</SelectItem>
                           <SelectItem value="kalorifer">Kalorifer</SelectItem>
                           <SelectItem value="klima">Klima</SelectItem>
-                          <SelectItem value="elektrik">Elektrik</SelectItem>
-                          <SelectItem value="kömür">Kömür</SelectItem>
-                          <SelectItem value="yok">Yok</SelectItem>
+                          <SelectItem value="elektrikli">Elektrikli Radyatör</SelectItem>
+                          <SelectItem value="jeotermal">Jeotermal</SelectItem>
+                          <SelectItem value="gunes">Güneş Enerjisi</SelectItem>
+                          <SelectItem value="soba">Soba</SelectItem>
+                          <SelectItem value="fancoil">Fancoil Ünitesi</SelectItem>
+                          <SelectItem value="yerden">Yerden Isıtma</SelectItem>
+                          <SelectItem value="yok">Isıtma Sistemi Yok</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
