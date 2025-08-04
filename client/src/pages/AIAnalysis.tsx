@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Calculator, TrendingUp, MapPin, Building, Home, Loader2, ArrowRight, DollarSign, BarChart3, Brain } from "lucide-react";
+import { Calculator, TrendingUp, MapPin, Building, Home, Loader2, ArrowRight, DollarSign, BarChart3, Brain, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,23 +8,43 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
-// Konya şehir ve ilçe verileri
+// Konya şehir ve ilçe verileri - Genişletilmiş gerçek mahalle listesi
 const locationsData = [
   {
     il: "Konya",
     ilceler: [
       {
         ilce: "Meram",
-        mahalleler: ["Fatih Mahallesi", "Beyhekim Mahallesi", "Lalebahçe Mahallesi", "Dumlupınar Mahallesi", "Aykent Mahallesi"]
+        mahalleler: [
+          "Fatih Mahallesi", "Beyhekim Mahallesi", "Lalebahçe Mahallesi", "Dumlupınar Mahallesi", 
+          "Aykent Mahallesi", "Pınarbaşı Mahallesi", "Yeniyol Mahallesi", "Kemal Paşa Mahallesi",
+          "Hacıkadir Mahallesi", "Uluırmak Mahallesi", "Kaletepe Mahallesi", "Necmettin Erbakan Mahallesi",
+          "Yemliha Mahallesi", "Turgut Özal Mahallesi", "Alparslan Mahallesi", "Türk Mahallesi",
+          "Fatih Sultan Mehmet Mahallesi", "Merkez Mahallesi", "Çayır Mahallesi", "Aydoğan Mahallesi"
+        ]
       },
       {
         ilce: "Selçuklu", 
-        mahalleler: ["Bosna Hersek Mahallesi", "Yazır Mahallesi", "Sancak Mahallesi", "Buhara Mahallesi", "Horozluhan Mahallesi"]
+        mahalleler: [
+          "Bosna Hersek Mahallesi", "Yazır Mahallesi", "Sancak Mahallesi", "Buhara Mahallesi",
+          "Horozluhan Mahallesi", "Sahip Ata Mahallesi", "Şeker Mahallesi", "Binkonut Mahallesi",
+          "Hanaybaşı Mahallesi", "Akşemsettin Mahallesi", "Ardıçlı Mahallesi", "Akademi Mahallesi",
+          "Malkoçoğlu Mahallesi", "Gülbahçe Mahallesi", "Şahintepe Mahallesi", "Parsana Mahallesi",
+          "Yeni Mahalle", "Kamil Dede Mahallesi", "Şükran Mahallesi", "Cumhuriyet Mahallesi"
+        ]
       },
       {
         ilce: "Karatay",
-        mahalleler: ["Şeker Mahallesi", "Aziziye Mahallesi", "Parsana Mahallesi", "Fevzi Çakmak Mahallesi", "Şükran Mahallesi"]
+        mahalleler: [
+          "Şeker Mahallesi", "Aziziye Mahallesi", "Parsana Mahallesi", "Fevzi Çakmak Mahallesi",
+          "Şükran Mahallesi", "Hacı Fakih Mahallesi", "Nişantaşı Mahallesi", "Övey Mahallesi",
+          "Musalla Bağları Mahallesi", "Vatan Mahallesi", "Keykavus Mahallesi", "Akabe Mahallesi",
+          "Karatay Mahallesi", "Yeniyol Mahallesi", "Hacı Mustafa Mahallesi", "İhsaniye Mahallesi",
+          "Mehmet Veysi Mahallesi", "Büyük Mahalle", "Küçük Mahalle", "Gültepe Mahallesi"
+        ]
       }
     ]
   }
@@ -49,7 +69,10 @@ interface ValuationResult {
     area: number;
     rooms: string;
     distance: string;
+    source: string;
   }>;
+  dataSource: string;
+  analysisDate: string;
 }
 
 export default function AIAnalysis() {
@@ -100,122 +123,57 @@ export default function AIAnalysis() {
       .trim();
   };
 
-  // AI Değerleme fonksiyonu - Gerçek verilerle çalışacak şekilde simüle edildi
-  const performAIValuation = async (formData: typeof form): Promise<ValuationResult> => {
-    // Konya emlak piyasası ortalama değerleri (2025)
-    const baseRates = {
-      "Meram": { min: 8500, max: 15000, avg: 11750 },
-      "Selçuklu": { min: 7500, max: 13500, avg: 10500 },
-      "Karatay": { min: 6500, max: 11500, avg: 9000 }
-    };
+  // AI analiz mutation'ı - Gerçek OpenAI API kullanarak
+  const analysisMutation = useMutation({
+    mutationFn: async (formData: typeof form) => {
+      const location = `${formData.city}, ${formData.district}, ${formData.neighborhood}`.replace(/,\s*,/g, ',').replace(/^,|,$/g, '');
+      
+      const response = await apiRequest("POST", "/api/ai-analysis", {
+        location,
+        propertyType: formData.propertyType,
+        area: formData.area,
+        roomCount: formData.roomCount,
+        buildingAge: formData.buildingAge,
+        floor: formData.floor,
+        heating: formData.heating
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'AI analiz hatası');
+      }
+      
+      return await response.json();
+    },
+    onSuccess: (data: ValuationResult) => {
+      setResult(data);
+      toast({
+        title: "AI Değerleme Tamamlandı",
+        description: "Sahibinden.com verilerinden güncel analiz yapıldı.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Değerleme Hatası",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
-    const districtRate = baseRates[formData.district as keyof typeof baseRates] || baseRates["Karatay"];
-    
-    // Emlak tipi çarpanları
-    const typeMultipliers = {
-      "apartment": 1.0,
-      "house": 1.2, 
-      "office": 0.9,
-      "commercial": 1.1
-    };
-
-    // Oda sayısı çarpanları
-    const roomMultipliers = {
-      "1+1": 0.85,
-      "2+1": 1.0,
-      "3+1": 1.15,
-      "4+1": 1.3,
-      "5+1": 1.45
-    };
-
-    // Bina yaşı çarpanları
-    const ageMultipliers = {
-      "0-5": 1.1,
-      "6-10": 1.0,
-      "11-20": 0.9,
-      "21+": 0.8
-    };
-
-    const typeMultiplier = typeMultipliers[formData.propertyType as keyof typeof typeMultipliers] || 1.0;
-    const roomMultiplier = roomMultipliers[formData.roomCount as keyof typeof roomMultipliers] || 1.0;
-    const ageMultiplier = ageMultipliers[formData.buildingAge as keyof typeof ageMultipliers] || 0.9;
-
-    const finalRate = districtRate.avg * typeMultiplier * roomMultiplier * ageMultiplier;
-    const estimatedValue = finalRate * parseInt(formData.area);
-
-    return {
-      estimatedValue,
-      minValue: estimatedValue * 0.85,
-      maxValue: estimatedValue * 1.15,
-      pricePerSquareMeter: finalRate,
-      marketTrend: "yükseliş",
-      confidence: 87,
-      factors: {
-        location: "Çok İyi",
-        condition: "İyi", 
-        amenities: "Ortalama",
-        marketDemand: "Yüksek"
-      },
-      comparables: [
-        {
-          address: `${formData.neighborhood}, ${formData.district}`,
-          price: estimatedValue * 0.95,
-          area: parseInt(formData.area) + 10,
-          rooms: formData.roomCount,
-          distance: "250m"
-        },
-        {
-          address: `${formData.neighborhood}, ${formData.district}`,
-          price: estimatedValue * 1.05,
-          area: parseInt(formData.area) - 5,
-          rooms: formData.roomCount,
-          distance: "400m"
-        },
-        {
-          address: `${formData.neighborhood}, ${formData.district}`,
-          price: estimatedValue * 0.98,
-          area: parseInt(formData.area),
-          rooms: formData.roomCount,
-          distance: "180m"
-        }
-      ]
-    };
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!form.district || !form.propertyType || !form.area || !form.roomCount) {
       toast({
         title: "Eksik Bilgiler",
-        description: "Lütfen tüm zorunlu alanları doldurun.",
+        description: "Lütfen ilçe, emlak tipi, alan ve oda sayısını doldurun.",
         variant: "destructive",
       });
       return;
     }
 
-    setIsLoading(true);
-    
-    try {
-      // AI analizi simülasyonu (2-3 saniye)
-      await new Promise(resolve => setTimeout(resolve, 2500));
-      
-      const valuationResult = await performAIValuation(form);
-      setResult(valuationResult);
-      
-      toast({
-        title: "AI Değerleme Tamamlandı",
-        description: "Gayrimenkulünüzün detaylı analizi hazırlandı.",
-      });
-    } catch (error) {
-      toast({
-        title: "Değerleme Hatası",
-        description: "Analiz sırasında bir hata oluştu. Lütfen tekrar deneyin.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    analysisMutation.mutate(form);
   };
 
   const formatPrice = (price: number) => {
@@ -417,17 +375,17 @@ export default function AIAnalysis() {
                 <Button 
                   type="submit" 
                   className="w-full bg-mvm-yellow hover:bg-mvm-yellow/90 text-black font-bold text-lg py-3 h-auto"
-                  disabled={isLoading}
+                  disabled={analysisMutation.isPending}
                 >
-                  {isLoading ? (
+                  {analysisMutation.isPending ? (
                     <>
                       <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      AI Analiz Yapıyor...
+                      Sahibinden.com'dan Veri Çekiliyor...
                     </>
                   ) : (
                     <>
                       <Brain className="w-5 h-5 mr-2" />
-                      AI Değerleme Yap
+                      Gerçek Verilerle AI Analizi
                       <ArrowRight className="w-5 h-5 ml-2" />
                     </>
                   )}
@@ -438,14 +396,17 @@ export default function AIAnalysis() {
 
           {/* Sonuç Bölümü */}
           <div className="space-y-6">
-            {isLoading && (
+            {analysisMutation.isPending && (
               <Card className="border-2 border-blue-200 bg-blue-50">
                 <CardContent className="p-6">
                   <div className="text-center">
                     <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-blue-900 mb-2">AI Analiz Yapılıyor</h3>
                     <p className="text-blue-700">
-                      Konya emlak piyasasından veriler analiz ediliyor...
+                      Sahibinden.com'dan güncel veriler çekiliyor ve analiz ediliyor...
+                    </p>
+                    <p className="text-blue-600 text-sm mt-2">
+                      Bu işlem 10-30 saniye sürebilir
                     </p>
                   </div>
                 </CardContent>
@@ -472,6 +433,10 @@ export default function AIAnalysis() {
                       </div>
                       <div className="text-sm text-green-600 mt-2">
                         m² Başına: {formatPrice(result.pricePerSquareMeter)}
+                      </div>
+                      <div className="text-xs text-green-500 mt-1 flex items-center">
+                        <ExternalLink className="w-3 h-3 mr-1" />
+                        Veri Kaynağı: {result.dataSource}
                       </div>
                     </div>
                     
@@ -525,15 +490,22 @@ export default function AIAnalysis() {
                     <div className="space-y-3">
                       {result.comparables.map((comp, index) => (
                         <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                          <div>
+                          <div className="flex-1">
                             <div className="font-medium">{comp.address}</div>
                             <div className="text-sm text-gray-600">
                               {comp.area}m² • {comp.rooms} • {comp.distance} uzakta
+                            </div>
+                            <div className="text-xs text-blue-600 flex items-center mt-1">
+                              <ExternalLink className="w-3 h-3 mr-1" />
+                              {comp.source}
                             </div>
                           </div>
                           <div className="text-right">
                             <div className="font-semibold text-green-600">
                               {formatPrice(comp.price)}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {formatPrice(comp.price / comp.area)}/m²
                             </div>
                           </div>
                         </div>
@@ -544,7 +516,7 @@ export default function AIAnalysis() {
               </>
             )}
 
-            {!result && !isLoading && (
+            {!result && !analysisMutation.isPending && (
               <Card className="border-2 border-gray-200">
                 <CardContent className="p-8 text-center">
                   <Calculator className="w-16 h-16 text-gray-400 mx-auto mb-4" />
@@ -567,9 +539,9 @@ export default function AIAnalysis() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
               <div className="text-center">
                 <Brain className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">Veri Analizi</h4>
+                <h4 className="font-semibold mb-2">Gerçek Veri</h4>
                 <p className="text-gray-600 text-sm">
-                  Konya emlak piyasasından güncel satış ve kiralama verilerini analiz ederiz
+                  Sahibinden.com'dan güncel satış fiyatlarını çekerek analiz yaparız
                 </p>
               </div>
               <div className="text-center">

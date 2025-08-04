@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { smsService } from "./smsService";
 import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema, insertMediaGallerySchema } from "@shared/schema";
+import { analyzeRealEstateWithAI, type PropertyAnalysisRequest } from "./realEstateAnalysis";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -438,7 +439,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Real Estate Analysis endpoint
+  app.post('/api/ai-analysis', async (req, res) => {
+    try {
+      const analysisRequest: PropertyAnalysisRequest = {
+        location: req.body.location || '',
+        propertyType: req.body.propertyType || '',
+        area: req.body.area || '',
+        roomCount: req.body.roomCount || '',
+        buildingAge: req.body.buildingAge,
+        floor: req.body.floor,
+        heating: req.body.heating
+      };
 
+      // Validate required fields
+      if (!analysisRequest.location || !analysisRequest.propertyType || !analysisRequest.area || !analysisRequest.roomCount) {
+        return res.status(400).json({ 
+          message: "Konum, emlak tipi, alan ve oda sayısı zorunlu alanlarıdır" 
+        });
+      }
+
+      console.log("AI analiz başlatılıyor:", analysisRequest);
+      
+      const analysisResult = await analyzeRealEstateWithAI(analysisRequest);
+      
+      console.log("AI analiz tamamlandı:", {
+        estimatedValue: analysisResult.estimatedValue,
+        confidence: analysisResult.confidence,
+        comparablesCount: analysisResult.comparables.length
+      });
+
+      res.json(analysisResult);
+    } catch (error) {
+      console.error("AI analiz hatası:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "AI analiz sırasında hata oluştu" 
+      });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
