@@ -73,6 +73,15 @@ interface NeighborhoodPriceInterface {
   updatedAt: string;
 }
 
+interface MediaGalleryInterface {
+  id: string;
+  filename: string;
+  originalName: string;
+  description?: string;
+  uploadDate: string;
+  createdAt: string;
+}
+
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -212,6 +221,11 @@ export default function Admin() {
   // Fetch neighborhood prices
   const { data: neighborhoodPrices = [] } = useQuery<NeighborhoodPriceInterface[]>({
     queryKey: ['/api/neighborhood-prices'],
+  });
+
+  // Fetch media gallery
+  const { data: mediaGallery = [] } = useQuery<MediaGalleryInterface[]>({
+    queryKey: ['/api/media-gallery'],
   });
 
   // Upload image mutation
@@ -474,6 +488,20 @@ export default function Admin() {
     },
     onError: () => {
       toast({ title: "Hata", description: "Video silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  // Media gallery delete mutation
+  const deleteMediaMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/media-gallery/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/media-gallery"] });
+      toast({ title: "Fotoğraf başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Fotoğraf silinirken hata oluştu", variant: "destructive" });
     },
   });
 
@@ -1914,9 +1942,49 @@ export default function Admin() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {/* Media items will be loaded here */}
-                </div>
+                {mediaGallery.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    Henüz fotoğraf yüklenmemiş.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {mediaGallery.map((item) => (
+                      <Card key={item.id} className="overflow-hidden group">
+                        <div className="relative">
+                          <img 
+                            src={item.filename} 
+                            alt={item.description || item.originalName}
+                            className="w-full h-48 object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center">
+                            <Button
+                              onClick={() => {
+                                if (confirm(`"${item.originalName}" fotoğrafını silmek istediğinizden emin misiniz?`)) {
+                                  deleteMediaMutation.mutate(item.id);
+                                }
+                              }}
+                              variant="destructive"
+                              size="sm"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                            >
+                              <Trash className="w-4 h-4 mr-1" />
+                              Sil
+                            </Button>
+                          </div>
+                        </div>
+                        <CardContent className="p-3">
+                          <h4 className="font-medium text-sm truncate">{item.originalName}</h4>
+                          {item.description && (
+                            <p className="text-xs text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+                          )}
+                          <p className="text-xs text-gray-500 mt-2">
+                            {new Date(item.uploadDate).toLocaleDateString('tr-TR')}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
