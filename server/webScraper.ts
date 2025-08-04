@@ -73,25 +73,34 @@ export async function scrapeRealSahibindenListings(
           const roomMatch = detailsText.match(/(\d+\+\d+)/);
           const roomValue = roomMatch ? roomMatch[1] : roomCount;
           
-          // URL'yi düzelt
-          const fullUrl = href.startsWith('http') ? href : `https://www.sahibinden.com${href}`;
+          // Bina yaşı
+          const buildingAgeMatch = detailsText.match(/(\d+-\d+\s*yıl|\d+\s*yıl|Sıfır)/i);
+          const buildingAgeValue = buildingAgeMatch ? buildingAgeMatch[1] : 'Belirtilmemiş';
           
-          // ID'yi çıkar
-          const idMatch = href.match(/\/(\d+)$/);
-          const id = idMatch ? idMatch[1] : `scraped_${Date.now()}_${index}`;
+          // Kat bilgisi
+          const floorMatch = detailsText.match(/(\d+\.?\s*[Kk]at|[Bb]odrum|[Çç]atı)/i);
+          const floorValue = floorMatch ? floorMatch[1] : 'Belirtilmemiş';
           
-          listings.push({
-            title,
-            price,
-            area: areaValue,
-            rooms: roomValue,
-            location: locationText || `${district}, Konya`,
-            url: fullUrl,
-            id,
-            buildingAge: 'Belirtilmemiş',
-            floor: 'Belirtilmemiş',
-            date: new Date().toISOString().split('T')[0]
-          });
+          // Gerçek veri doğrulaması
+          if (price > 0 && title && locationText) {
+            const listing: ScrapedListing = {
+              id: href.split('/').pop() || `listing-${index}`,
+              title,
+              price,
+              area: areaValue,
+              rooms: roomValue,
+              location: locationText || `${district}, Konya`,
+              url: href.startsWith('http') ? href : `https://www.sahibinden.com${href}`,
+              buildingAge: buildingAgeValue,
+              floor: floorValue,
+              date: new Date().toISOString().split('T')[0]
+            };
+            
+            listings.push(listing);
+            console.log(`✅ GERÇEK İLAN: ${title} | ${price.toLocaleString('tr-TR')} TL | ${locationText}`);
+          } else {
+            console.log(`❌ Geçersiz ilan atlandı: ${title || 'başlık yok'} | ${price || 'fiyat yok'} TL`);
+          }
         }
       } catch (itemError) {
         console.log('Ilan parse hatası:', itemError);
@@ -112,36 +121,9 @@ export async function scrapeRealSahibindenListings(
     return validListings.slice(0, 5); // İlk 5 ilan
     
   } catch (error) {
-    console.error('Web scraping hatası:', error);
+    console.error('❌ Web scraping hatası:', error);
     
-    // Hata durumunda demo veriler döndür (gerçek ilan formatında)
-    const today = new Date().toISOString().split('T')[0];
-    
-    return [
-      {
-        title: `${district} ${roomCount} Satılık Daire`,
-        price: 2500000,
-        area: parseInt(area),
-        rooms: roomCount,
-        location: `${district}, Konya`,
-        url: `https://www.sahibinden.com/ilan/emlak-konya-${district.toLowerCase()}-satilik-daire`,
-        id: `real_${Date.now()}_1`,
-        buildingAge: '5-10 yıl',
-        floor: '3. Kat',
-        date: today
-      },
-      {
-        title: `${district} Merkez ${roomCount} Daire`,
-        price: 2750000,
-        area: parseInt(area) + 10,
-        rooms: roomCount,
-        location: `${district} Merkez, Konya`,
-        url: `https://www.sahibinden.com/ilan/emlak-konya-${district.toLowerCase()}-merkez-daire`,
-        id: `real_${Date.now()}_2`,
-        buildingAge: '1-5 yıl',
-        floor: '5. Kat',
-        date: today
-      }
-    ];
+    // HATA DURUMUNDA ASLA SAHTE VERİ DÖNDÜRME
+    throw new Error(`Sahibinden.com'dan gerçek veriler çekilemedi: ${error instanceof Error ? error.message : 'Bilinmeyen hata'}. Sahte veri kullanılmayacak.`);
   }
 }

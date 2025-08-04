@@ -102,24 +102,35 @@ export async function analyzeRealEstateWithAI(request: PropertyAnalysisRequest):
   }
 }
 
-// Manuel analiz fonksiyonu - gerçek verilerle matematiksel hesaplama
+// Manuel analiz fonksiyonu - SADECE gerçek verilerle matematiksel hesaplama
 function performManualAnalysis(request: PropertyAnalysisRequest, realListings: ScrapedListing[]): PropertyAnalysisResult {
-  const prices = realListings.map(listing => listing.price).filter(price => price > 0);
-  const areas = realListings.map(listing => listing.area).filter(area => area > 0);
+  console.log(`🔍 Manuel analiz başlatılıyor. ${realListings.length} adet GERÇEK ilan var.`);
   
-  if (prices.length === 0) {
-    throw new Error('Geçerli fiyat verisi bulunamadı');
+  // Sadece geçerli fiyatlı ilanları filtrele
+  const validListings = realListings.filter(listing => 
+    listing.price > 0 && 
+    listing.title && 
+    listing.location &&
+    !listing.title.toLowerCase().includes('örnek') &&
+    !listing.title.toLowerCase().includes('test')
+  );
+  
+  console.log(`✅ ${validListings.length} adet doğrulanmış gerçek ilan kullanılacak`);
+  
+  if (validListings.length === 0) {
+    throw new Error('GERÇEK ilan verisi bulunamadı. Sahte veri kullanılmayacak.');
   }
 
-  // Temel istatistikler
-  const avgPrice = prices.reduce((sum, price) => sum + price, 0) / prices.length;
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
+  const prices = validListings.map(listing => listing.price);
+  const areas = validListings.map(listing => listing.area).filter(area => area > 0);
   
-  // M² fiyatları
-  const pricePerSqm = areas.length > 0 
-    ? areas.map((area, index) => prices[index] / area).filter(price => price > 0)
-    : [];
+  // Gerçek verilerle istatistik
+  const avgPrice = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+  
+  // M² fiyatları - sadece geçerli alan verisi olanlar
+  const pricePerSqm = validListings
+    .filter(listing => listing.area > 0)
+    .map(listing => listing.price / listing.area);
   
   const avgPricePerSqm = pricePerSqm.length > 0 
     ? pricePerSqm.reduce((sum, price) => sum + price, 0) / pricePerSqm.length
@@ -131,28 +142,30 @@ function performManualAnalysis(request: PropertyAnalysisRequest, realListings: S
   const minValue = Math.round(estimatedValue * 0.9);
   const maxValue = Math.round(estimatedValue * 1.1);
 
+  console.log(`💰 GERÇEK VERİ SONUCU: Ortalama ${avgPricePerSqm.toLocaleString('tr-TR')} TL/m² | Toplam değer: ${estimatedValue.toLocaleString('tr-TR')} TL`);
+
   return {
     estimatedValue,
     minValue,
     maxValue,
     pricePerSquareMeter: Math.round(avgPricePerSqm),
     marketTrend: 'sabit',
-    confidence: realListings.length >= 3 ? 85 : 70,
+    confidence: validListings.length >= 3 ? 85 : 70,
     factors: {
-      location: `${request.location} bölgesinde ${realListings.length} aktif ilan`,
-      condition: 'Gerçek ilanlardan hesaplandı',
+      location: `${request.location} - ${validListings.length} GERÇEK aktif ilan`,
+      condition: 'Doğrulanmış Sahibinden.com ilanları',
       amenities: `${request.roomCount} oda, ${request.buildingAge || 'belirtilmemiş'} yaş`,
-      marketDemand: 'Sahibinden.com verilerine dayalı'
+      marketDemand: 'Güncel gerçek piyasa verileri'
     },
-    comparables: realListings.slice(0, 3).map(listing => ({
+    comparables: validListings.slice(0, 3).map(listing => ({
       address: listing.location,
       price: listing.price,
       area: listing.area,
       rooms: listing.rooms,
-      distance: '0-2 km',
-      source: 'Sahibinden.com'
+      distance: 'Aynı bölge',
+      source: 'Sahibinden.com (Doğrulanmış)'
     })),
-    dataSource: 'Sahibinden.com - Gerçek Zamanlı (Manuel Analiz)',
+    dataSource: `${validListings.length} Gerçek Sahibinden.com İlanı (Manuel Analiz)`,
     analysisDate: new Date().toISOString().split('T')[0]
   };
 }
