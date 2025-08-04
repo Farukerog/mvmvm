@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import backgroundTexture from "@assets/dccb62a3-83f1-4e54-a76a-b45bfeb0b067_1754305629659.jpg";
 
@@ -119,6 +119,15 @@ interface ValuationResult {
 
 export default function AIAnalysis() {
   const { toast } = useToast();
+  
+  // Consultants verilerini çek
+  const { data: consultants = [] } = useQuery({
+    queryKey: ["/api/consultants"],
+  });
+  
+  // İlk consultant'ın telefon numarasını al (varsa)
+  const primaryPhone = consultants[0]?.phone || "+905555555555";
+  
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ValuationResult | null>(null);
   const [realListings, setRealListings] = useState<any[]>([]);
@@ -595,14 +604,14 @@ export default function AIAnalysis() {
                         {result.message}
                       </h3>
                       <p className="text-gray-600 mb-6">
-                        Bu mahalle için detaylı piyasa analizi ve doğru değerleme yapmak için 
+                        Bu mülk için detaylı piyasa analizi ve doğru değerleme yapmak için 
                         uzman ekibimizle görüşmenizi öneriyoruz.
                       </p>
                       <Button 
-                        onClick={() => window.location.href = 'tel:+905324537325'}
+                        onClick={() => window.location.href = 'tel:4446863'}
                         className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-3"
                       >
-                        Hemen Ara: 0532 453 73 25
+                        Hemen Ara: 444 68 63
                       </Button>
                     </div>
                   </div>
@@ -803,35 +812,65 @@ export default function AIAnalysis() {
           </div>
         </div>
 
-        {/* Alt Bilgi */}
-        <div className="mt-12 text-center">
-          <div className="bg-white/95 backdrop-blur-md rounded-lg p-6 shadow-xl max-w-4xl mx-auto">
+        {/* İletişim Bölümü */}
+        <div className="mt-12">
+          <div className="bg-white/95 backdrop-blur-md rounded-lg p-8 shadow-xl max-w-4xl mx-auto text-center">
             <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-              AI Destekli Emlak Değerleme Nasıl Çalışır?
+              Detaylı Değerleme ve Satış Desteği
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-              <div className="text-center">
-                <Brain className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">100% Gerçek Veri</h4>
+            <p className="text-gray-600 mb-6 text-lg">
+              Uzman danışmanlarımızdan ayrıntılı değerleme raporu alın ve satış sürecinizi hızlandırın
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              <div className="text-center p-4 border border-gray-200 rounded-lg">
+                <div className="w-16 h-16 bg-mvm-yellow/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Calculator className="w-8 h-8 text-mvm-yellow" />
+                </div>
+                <h4 className="font-semibold mb-2">Profesyonel Değerleme</h4>
                 <p className="text-gray-600 text-sm">
-                  Sadece Sahibinden.com'dan aktif ilanları çekiyoruz. Hiç sahte veri kullanmıyoruz.
+                  Saha araştırması ile desteklenen detaylı değerleme raporu
                 </p>
               </div>
-              <div className="text-center">
-                <BarChart3 className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">Gerçek Karşılaştırma</h4>
+              
+              <div className="text-center p-4 border border-gray-200 rounded-lg">
+                <div className="w-16 h-16 bg-mvm-yellow/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Home className="w-8 h-8 text-mvm-yellow" />
+                </div>
+                <h4 className="font-semibold mb-2">Satış Danışmanlığı</h4>
                 <p className="text-gray-600 text-sm">
-                  Sadece gerçek, aktif ilanlarla karşılaştırma yapıyoruz. Sahte örnek yok.
-                </p>
-              </div>
-              <div className="text-center">
-                <TrendingUp className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">Piyasa Analizi</h4>
-                <p className="text-gray-600 text-sm">
-                  Mevcut piyasa trendlerini ve fiyat hareketlerini değerlendiririz
+                  Gayrimenkulünüzü en iyi şartlarda satma stratejileri
                 </p>
               </div>
             </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Button 
+                onClick={() => window.open(`tel:${primaryPhone}`, '_self')}
+                className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-3 rounded-lg flex items-center gap-2"
+              >
+                📞 Hemen Ara
+              </Button>
+              
+              <Button 
+                onClick={() => window.open(`https://wa.me/${primaryPhone.replace(/[^0-9]/g, '')}`, '_blank')}
+                className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-3 rounded-lg flex items-center gap-2"
+              >
+                💬 WhatsApp
+              </Button>
+              
+              <Button 
+                onClick={() => window.location.href = '/iletisim'}
+                variant="outline"
+                className="text-mvm-yellow border-mvm-yellow hover:bg-mvm-yellow hover:text-black text-lg px-8 py-3 rounded-lg"
+              >
+                📧 İletişim Formu
+              </Button>
+            </div>
+            
+            <p className="text-gray-500 text-sm mt-4">
+              Pazartesi - Cumartesi: 09:00 - 18:00 | Pazar: 10:00 - 16:00
+            </p>
           </div>
         </div>
       </div>
