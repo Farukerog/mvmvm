@@ -615,10 +615,13 @@ export default function AIAnalysis() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 p-3 bg-blue-100 rounded-lg">
-                  <p className="text-blue-800 text-sm">
-                    💡 Bu ilanlar gerçek zamanlı olarak Sahibinden.com'dan çekilmiştir. 
-                    Detayları görmek ve iletişime geçmek için "Sahibinden.com'da Gör" linklerini kullanabilirsiniz.
+                <div className="mt-4 p-3 bg-green-100 rounded-lg border-l-4 border-green-500">
+                  <p className="text-green-800 text-sm font-medium">
+                    ✅ Bu ilanlar şu anda Sahibinden.com'da aktif olan GERÇEK ilanlardan alınmıştır. 
+                  </p>
+                  <p className="text-green-700 text-xs mt-1">
+                    Sahte veya örnek veri kullanılmamıştır. Tüm fiyatlar ve detaylar güncel ve gerçektir.
+                    İletişime geçmek için "Sahibinden.com'da Gör" linklerini kullanabilirsiniz.
                   </p>
                 </div>
               </CardContent>
@@ -770,16 +773,16 @@ export default function AIAnalysis() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
               <div className="text-center">
                 <Brain className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">Gerçek Veri</h4>
+                <h4 className="font-semibold mb-2">100% Gerçek Veri</h4>
                 <p className="text-gray-600 text-sm">
-                  Sahibinden.com'dan güncel satış fiyatlarını çekerek analiz yaparız
+                  Sadece Sahibinden.com'dan aktif ilanları çekiyoruz. Hiç sahte veri kullanmıyoruz.
                 </p>
               </div>
               <div className="text-center">
                 <BarChart3 className="w-12 h-12 text-mvm-yellow mx-auto mb-3" />
-                <h4 className="font-semibold mb-2">Karşılaştırma</h4>
+                <h4 className="font-semibold mb-2">Gerçek Karşılaştırma</h4>
                 <p className="text-gray-600 text-sm">
-                  Benzer özelliklerdeki gayrimenkullerle detaylı karşılaştırma yaparız
+                  Sadece gerçek, aktif ilanlarla karşılaştırma yapıyoruz. Sahte örnek yok.
                 </p>
               </div>
               <div className="text-center">

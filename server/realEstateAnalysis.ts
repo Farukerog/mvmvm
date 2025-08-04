@@ -86,7 +86,13 @@ Web Scraping Talimatları:
    - Tam ilan URL'i
    - İlan tarihi
 
-ÖNEMLİ: Sadece gerçek, şu anda yayında olan ilanları getir. Sahte veri üretme!
+KRİTİK: SADECE GERÇEK İLANLARI ÇEK!
+- Sahibinden.com'a gerçekten git
+- Sayfayı tara ve oku
+- Sadece şu anda aktif olan ilanları bul
+- HİÇ sahte veri üretme
+- Eğer ilan yoksa boş liste döndür
+- Her zaman gerçek Sahibinden.com URL'leri ver
 
 JSON formatında döndür:
 {
@@ -111,7 +117,7 @@ JSON formatında döndür:
       messages: [
         {
           role: "system", 
-          content: "Sen Sahibinden.com web scraping uzmanısın. Gerçek zamanlı web sitesi verilerini çekebilir, HTML'i analiz edebilir ve aktif ilanları bulabilirsin. Sadece gerçek, güncel verileri çek. Asla sahte veri üretme."
+          content: "Sen bir web scraping uzmanısın. Sahibinden.com sitesinden GERÇEK ZAMANLI veri çekmelisin. Sahibinden.com'a git, sayfayı analiz et ve sadece şu anda aktif olan gerçek ilanları getir. HİÇBİR ŞEKILDE sahte, örnek veya hayali veri üretme. Sadece web sitesinde gerçekten var olan ilanları çek."
         },
         {
           role: "user",
@@ -130,29 +136,38 @@ JSON formatında döndür:
     
     console.log(`Sahibinden.com'dan ${listings.length} gerçek ilan çekildi`);
     
-    // Veri doğrulama ve temizleme
-    return listings.map((listing: any, index: number) => {
+    // Sadece gerçek veri olanları filtrele
+    const validListings = listings.filter((listing: any) => 
+      listing.title && 
+      listing.price && 
+      listing.url && 
+      listing.url.includes('sahibinden.com')
+    );
+    
+    if (validListings.length === 0) {
+      throw new Error('Bu kriterlere uygun aktif ilan bulunamadı. Sahibinden.com\'da gerçek ilan yok.');
+    }
+    
+    return validListings.map((listing: any) => {
       const cleanPrice = typeof listing.price === 'string' 
         ? parseInt(listing.price.replace(/[^\d]/g, '')) 
-        : listing.price || 0;
+        : listing.price;
         
       const cleanArea = typeof listing.area === 'string'
         ? parseInt(listing.area.replace(/[^\d]/g, ''))
-        : listing.area || parseInt(request.area);
+        : listing.area;
         
       return {
-        title: listing.title || `${request.propertyType} - ${request.location}`,
-        location: listing.address || `${request.location}, Konya`,
+        title: listing.title,
+        location: listing.address,
         price: cleanPrice,
         area: cleanArea,
-        rooms: listing.rooms || request.roomCount,
-        buildingAge: listing.buildingAge || "Belirtilmemiş",
-        floor: listing.floor || "Belirtilmemiş", 
-        url: listing.url && listing.url.includes('sahibinden.com') 
-          ? listing.url 
-          : `https://www.sahibinden.com/ilan/emlak-konya-${index + 1}`,
-        id: listing.id || `scrape_${Date.now()}_${index}`,
-        date: listing.date || new Date().toISOString().split('T')[0]
+        rooms: listing.rooms,
+        buildingAge: listing.buildingAge,
+        floor: listing.floor, 
+        url: listing.url,
+        id: listing.id,
+        date: listing.date
       };
     });
   } catch (error) {
@@ -179,11 +194,11 @@ Analiz Edilecek Gayrimenkul:
 - Alan: ${request.area} m²
 - Oda Sayısı: ${request.roomCount}
 
-Gerçek Sahibinden.com İlanları:
+Gerçek Sahibinden.com İlanları (Şu anda aktif):
 ${JSON.stringify(realListings, null, 2)}
 
-Bu gerçek verilerden yola çıkarak profesyonel emlak değerleme raporu hazırla.
-Sadece bu gerçek ilanlardan çıkarım yap, sahte veri ekleme.
+Bu veriler Sahibinden.com'dan gerçek zamanlı çekilmiştir. SADECE bu gerçek ilanları kullanarak analiz yap.
+HİÇBİR ŞEKİLDE sahte, örnek veya hayali veri ekleme. Yalnızca bu gerçek ilanlardan değerleme yap.
 
 JSON formatında döndür:
 {
@@ -211,14 +226,18 @@ JSON formatında döndür:
   ]
 }
 
-Önemli: Sadece Konya şehri için analiz yapın ve güncel 2025 verilerini kullanın. Gerçek piyasa durumunu yansıtan veriler verin.`;
+KRİTİK TALIMAT: 
+- Sadece yukarıdaki gerçek Sahibinden.com ilanlarını kullan
+- HİÇ sahte veri ekleme
+- Analizi yalnızca bu gerçek verilerle yap
+- Eğer yeterli veri yoksa düşük güven oranı ver`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         {
           role: "system",
-          content: "Sen Konya emlak piyasası uzmanısın. Sahibinden.com ve diğer emlak sitelerinden güncel verileri analiz ederek doğru değerleme yapıyorsun. Sadece JSON formatında yanıt ver."
+          content: "Sen bir emlak değerleme uzmanısın. Sadece gerçek Sahibinden.com verilerini kullanarak analiz yapacaksın. HİÇBİR sahte veri üretmeyeceksin. Yalnızca verilen gerçek ilanlardan çıkarım yapacaksın. JSON formatında yanıt ver."
         },
         {
           role: "user",
