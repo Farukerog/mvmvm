@@ -125,8 +125,9 @@ export default function AIAnalysis() {
     queryKey: ["/api/consultants"],
   });
   
-  // İlk consultant'ın telefon numarasını al (varsa)
-  const primaryPhone = (consultants as any[])[0]?.phone || "+905555555555";
+  // Gerçek telefon numaraları
+  const whatsappNumber = "+905077564242";
+  const phoneNumber = "4446863";
   
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ValuationResult | null>(null);
@@ -846,7 +847,7 @@ export default function AIAnalysis() {
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button 
-                onClick={() => window.open(`tel:${primaryPhone}`, '_self')}
+                onClick={() => window.open(`tel:${phoneNumber}`, '_self')}
                 className="bg-green-600 hover:bg-green-700 text-white font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
               >
                 <Phone className="w-6 h-6" />
@@ -854,7 +855,7 @@ export default function AIAnalysis() {
               </Button>
               
               <Button 
-                onClick={() => window.open(`https://wa.me/${primaryPhone.replace(/[^0-9]/g, '')}`, '_blank')}
+                onClick={() => window.open(`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}`, '_blank')}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
               >
                 <MessageCircle className="w-6 h-6" />
