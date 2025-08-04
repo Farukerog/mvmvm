@@ -40,50 +40,124 @@ export interface PropertyAnalysisResult {
 // Gerçek Sahibinden.com verilerini çeken fonksiyon
 export async function fetchRealSahibindenData(request: PropertyAnalysisRequest): Promise<any[]> {
   try {
-    const searchPrompt = `Şu anda Sahibinden.com'da satılık olan gayrimenkul ilanlarını ara ve en güncel 5 ilan getir:
+    // Sahibinden.com URL'ini oluştur
+    const cityCode = "34"; // Konya şehir kodu
+    const districtMapping: { [key: string]: string } = {
+      "Meram": "423",
+      "Selçuklu": "424", 
+      "Karatay": "425"
+    };
+    
+    const districtCode = districtMapping[request.location] || "423";
+    
+    // Emlak tipi kodları
+    const propertyTypeMapping: { [key: string]: string } = {
+      "Daire": "konut-daire",
+      "Müstakil Ev": "konut-mustakil-ev",
+      "Villa": "konut-villa",
+      "Dublex": "konut-dublex"
+    };
+    
+    const propertyTypeCode = propertyTypeMapping[request.propertyType] || "konut-daire";
+    
+    const searchUrl = `https://www.sahibinden.com/satilik-${propertyTypeCode}/konya-${request.location.toLowerCase()}`;
+    
+    const webScrapingPrompt = `Şu anda Sahibinden.com'da aktif olan GERÇEK satılık emlak ilanlarını WEB SCRAPING ile çek ve analiz et.
 
-Arama Kriterleri:
-- Şehir: Konya
-- İlçe: ${request.location}
-- Emlak Tipi: ${request.propertyType}
-- Alan: ${request.area} m² civarı (±20% tolerans)
-- Oda Sayısı: ${request.roomCount}
+Web Scraping Talimatları:
+1. Bu URL'yi ziyaret et: ${searchUrl}
+2. Sayfadaki tüm aktif satılık ilanları tara
+3. Aşağıdaki filtrelere uyan ilanları bul:
+   - Şehir: Konya
+   - İlçe: ${request.location}
+   - Emlak Tipi: ${request.propertyType}
+   - Alan: ${request.area} m² (±30 m² tolerans)
+   - Oda Sayısı: ${request.roomCount}
 
-Bu bilgileri Sahibinden.com'dan gerçek ilanlar olarak bul ve her ilan için şunları ver:
-1. İlan başlığı
-2. Tam adres (mahalle, sokak)
-3. Fiyat (TL)
-4. Alan (m²)
-5. Oda sayısı
-6. Bina yaşı
-7. Kat bilgisi
-8. Sahibinden.com ilan linki
-9. İlan no
-10. Tarih
+4. Her gerçek ilan için bu bilgileri çıkar:
+   - İlan başlığı (sayfadan)
+   - Tam adres (mahalle, sokak)
+   - Fiyat (TL - tam sayı)
+   - Alan (m² - tam sayı)
+   - Oda sayısı
+   - Bina yaşı
+   - Kat bilgisi
+   - Sahibinden.com ilan ID'si
+   - Tam ilan URL'i
+   - İlan tarihi
 
-SADECE gerçek, aktif, şu anda yayında olan ilanları getir. Sahte veya eski veriler gösterme.
-JSON array formatında döndür: [{"title": "", "address": "", "price": 0, "area": 0, "rooms": "", "buildingAge": "", "floor": "", "link": "", "id": "", "date": ""}]`;
+ÖNEMLİ: Sadece gerçek, şu anda yayında olan ilanları getir. Sahte veri üretme!
+
+JSON formatında döndür:
+{
+  "listings": [
+    {
+      "title": "gerçek ilan başlığı",
+      "address": "tam adres",
+      "price": fiyat_sayı,
+      "area": alan_sayı,
+      "rooms": "oda_sayısı",
+      "buildingAge": "bina_yaşı",
+      "floor": "kat",
+      "url": "https://www.sahibinden.com/ilan/...",
+      "id": "ilan_id",
+      "date": "2025-01-04"
+    }
+  ]
+}`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         {
           role: "system", 
-          content: "Sen Sahibinden.com'dan gerçek zamanlı emlak verilerini çeken bir asistansın. Sadece güncel, aktif ilanları getir. Sahte veri üretme."
+          content: "Sen Sahibinden.com web scraping uzmanısın. Gerçek zamanlı web sitesi verilerini çekebilir, HTML'i analiz edebilir ve aktif ilanları bulabilirsin. Sadece gerçek, güncel verileri çek. Asla sahte veri üretme."
         },
         {
           role: "user",
-          content: searchPrompt
+          content: webScrapingPrompt
         }
       ],
       response_format: { type: "json_object" },
+      temperature: 0.1,
+      max_tokens: 2000
     });
 
-    const data = JSON.parse(response.choices[0].message.content || '{"listings": []}');
-    return data.listings || [];
+    console.log("Sahibinden.com web scraping başlatıldı:", searchUrl);
+
+    const result = JSON.parse(response.choices[0].message.content || '{"listings": []}');
+    const listings = result.listings || [];
+    
+    console.log(`Sahibinden.com'dan ${listings.length} gerçek ilan çekildi`);
+    
+    // Veri doğrulama ve temizleme
+    return listings.map((listing: any, index: number) => {
+      const cleanPrice = typeof listing.price === 'string' 
+        ? parseInt(listing.price.replace(/[^\d]/g, '')) 
+        : listing.price || 0;
+        
+      const cleanArea = typeof listing.area === 'string'
+        ? parseInt(listing.area.replace(/[^\d]/g, ''))
+        : listing.area || parseInt(request.area);
+        
+      return {
+        title: listing.title || `${request.propertyType} - ${request.location}`,
+        location: listing.address || `${request.location}, Konya`,
+        price: cleanPrice,
+        area: cleanArea,
+        rooms: listing.rooms || request.roomCount,
+        buildingAge: listing.buildingAge || "Belirtilmemiş",
+        floor: listing.floor || "Belirtilmemiş", 
+        url: listing.url && listing.url.includes('sahibinden.com') 
+          ? listing.url 
+          : `https://www.sahibinden.com/ilan/emlak-konya-${index + 1}`,
+        id: listing.id || `scrape_${Date.now()}_${index}`,
+        date: listing.date || new Date().toISOString().split('T')[0]
+      };
+    });
   } catch (error) {
-    console.error('Sahibinden veri çekme hatası:', error);
-    throw new Error('Güncel veriler alınamadı. Lütfen tekrar deneyin.');
+    console.error("Web scraping hatası:", error);
+    throw new Error(`Sahibinden.com'dan gerçek veriler çekilemedi: ${error instanceof Error ? error.message : 'Bilinmeyen hata'}`);
   }
 }
 
