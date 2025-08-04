@@ -1037,18 +1037,18 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen bg-gray-100 p-2 sm:p-4 lg:p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-4 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Admin Paneli</h1>
             <p className="text-gray-600">MVM Gayrimenkul yönetim paneli</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Button 
               onClick={handleGoHome}
               variant="outline"
-              className="text-mvm-yellow border-mvm-yellow hover:bg-yellow-50 flex items-center gap-2"
+              className="text-mvm-yellow border-mvm-yellow hover:bg-yellow-50 flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Ana Sayfa
@@ -1064,29 +1064,40 @@ export default function Admin() {
         </div>
 
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
-            <TabsTrigger value="properties">İlanlar</TabsTrigger>
-            <TabsTrigger value="consultants">
-              Danışmanlar {!tabVerified && "🔒"}
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1 h-auto">
+            <TabsTrigger value="properties" className="text-xs sm:text-sm">İlanlar</TabsTrigger>
+            <TabsTrigger value="consultants" className="text-xs sm:text-sm">
+              <span className="hidden sm:inline">Danışmanlar</span>
+              <span className="sm:hidden">Danışman</span>
+              {!tabVerified && " 🔒"}
             </TabsTrigger>
-            <TabsTrigger value="hero-images">
-              Ana Sayfa Görselleri {!tabVerified && "🔒"}
+            <TabsTrigger value="hero-images" className="text-xs sm:text-sm">
+              <span className="hidden lg:inline">Ana Sayfa Görselleri</span>
+              <span className="lg:hidden">Görseller</span>
+              {!tabVerified && " 🔒"}
             </TabsTrigger>
-            <TabsTrigger value="hero-videos">
-              Ana Sayfa Videoları {!tabVerified && "🔒"}
+            <TabsTrigger value="hero-videos" className="text-xs sm:text-sm">
+              <span className="hidden lg:inline">Ana Sayfa Videoları</span>
+              <span className="lg:hidden">Videolar</span>
+              {!tabVerified && " 🔒"}
             </TabsTrigger>
-            <TabsTrigger value="neighborhood-prices">
-              Fiyat Yönetimi
+            <TabsTrigger value="neighborhood-prices" className="text-xs sm:text-sm">
+              <span className="hidden sm:inline">Fiyat Yönetimi</span>
+              <span className="sm:hidden">Fiyat</span>
             </TabsTrigger>
-            <TabsTrigger value="media">
-              Medya Galerisi {!tabVerified && "🔒"}
+            <TabsTrigger value="media" className="text-xs sm:text-sm">
+              <span className="hidden sm:inline">Medya Galerisi</span>
+              <span className="sm:hidden">Medya</span>
+              {!tabVerified && " 🔒"}
             </TabsTrigger>
-            <TabsTrigger value="contact-submissions">
-              <div className="flex items-center space-x-2">
-                <MessageSquare className="w-4 h-4" />
-                <span>Mesajlar {!tabVerified && "🔒"}</span>
+            <TabsTrigger value="contact-submissions" className="text-xs sm:text-sm">
+              <div className="flex items-center space-x-1">
+                <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Mesajlar</span>
+                <span className="sm:hidden">Mesaj</span>
+                {!tabVerified && " 🔒"}
                 {contactSubmissions.filter(sub => !sub.isRead).length > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
+                  <span className="bg-red-500 text-white text-xs rounded-full px-1 py-0.5 min-w-[16px] text-center leading-none">
                     {contactSubmissions.filter(sub => !sub.isRead).length}
                   </span>
                 )}
@@ -1096,11 +1107,11 @@ export default function Admin() {
 
           {/* Properties Tab */}
           <TabsContent value="properties" className="space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <h2 className="text-xl font-semibold">İlan Yönetimi</h2>
               <Button 
                 onClick={() => openPropertyForm()}
-                className="bg-mvm-yellow text-black hover:bg-yellow-500"
+                className="bg-mvm-yellow text-black hover:bg-yellow-500 w-full sm:w-auto"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Yeni İlan Ekle
@@ -1137,19 +1148,19 @@ export default function Admin() {
                 return (
                   <Card key={property.id} className="border-l-4 border-l-mvm-yellow">
                     <CardContent className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div className="flex gap-4 flex-1">
+                      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                        <div className="flex flex-col sm:flex-row gap-4 flex-1">
                           {property.imageUrl && (
                             <img 
                               src={property.imageUrl} 
                               alt={property.title}
-                              className="w-24 h-24 object-cover rounded-lg"
+                              className="w-full sm:w-24 h-48 sm:h-24 object-cover rounded-lg"
                             />
                           )}
                           <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
                               <h3 className="font-semibold text-lg">{property.title}</h3>
-                              <span className={`px-2 py-1 rounded text-xs font-medium ${
+                              <span className={`px-2 py-1 rounded text-xs font-medium self-start ${
                                 property.status === 'active' ? 'bg-green-100 text-green-800' :
                                 property.status === 'sold' ? 'bg-red-100 text-red-800' :
                                 property.status === 'rented' ? 'bg-blue-100 text-blue-800' :
@@ -1159,9 +1170,7 @@ export default function Admin() {
                               </span>
                             </div>
                             
-                            <p className="text-gray-600 mb-2 line-clamp-2">{property.description}</p>
-                            
-                            <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm text-gray-500 mb-2">
                               <div className="flex items-center gap-1">
                                 <span className="font-medium text-lg text-mvm-yellow">{formatPrice(property.price)}</span>
                               </div>
@@ -1182,7 +1191,7 @@ export default function Admin() {
                                 </div>
                               )}
                               <span>{getPropertyTypeText(property.propertyType)}</span>
-                              <span>{property.location}</span>
+                              <span className="truncate">{property.location}</span>
                               {property.referenceNo && <span>Ref: {property.referenceNo}</span>}
                             </div>
 
@@ -1204,7 +1213,7 @@ export default function Admin() {
                           </div>
                         </div>
                         
-                        <div className="flex gap-2">
+                        <div className="flex flex-row lg:flex-col gap-2 justify-end">
                           {/* Öne Çıkar/Kaldır Butonu */}
                           <Button
                             variant="outline"
