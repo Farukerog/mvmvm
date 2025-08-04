@@ -135,6 +135,21 @@ export const insertHeroVideoSchema = createInsertSchema(heroVideos).omit({
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
+// Mahalle fiyat tablosu
+export const neighborhoodPrices = pgTable("neighborhood_prices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  district: varchar("district").notNull(), // İlçe (Meram, Selçuklu, Karatay)
+  neighborhood: varchar("neighborhood").notNull(), // Mahalle
+  buildingAge: varchar("building_age").notNull(), // 0-5, 5-10, 10-15, 15+ yıl
+  pricePerSqm: integer("price_per_sqm").notNull(), // m² fiyatı
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type NeighborhoodPrice = typeof neighborhoodPrices.$inferSelect;
+export type InsertNeighborhoodPrice = typeof neighborhoodPrices.$inferInsert;
+
 // Contact form submissions table
 export const contactSubmissions = pgTable("contact_submissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

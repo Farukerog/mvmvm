@@ -6,6 +6,7 @@ import {
   heroVideos,
   contactSubmissions,
   mediaGallery,
+  neighborhoodPrices,
   type User,
   type UpsertUser,
   type Property,
@@ -20,6 +21,8 @@ import {
   type InsertContactSubmission,
   type MediaGallery,
   type InsertMediaGallery,
+  type NeighborhoodPrice,
+  type InsertNeighborhoodPrice,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, gte, sql } from "drizzle-orm";
@@ -72,6 +75,13 @@ export interface IStorage {
   createMediaGalleryItem(item: InsertMediaGallery): Promise<MediaGallery>;
   updateMediaGalleryItem(id: string, item: Partial<InsertMediaGallery>): Promise<MediaGallery>;
   deleteMediaGalleryItem(id: string): Promise<void>;
+  
+  // Neighborhood Price operations
+  getNeighborhoodPrices(): Promise<NeighborhoodPrice[]>;
+  getNeighborhoodPrice(id: string): Promise<NeighborhoodPrice | undefined>;
+  createNeighborhoodPrice(price: InsertNeighborhoodPrice): Promise<NeighborhoodPrice>;
+  updateNeighborhoodPrice(id: string, price: Partial<InsertNeighborhoodPrice>): Promise<NeighborhoodPrice>;
+  deleteNeighborhoodPrice(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -305,6 +315,39 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMediaGalleryItem(id: string): Promise<void> {
     await db.delete(mediaGallery).where(eq(mediaGallery.id, id));
+  }
+
+  // Neighborhood Price operations
+  async getNeighborhoodPrices(): Promise<NeighborhoodPrice[]> {
+    return await db.select().from(neighborhoodPrices).orderBy(neighborhoodPrices.district, neighborhoodPrices.neighborhood);
+  }
+
+  async getNeighborhoodPrice(id: string): Promise<NeighborhoodPrice | undefined> {
+    const [price] = await db.select().from(neighborhoodPrices).where(eq(neighborhoodPrices.id, id));
+    return price;
+  }
+
+  async createNeighborhoodPrice(priceData: InsertNeighborhoodPrice): Promise<NeighborhoodPrice> {
+    const [newPrice] = await db.insert(neighborhoodPrices).values({
+      ...priceData,
+      updatedAt: new Date()
+    }).returning();
+    return newPrice;
+  }
+
+  async updateNeighborhoodPrice(id: string, priceData: Partial<InsertNeighborhoodPrice>): Promise<NeighborhoodPrice> {
+    const [updatedPrice] = await db.update(neighborhoodPrices)
+      .set({
+        ...priceData,
+        updatedAt: new Date()
+      })
+      .where(eq(neighborhoodPrices.id, id))
+      .returning();
+    return updatedPrice;
+  }
+
+  async deleteNeighborhoodPrice(id: string): Promise<void> {
+    await db.delete(neighborhoodPrices).where(eq(neighborhoodPrices.id, id));
   }
 }
 

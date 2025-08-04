@@ -520,6 +520,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Neighborhood Prices Routes
+  app.get('/api/neighborhood-prices', async (req, res) => {
+    try {
+      const prices = await storage.getNeighborhoodPrices();
+      res.json(prices);
+    } catch (error) {
+      console.error("Error fetching neighborhood prices:", error);
+      res.status(500).json({ message: "Failed to fetch neighborhood prices" });
+    }
+  });
+
+  app.post('/api/neighborhood-prices', async (req, res) => {
+    try {
+      const priceData = req.body;
+      const newPrice = await storage.createNeighborhoodPrice(priceData);
+      res.status(201).json(newPrice);
+    } catch (error) {
+      console.error("Error creating neighborhood price:", error);
+      res.status(500).json({ message: "Failed to create neighborhood price" });
+    }
+  });
+
+  app.put('/api/neighborhood-prices/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const priceData = req.body;
+      const updatedPrice = await storage.updateNeighborhoodPrice(id, priceData);
+      res.json(updatedPrice);
+    } catch (error) {
+      console.error("Error updating neighborhood price:", error);
+      res.status(500).json({ message: "Failed to update neighborhood price" });
+    }
+  });
+
+  app.delete('/api/neighborhood-prices/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteNeighborhoodPrice(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting neighborhood price:", error);
+      res.status(500).json({ message: "Failed to delete neighborhood price" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -62,6 +62,17 @@ interface ContactSubmissionInterface {
   updatedAt: string;
 }
 
+interface NeighborhoodPriceInterface {
+  id: string;
+  district: string;
+  neighborhood: string;
+  buildingAge: string;
+  pricePerSqm: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -110,6 +121,15 @@ export default function Admin() {
   // Property form state
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [editingProperty, setEditingProperty] = useState<PropertyInterface | null>(null);
+  
+  // Neighborhood prices state
+  const [priceForm, setPriceForm] = useState({
+    district: "",
+    neighborhood: "",
+    buildingAge: "",
+    pricePerSqm: ""
+  });
+  const [editingPrice, setEditingPrice] = useState<NeighborhoodPriceInterface | null>(null);
 
   // Hero image form state
   const [heroImageForm, setHeroImageForm] = useState({
@@ -185,6 +205,11 @@ export default function Admin() {
   // Fetch contact submissions
   const { data: contactSubmissions = [] } = useQuery<ContactSubmissionInterface[]>({
     queryKey: ['/api/contact-submissions'],
+  });
+
+  // Fetch neighborhood prices
+  const { data: neighborhoodPrices = [] } = useQuery<NeighborhoodPriceInterface[]>({
+    queryKey: ['/api/neighborhood-prices'],
   });
 
   // Upload image mutation
@@ -478,6 +503,51 @@ export default function Admin() {
     },
   });
 
+  // Neighborhood price mutations
+  const createPriceMutation = useMutation({
+    mutationFn: async (priceData: any) => {
+      const response = await apiRequest("POST", "/api/neighborhood-prices", priceData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/neighborhood-prices'] });
+      setPriceForm({ district: "", neighborhood: "", buildingAge: "", pricePerSqm: "" });
+      toast({ title: "Mahalle fiyatı başarıyla eklendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Mahalle fiyatı eklenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const updatePriceMutation = useMutation({
+    mutationFn: async ({ id, priceData }: { id: string; priceData: any }) => {
+      const response = await apiRequest("PUT", `/api/neighborhood-prices/${id}`, priceData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/neighborhood-prices'] });
+      setEditingPrice(null);
+      setPriceForm({ district: "", neighborhood: "", buildingAge: "", pricePerSqm: "" });
+      toast({ title: "Mahalle fiyatı başarıyla güncellendi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Mahalle fiyatı güncellenirken hata oluştu", variant: "destructive" });
+    },
+  });
+
+  const deletePriceMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/neighborhood-prices/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/neighborhood-prices'] });
+      toast({ title: "Mahalle fiyatı başarıyla silindi" });
+    },
+    onError: () => {
+      toast({ title: "Hata", description: "Mahalle fiyatı silinirken hata oluştu", variant: "destructive" });
+    },
+  });
+
   const resetConsultantForm = () => {
     setConsultantForm({
       name: "",
@@ -524,6 +594,77 @@ export default function Admin() {
     setHeroVideoFile(null);
     setHeroVideoPreview(null);
   };
+
+  // Neighborhood pricing helper functions
+  const handlePriceSubmit = () => {
+    if (!priceForm.district || !priceForm.neighborhood || !priceForm.buildingAge || !priceForm.pricePerSqm) {
+      toast({ title: "Hata", description: "Tüm alanları doldurun", variant: "destructive" });
+      return;
+    }
+
+    const priceData = {
+      district: priceForm.district,
+      neighborhood: priceForm.neighborhood,
+      buildingAge: priceForm.buildingAge,
+      pricePerSqm: parseInt(priceForm.pricePerSqm),
+      isActive: true
+    };
+
+    if (editingPrice) {
+      updatePriceMutation.mutate({ id: editingPrice.id, priceData });
+    } else {
+      createPriceMutation.mutate(priceData);
+    }
+  };
+
+  const handleEditPrice = (price: NeighborhoodPriceInterface) => {
+    setEditingPrice(price);
+    setPriceForm({
+      district: price.district,
+      neighborhood: price.neighborhood,
+      buildingAge: price.buildingAge,
+      pricePerSqm: price.pricePerSqm.toString()
+    });
+  };
+
+  const handleCancelPriceEdit = () => {
+    setEditingPrice(null);
+    setPriceForm({ district: "", neighborhood: "", buildingAge: "", pricePerSqm: "" });
+  };
+
+  // Districts and neighborhoods data
+  const districtData = {
+    "Meram": [
+      "Araplar", "Atalar", "Aşkan", "Bahçelievler", "Beyhekim", "Büyükşehir", "Dumlupınar",
+      "Emirgazi", "Erdem", "Gergis", "Göztepe", "Gümrük", "Günyüzü", "Hıdırbey", "Hisar",
+      "İçerişehir", "Karahöyük", "Karaönder", "Kışla", "Konur", "Köyceğiz", "Lalebahçe",
+      "Mer", "Muhsinbey", "Necmettin Erbakan", "Orta", "Ovakavağı", "Özgül", "Pirimehmet",
+      "Şafak", "Şeker", "Şükraniye", "Tebrizkent", "Topraklık", "Turizm", "Uluırmak",
+      "Unutkan", "Üçler", "Vakvak", "Veysel Karani", "Yenişehir", "Yunus Emre"
+    ],
+    "Selçuklu": [
+      "Açıksöz", "Altın", "Avedik", "Aziziye", "Büyükkaşıkçı", "Celaliye", "Değirmendere",
+      "Denli", "Fetih", "Fırıncılar", "Gaziler", "Güzelbahçe", "Hacıcelebi", "Hanaybaşı",
+      "Horozluhan", "İhsaniye", "İsmet Paşa", "Karatay", "Kasımpaşa", "Kavgacı", "Konevi",
+      "Korucuk", "Küçüksincan", "Maltepe", "Matbaacılar", "Merkez", "Nişantaş", "Okçular",
+      "Parsana", "Pınarbaşı", "Pınarkent", "Eski Sille", "Sille Ak", "Sirçalı", "Şeyh Şamil",
+      "Şıhlar", "Tahrip", "Tavus", "Yazır", "Yeni Meram", "Yenimahalle", "Yeşiltepe"
+    ],
+    "Karatay": [
+      "Aksinne", "Alevli", "Ateşbazı", "Büyükburunti", "Cölle", "Dere", "Doğanhisar",
+      "Dutlu", "Ekinciler", "Emek", "Fethiye", "Hacısadık", "Hocacihan", "Karlık",
+      "Kayacık", "Kuruköprü", "Ovabayırı", "Pancar", "Pütürge", "Sahibiata", "Sazlıca",
+      "Şükran", "Tahir", "Tayfur", "Tepecik", "Ümraniye", "Yazı", "Yeni"
+    ]
+  };
+
+  const buildingAges = [
+    "0-5",
+    "5-10", 
+    "10-15",
+    "15-20",
+    "20+"
+  ];
 
   const handleHeroVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -862,7 +1003,7 @@ export default function Admin() {
         </div>
 
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="properties">İlanlar</TabsTrigger>
             <TabsTrigger value="consultants">
               Danışmanlar {!tabVerified && "🔒"}
@@ -872,6 +1013,9 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger value="hero-videos">
               Ana Sayfa Videoları {!tabVerified && "🔒"}
+            </TabsTrigger>
+            <TabsTrigger value="neighborhood-prices">
+              Fiyat Yönetimi {!tabVerified && "🔒"}
             </TabsTrigger>
             <TabsTrigger value="media">
               Medya Galerisi {!tabVerified && "🔒"}
@@ -1431,6 +1575,158 @@ export default function Admin() {
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Neighborhood Prices Tab */}
+          <TabsContent value="neighborhood-prices" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold">Mahalle Fiyat Yönetimi</h2>
+              <Button className="bg-mvm-yellow text-black hover:bg-yellow-500">
+                <Plus className="w-4 h-4 mr-2" />
+                Toplu İçe Aktarım
+              </Button>
+            </div>
+            
+            {/* Fiyat Ekleme Formu */}
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingPrice ? "Fiyat Güncelle" : "Yeni Fiyat Ekle"}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-4 gap-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">İlçe</label>
+                    <select
+                      value={priceForm.district}
+                      onChange={(e) => {
+                        setPriceForm({...priceForm, district: e.target.value, neighborhood: ""});
+                      }}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow"
+                    >
+                      <option value="">İlçe Seçin</option>
+                      {Object.keys(districtData).map(district => (
+                        <option key={district} value={district}>{district}</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Mahalle</label>
+                    <select
+                      value={priceForm.neighborhood}
+                      onChange={(e) => setPriceForm({...priceForm, neighborhood: e.target.value})}
+                      disabled={!priceForm.district}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow disabled:bg-gray-100"
+                    >
+                      <option value="">Mahalle Seçin</option>
+                      {priceForm.district && districtData[priceForm.district as keyof typeof districtData]?.map(neighborhood => (
+                        <option key={neighborhood} value={neighborhood}>{neighborhood}</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Bina Yaşı</label>
+                    <select
+                      value={priceForm.buildingAge}
+                      onChange={(e) => setPriceForm({...priceForm, buildingAge: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow"
+                    >
+                      <option value="">Yaş Seçin</option>
+                      {buildingAges.map(age => (
+                        <option key={age} value={age}>{age} yıl</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">m² Fiyatı (TL)</label>
+                    <Input
+                      type="number"
+                      placeholder="Örn: 15000"
+                      value={priceForm.pricePerSqm}
+                      onChange={(e) => setPriceForm({...priceForm, pricePerSqm: e.target.value})}
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex gap-2 mt-4">
+                  <Button 
+                    onClick={handlePriceSubmit}
+                    disabled={createPriceMutation.isPending || updatePriceMutation.isPending}
+                    className="bg-mvm-yellow text-black hover:bg-yellow-500"
+                  >
+                    {editingPrice ? "Güncelle" : "Ekle"}
+                  </Button>
+                  {editingPrice && (
+                    <Button variant="outline" onClick={handleCancelPriceEdit}>
+                      İptal
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* Fiyat Listesi */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Mevcut Fiyatlar</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {neighborhoodPrices.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    Henüz fiyat tanımlanmamış.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse border border-gray-300">
+                      <thead>
+                        <tr className="bg-gray-50">
+                          <th className="border border-gray-300 px-4 py-2 text-left">İlçe</th>
+                          <th className="border border-gray-300 px-4 py-2 text-left">Mahalle</th>
+                          <th className="border border-gray-300 px-4 py-2 text-left">Bina Yaşı</th>
+                          <th className="border border-gray-300 px-4 py-2 text-right">m² Fiyatı</th>
+                          <th className="border border-gray-300 px-4 py-2 text-center">İşlemler</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {neighborhoodPrices
+                          .sort((a, b) => a.district.localeCompare(b.district, 'tr') || a.neighborhood.localeCompare(b.neighborhood, 'tr'))
+                          .map((price) => (
+                            <tr key={price.id} className="hover:bg-gray-50">
+                              <td className="border border-gray-300 px-4 py-2">{price.district}</td>
+                              <td className="border border-gray-300 px-4 py-2">{price.neighborhood}</td>
+                              <td className="border border-gray-300 px-4 py-2">{price.buildingAge} yıl</td>
+                              <td className="border border-gray-300 px-4 py-2 text-right font-semibold">
+                                {price.pricePerSqm.toLocaleString('tr-TR')} TL
+                              </td>
+                              <td className="border border-gray-300 px-4 py-2">
+                                <div className="flex justify-center gap-2">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleEditPrice(price)}
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => deletePriceMutation.mutate(price.id)}
+                                    disabled={deletePriceMutation.isPending}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </CardContent>
