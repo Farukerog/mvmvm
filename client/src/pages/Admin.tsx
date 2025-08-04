@@ -661,11 +661,14 @@ export default function Admin() {
   };
 
   const buildingAges = [
-    "0-5",
-    "5-10", 
-    "10-15",
-    "15-20",
-    "20+"
+    "0 (Sıfır Bina)",
+    "1-5 yıl",
+    "6-10 yıl", 
+    "11-15 yıl",
+    "16-20 yıl",
+    "21-25 yıl",
+    "26-30 yıl",
+    "31+ yıl"
   ];
 
   // Bulk import functions

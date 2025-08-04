@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { useState, useMemo, useEffect } from "react";
 import { Calculator, TrendingUp, MapPin, Building, Home, Loader2, ArrowRight, DollarSign, BarChart3, Brain, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -460,14 +461,14 @@ export default function AIAnalysis() {
                             <SelectValue placeholder="Seçin" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="0">0 (Sıfır Bina)</SelectItem>
-                            <SelectItem value="1-5">1-5 yıl</SelectItem>
-                            <SelectItem value="6-10">6-10 yıl</SelectItem>
-                            <SelectItem value="11-15">11-15 yıl</SelectItem>
-                            <SelectItem value="16-20">16-20 yıl</SelectItem>
-                            <SelectItem value="21-25">21-25 yıl</SelectItem>
-                            <SelectItem value="26-30">26-30 yıl</SelectItem>
-                            <SelectItem value="31+">31+ yıl</SelectItem>
+                            <SelectItem value="0 (Sıfır Bina)">0 (Sıfır Bina)</SelectItem>
+                            <SelectItem value="1-5 yıl">1-5 yıl</SelectItem>
+                            <SelectItem value="6-10 yıl">6-10 yıl</SelectItem>
+                            <SelectItem value="11-15 yıl">11-15 yıl</SelectItem>
+                            <SelectItem value="16-20 yıl">16-20 yıl</SelectItem>
+                            <SelectItem value="21-25 yıl">21-25 yıl</SelectItem>
+                            <SelectItem value="26-30 yıl">26-30 yıl</SelectItem>
+                            <SelectItem value="31+ yıl">31+ yıl</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -610,13 +611,13 @@ export default function AIAnalysis() {
                   <CardContent>
                     <div className="text-center mb-6">
                       <div className="text-4xl font-bold text-green-900 mb-2">
-                        {formatPrice(result.estimatedValue)}
+                        {formatPrice(result.estimatedValue || 0)}
                       </div>
                       <div className="text-lg text-green-700">
-                        {formatPrice(result.minValue)} - {formatPrice(result.maxValue)}
+                        {formatPrice(result.minValue || 0)} - {formatPrice(result.maxValue || 0)}
                       </div>
                       <div className="text-sm text-green-600 mt-2">
-                        m² Başına: {formatPrice(result.pricePerSquareMeter)}
+                        m² Başına: {formatPrice(result.pricePerSquareMeter || 0)}
                       </div>
                       <div className="text-xs text-green-500 mt-1 flex items-center">
                         <ExternalLink className="w-3 h-3 mr-1" />
@@ -644,19 +645,19 @@ export default function AIAnalysis() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="flex justify-between">
                         <span>Konum:</span>
-                        <Badge variant="secondary">{result.factors.location}</Badge>
+                        <Badge variant="secondary">{result.factors?.location || 'Bilgi yok'}</Badge>
                       </div>
                       <div className="flex justify-between">
                         <span>Durum:</span>
-                        <Badge variant="secondary">{result.factors.condition}</Badge>
+                        <Badge variant="secondary">{result.factors?.condition || 'Bilgi yok'}</Badge>
                       </div>
                       <div className="flex justify-between">
                         <span>Olanaklar:</span>
-                        <Badge variant="secondary">{result.factors.amenities}</Badge>
+                        <Badge variant="secondary">{result.factors?.amenities || 'Bilgi yok'}</Badge>
                       </div>
                       <div className="flex justify-between">
                         <span>Piyasa Talebi:</span>
-                        <Badge variant="secondary">{result.factors.marketDemand}</Badge>
+                        <Badge variant="secondary">{result.factors?.marketDemand || 'Bilgi yok'}</Badge>
                       </div>
                     </div>
                   </CardContent>
@@ -672,7 +673,7 @@ export default function AIAnalysis() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {result.comparables.map((comp, index) => (
+                      {result.comparables?.map((comp, index) => (
                         <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                           <div className="flex-1">
                             <div className="font-medium">{comp.address}</div>
@@ -822,6 +823,9 @@ export default function AIAnalysis() {
           </div>
         </div>
       </div>
+
+      <Footer />
     </div>
+
   );
 }

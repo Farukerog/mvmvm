@@ -32,9 +32,17 @@ async function checkNeighborhoodPricing(district: string, neighborhood: string, 
     
     // Hala bulunamazsa bina yaşı uyumluluğunu kontrol et
     const buildingAgeVariations: Record<string, string[]> = {
-      '0': ['0-5', 'Sıfır'],
-      '0-5': ['0', 'Sıfır', '0-5'],
-      'Sıfır': ['0', '0-5', 'Sıfır']
+      '0': ['0-5', 'Sıfır', '0 (Sıfır Bina)', '1-5 yıl'],
+      '0-5': ['0', 'Sıfır', '0 (Sıfır Bina)', '1-5 yıl'],
+      'Sıfır': ['0', '0-5', '0 (Sıfır Bina)', '1-5 yıl'],
+      '0 (Sıfır Bina)': ['0', '0-5', 'Sıfır', '1-5 yıl'],
+      '1-5 yıl': ['0', '0-5', 'Sıfır', '0 (Sıfır Bina)'],
+      '6-10 yıl': ['6-10', '5-10'],
+      '11-15 yıl': ['10-15', '11-15'],
+      '16-20 yıl': ['15-20', '16-20'],
+      '21-25 yıl': ['20+', '21-25'],
+      '26-30 yıl': ['20+', '26-30'],
+      '31+ yıl': ['20+', '30+']
     };
     
     const variations = buildingAgeVariations[buildingAge] || [buildingAge];

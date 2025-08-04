@@ -31,7 +31,7 @@ export default function Header() {
             <div className="flex items-center space-x-1 sm:space-x-3">
               <span className="text-xs sm:text-sm"> ☎ 444 68 63</span>
               <span className="text-gray-400 hidden sm:inline">|</span>
-              <span className="text-xs sm:text-sm hidden sm:inline">mvmgayrimenkul.com</span>
+              <span className="text-xs sm:text-sm hidden sm:inline">🌐 mvmgayrimenkul.com</span>
             </div>
           </div>
           
