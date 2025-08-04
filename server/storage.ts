@@ -25,7 +25,7 @@ import {
   type InsertNeighborhoodPrice,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, gte, sql } from "drizzle-orm";
+import { eq, desc, gte, sql, and, lt } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -82,6 +82,9 @@ export interface IStorage {
   createNeighborhoodPrice(price: InsertNeighborhoodPrice): Promise<NeighborhoodPrice>;
   updateNeighborhoodPrice(id: string, price: Partial<InsertNeighborhoodPrice>): Promise<NeighborhoodPrice>;
   deleteNeighborhoodPrice(id: string): Promise<void>;
+  
+  // Daily submission limit check
+  checkDailySubmissionLimit(ipAddress: string | null, phone: string | null): Promise<{allowed: boolean, message: string}>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -348,6 +351,69 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNeighborhoodPrice(id: string): Promise<void> {
     await db.delete(neighborhoodPrices).where(eq(neighborhoodPrices.id, id));
+  }
+
+  // Günlük başvuru limiti kontrolü
+  async checkDailySubmissionLimit(ipAddress: string | null, phone: string | null): Promise<{allowed: boolean, message: string}> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    try {
+      // IP adresine göre kontrol
+      let ipCount = 0;
+      if (ipAddress) {
+        const ipSubmissions = await db
+          .select()
+          .from(contactSubmissions)
+          .where(
+            and(
+              eq(contactSubmissions.ipAddress, ipAddress),
+              gte(contactSubmissions.createdAt, today),
+              lt(contactSubmissions.createdAt, tomorrow)
+            )
+          );
+        ipCount = ipSubmissions.length;
+      }
+
+      // Telefon numarasına göre kontrol
+      let phoneCount = 0;
+      if (phone) {
+        const phoneSubmissions = await db
+          .select()
+          .from(contactSubmissions)
+          .where(
+            and(
+              eq(contactSubmissions.phone, phone),
+              gte(contactSubmissions.createdAt, today),
+              lt(contactSubmissions.createdAt, tomorrow)
+            )
+          );
+        phoneCount = phoneSubmissions.length;
+      }
+
+      const maxCount = Math.max(ipCount, phoneCount);
+      
+      if (maxCount >= 2) {
+        return {
+          allowed: false,
+          message: `Bugün ${maxCount} başvuru yaptınız. Günlük limit 2 başvurudur.`
+        };
+      }
+
+      return {
+        allowed: true,
+        message: `${2 - maxCount} başvuru hakkınız kaldı.`
+      };
+    } catch (error) {
+      console.error("Error checking daily submission limit:", error);
+      // Hata durumunda başvuruya izin ver
+      return {
+        allowed: true,
+        message: "Limit kontrolü yapılamadı, başvuru kabul edildi."
+      };
+    }
   }
 }
 

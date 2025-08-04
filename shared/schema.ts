@@ -159,6 +159,7 @@ export const contactSubmissions = pgTable("contact_submissions", {
   subject: varchar("subject"),
   message: text("message").notNull(),
   isRead: boolean("is_read").default(false),
+  ipAddress: varchar("ip_address"), // IP adresi takibi için
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

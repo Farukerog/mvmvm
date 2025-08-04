@@ -79,13 +79,28 @@ export default function Contact() {
         description: "En kısa sürede size dönüş yapacağız.",
       });
     },
-    onError: () => {
-      toast({
-        title: "Hata",
-        description:
-          "Talep gönderilirken bir hata oluştu. Lütfen tekrar deneyin.",
-        variant: "destructive",
-      });
+    onError: (error: any) => {
+      // Özel hata mesajlarını kontrol et
+      if (error.message && error.message.includes("429")) {
+        toast({
+          title: "Günlük Limit Aşıldı",
+          description: "Günde en fazla 2 başvuru yapabilirsiniz. Lütfen yarın tekrar deneyin.",
+          variant: "destructive",
+        });
+      } else if (error.message && error.message.includes("Günde en fazla")) {
+        toast({
+          title: "Günlük Limit Aşıldı", 
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Hata",
+          description: "Talep gönderilirken bir hata oluştu. Lütfen tekrar deneyin.",
+          variant: "destructive",
+        });
+      }
+      console.error("Contact form error:", error);
     },
   });
 

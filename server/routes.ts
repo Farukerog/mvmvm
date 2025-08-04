@@ -364,8 +364,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/contact-submissions', async (req, res) => {
     try {
+      const clientIp = req.ip || req.connection.remoteAddress || req.socket.remoteAddress || null;
+      
       const validatedData = insertContactSubmissionSchema.parse(req.body);
-      const submission = await storage.createContactSubmission(validatedData);
+      
+      // Günlük limit kontrolü (IP ve telefon bazında)
+      const dailyLimit = await storage.checkDailySubmissionLimit(clientIp, validatedData.phone);
+      if (!dailyLimit.allowed) {
+        return res.status(429).json({ 
+          message: "Günde en fazla 2 başvuru yapabilirsiniz. Lütfen yarın tekrar deneyin.",
+          details: dailyLimit.message
+        });
+      }
+      
+      // IP adresini ekleyerek kaydet
+      const submissionData = {
+        ...validatedData,
+        ipAddress: clientIp
+      };
+      
+      const submission = await storage.createContactSubmission(submissionData);
       res.status(201).json(submission);
     } catch (error) {
       console.error("Error creating contact submission:", error);
