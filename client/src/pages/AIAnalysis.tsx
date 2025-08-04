@@ -11,6 +11,7 @@ import Header from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import backgroundTexture from "@assets/dccb62a3-83f1-4e54-a76a-b45bfeb0b067_1754305629659.jpg";
 
 // Konya şehir ve ilçe verileri - Resmi kaynaklardan alınmış güncel mahalle listesi (2025)
 // Meram: 69 mahalle, Selçuklu: 72 mahalle, Karatay: 63 mahalle
@@ -289,19 +290,30 @@ export default function AIAnalysis() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div 
+      className="min-h-screen relative"
+      style={{
+        backgroundImage: `url(${backgroundTexture})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
+      {/* Dark overlay for better text readability */}
+      <div className="absolute inset-0 bg-black/40 z-0"></div>
+      
       <Header />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
         {/* Header */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-4">
-            <Brain className="w-12 h-12 text-mvm-yellow mr-3" />
-            <h1 className="text-4xl font-bold text-gray-900">
+            <Brain className="w-12 h-12 text-mvm-yellow mr-3 drop-shadow-lg" />
+            <h1 className="text-4xl font-bold text-white drop-shadow-lg">
               AI Emlak Analizi
             </h1>
           </div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-200 max-w-3xl mx-auto drop-shadow-md">
             Yapay zeka destekli teknolojimizle gayrimenkulünüzün gerçek piyasa değerini öğrenin. 
             Konya emlak piyasasından güncel verilerle analiz yapıyoruz.
           </p>
@@ -793,7 +805,7 @@ export default function AIAnalysis() {
 
         {/* Alt Bilgi */}
         <div className="mt-12 text-center">
-          <div className="bg-white rounded-lg p-6 shadow-lg max-w-4xl mx-auto">
+          <div className="bg-white/95 backdrop-blur-md rounded-lg p-6 shadow-xl max-w-4xl mx-auto">
             <h3 className="text-2xl font-semibold text-gray-900 mb-4">
               AI Destekli Emlak Değerleme Nasıl Çalışır?
             </h3>
@@ -824,7 +836,9 @@ export default function AIAnalysis() {
         </div>
       </div>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
 
   );
