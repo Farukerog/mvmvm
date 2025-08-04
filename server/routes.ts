@@ -494,11 +494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("AI analiz başlatılıyor:", analysisRequest);
       
-      // Önce gerçek ilanları çek
-      const realListings = await fetchRealSahibindenData(analysisRequest);
-      console.log(`${realListings.length} gerçek ilan çekildi`);
-      console.log("Gerçek ilan örnekleri:", realListings.slice(0, 2));
-      
+      // Direkt mahalle bazlı analiz yap
       const analysisResult = await analyzeRealEstateWithAI(analysisRequest);
       
       console.log("AI analiz tamamlandı:", {
@@ -507,11 +503,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         comparablesCount: analysisResult.comparables.length
       });
 
-      // Analiz sonucunu ve gerçek ilanları birlikte döndür
-      res.json({
-        ...analysisResult,
-        realListings: realListings
-      });
+      // Analiz sonucunu döndür
+      res.json(analysisResult);
     } catch (error) {
       console.error("AI analiz hatası:", error);
       res.status(500).json({ 

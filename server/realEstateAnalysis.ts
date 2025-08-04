@@ -8,13 +8,50 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 async function checkNeighborhoodPricing(district: string, neighborhood: string, buildingAge: string) {
   try {
     const neighborhoodPrices = await storage.getNeighborhoodPrices();
-    return neighborhoodPrices.find(price => 
+    
+    // Önce tam eşleşme ara
+    let match = neighborhoodPrices.find(price => 
       price.district === district && 
       price.neighborhood === neighborhood && 
       price.buildingAge === buildingAge &&
       price.isActive
     );
+    
+    if (match) return match;
+    
+    // Tam eşleşme yoksa mahalle adını temizleyip tekrar dene
+    const cleanNeighborhood = neighborhood.replace(/\s+Mahallesi\s*$/i, '').trim();
+    match = neighborhoodPrices.find(price => 
+      price.district === district && 
+      price.neighborhood === cleanNeighborhood && 
+      price.buildingAge === buildingAge &&
+      price.isActive
+    );
+    
+    if (match) return match;
+    
+    // Hala bulunamazsa bina yaşı uyumluluğunu kontrol et
+    const buildingAgeVariations: Record<string, string[]> = {
+      '0': ['0-5', 'Sıfır'],
+      '0-5': ['0', 'Sıfır', '0-5'],
+      'Sıfır': ['0', '0-5', 'Sıfır']
+    };
+    
+    const variations = buildingAgeVariations[buildingAge] || [buildingAge];
+    
+    for (const ageVariation of variations) {
+      match = neighborhoodPrices.find(price => 
+        price.district === district && 
+        price.neighborhood === cleanNeighborhood && 
+        price.buildingAge === ageVariation &&
+        price.isActive
+      );
+      if (match) return match;
+    }
+    
+    return null;
   } catch (error) {
+    console.error("Mahalle fiyat verisi kontrolü hatası:", error);
     return null;
   }
 }
@@ -119,33 +156,50 @@ export async function fetchRealSahibindenData(request: PropertyAnalysisRequest):
 export async function analyzeRealEstateWithAI(request: PropertyAnalysisRequest): Promise<PropertyAnalysisResult> {
   try {
     // İlk olarak mahalle fiyat verisi var mı kontrol et
-    const [district, neighborhood] = request.location.split(',').map(s => s.trim());
-    const buildingAge = request.buildingAge || "5-10";
+    const locationParts = request.location.split(',').map(s => s.trim());
+    let district = '';
+    let neighborhood = '';
+    
+    // Location formatını analiz et: "Konya, Meram, Yenişehir Mahallesi" 
+    if (locationParts.length >= 3) {
+      district = locationParts[1]; // Meram
+      neighborhood = locationParts[2]; // Yenişehir Mahallesi
+    } else if (locationParts.length === 2) {
+      district = locationParts[0]; // İlçe
+      neighborhood = locationParts[1]; // Mahalle
+    }
+    
+    const buildingAge = request.buildingAge || "0-5";
     
     const neighborhoodPrice = await checkNeighborhoodPricing(district, neighborhood, buildingAge);
     
     if (!neighborhoodPrice) {
-      // Mahalle fiyat verisi yoksa "emsal bulunamadı" döndür
       throw new Error('emsal_bulunamadi');
     }
     
-    // Önce gerçek Sahibinden verilerini çek
-    const realListings = await fetchRealSahibindenData(request);
+    // Mahalle fiyat verisine göre hesaplama yap
+    const area = parseInt(request.area);
+    const estimatedValue = neighborhoodPrice.pricePerSqm * area;
+    const minValue = estimatedValue * 0.85; // %15 altında
+    const maxValue = estimatedValue * 1.15; // %15 üstünde
     
-    if (realListings.length === 0) {
-      throw new Error('Bu kriterlere uygun güncel ilan bulunamadı. Lütfen arama kriterlerinizi genişletin.');
-    }
-
-    // OpenAI API mevcutsa AI analiz, yoksa manuel analiz yap
-    try {
-      return await performAIAnalysis(request, realListings);
-    } catch (openaiError: any) {
-      if (openaiError.status === 429 || openaiError.code === 'insufficient_quota') {
-        console.log('OpenAI API kotası dolmuş, manuel analiz yapılıyor...');
-        return performManualAnalysis(request, realListings);
-      }
-      throw openaiError;
-    }
+    return {
+      estimatedValue: Math.round(estimatedValue),
+      minValue: Math.round(minValue),
+      maxValue: Math.round(maxValue),
+      pricePerSquareMeter: neighborhoodPrice.pricePerSqm,
+      marketTrend: 'sabit',
+      confidence: 85,
+      factors: {
+        location: `${neighborhood} mahallesi piyasa verileri`,
+        condition: 'Admin tarafından belirlenen mahalle fiyatları',
+        amenities: 'Standart özellikler varsayıldı',
+        marketDemand: 'Mevcut piyasa koşulları'
+      },
+      comparables: [],
+      dataSource: 'MVM Gayrimenkul - Mahalle Bazlı Fiyatlama',
+      analysisDate: new Date().toISOString().split('T')[0]
+    };
   } catch (error) {
     console.error("AI analiz hatası:", error);
     throw new Error(`Emlak analizi yapılamadı: ${error instanceof Error ? error.message : 'Bilinmeyen hata'}`);

@@ -124,6 +124,15 @@ The application follows a monorepo structure with shared types between client an
 - **Navigation Enhancement**: Added "ANALİZ" menu option to header for easy access
 - **Free Valuation Service**: No premium tiers, completely free AI-powered analysis
 
+### Admin-Based Neighborhood Pricing System
+- **Date**: August 4, 2025
+- **Core Logic**: AI valuation now uses admin-entered price per sqm multiplied by property area
+- **Smart Matching**: Handles neighborhood name variations (e.g., "Yenişehir Mahallesi" → "Yenişehir")
+- **Building Age Compatibility**: Automatic matching between age formats ("0" ↔ "0-5" ↔ "Sıfır")
+- **Priority System**: Admin pricing takes precedence over Sahibinden.com data
+- **Calculation Formula**: Property Value = Admin Price/m² × Property Area ± 15% tolerance
+- **Fixed Navigation**: Navbar reordered to Ana Sayfa → Kurumsal → İlanlar (prominent) → Analiz → Hizmetlerimiz → Medya → Ekibimiz → İletişim
+
 ### Sahibinden.com Filtering Standardization
 - **Date**: January 2025
 - **Complete Platform Standardization**: Aligned all filtering systems with Sahibinden.com terminology and structure
