@@ -75,7 +75,9 @@ export default function Header() {
             <div className="hidden lg:flex items-center space-x-3 sm:space-x-8">
               <a href="/" className="text-black font-semibold text-xs sm:text-sm hover:text-gray-700 transition-colors">ANA SAYFA</a>
               <a href="/properties" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">İLANLAR</a>
+              <a href="/analiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANALİZ</a>
               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">EKİBİMİZ</a>
+               <a href="/ekibimiz" className="text-black font-semibold text-sm hover:text-gray-700 transition-colors">ANALİZ</a>
               
               {/* KURUMSAL Dropdown */}
               <div className="relative group">
@@ -87,10 +89,10 @@ export default function Header() {
                 </a>
                 <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                   <div className="py-2">
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Hakkımızda</a>
-                    <a href="/vizyonumuz" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Vizyonumuz</a>
-                    <a href="/misyonumuz" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Misyonumuz</a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Referanslarımız</a>
+                    <a href="#" className="block px-4 py-2 text-sxs text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Hakkımızda</a>
+                    <a href="/vizyonumuz" className="block px-4 py-2 text-xs text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Vizyonumuz</a>
+                    <a href="/misyonumuz" className="block px-4 py-2 text-xs text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Misyonumuz</a>
+                    <a href="#" className="block px-4 py-2 text-xs text-gray-700 hover:bg-mvm-yellow hover:text-black transition-colors">Referanslarımız</a>
                   </div>
                 </div>
               </div>
@@ -111,6 +113,7 @@ export default function Header() {
             {/* Mobile Menu - Compact links */}
             <div className="flex lg:hidden items-center space-x-1">
               <a href="/properties" className="text-black font-semibold text-xs px-2 py-1 hover:text-gray-700 transition-colors">İLANLAR</a>
+              <a href="/analiz" className="text-black font-semibold text-xs px-1 py-1 hover:text-gray-700 transition-colors">ANALİZ</a>
               <a href="/ekibimiz" className="text-black font-semibold text-xs px-2 py-1 hover:text-gray-700 transition-colors">EKİP</a>
               <button 
                 onClick={scrollToContact}

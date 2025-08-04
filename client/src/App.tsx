@@ -15,6 +15,7 @@ import Mission from "@/pages/misyonumuz";
 import Vizyon from "@/pages/vizyonumuz";
 import Hizmet from "@/pages/hizmetlerimiz";
 import Media from "@/pages/Media";
+import AIAnalysis from "@/pages/AIAnalysis";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -46,6 +47,7 @@ function Router() {
       <Route path="/ekibimiz" component={Team} />
       <Route path="/properties" component={Properties} />
       <Route path="/property/:id" component={PropertyDetail} />
+      <Route path="/analiz" component={AIAnalysis} />
       <Route path="/iletisim" component={Contact} />
       <Route path="/misyonumuz" component={Mission} />
       <Route path="/vizyonumuz" component={Vizyon} />
@@ -63,7 +65,7 @@ function App() {
     // Sayfa ilk yüklendiğinde loader'ı göster
     const timer = setTimeout(() => {
       setIsInitialLoading(false);
-    }, 1200); // 1.2 saniye loader göster
+    }, 1000); // 1.2 saniye loader göster
 
     return () => clearTimeout(timer);
   }, []);
