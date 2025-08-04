@@ -951,7 +951,7 @@ export default function Admin() {
   };
 
   const handleTabChange = (value: string) => {
-    if (value !== "properties" && !tabVerified) {
+    if (value !== "properties" && value !== "neighborhood-prices" && !tabVerified) {
       setTargetTab(value);
       setTabAuthRequired(true);
     } else {
@@ -1076,7 +1076,7 @@ export default function Admin() {
               Ana Sayfa Videoları {!tabVerified && "🔒"}
             </TabsTrigger>
             <TabsTrigger value="neighborhood-prices">
-              Fiyat Yönetimi {!tabVerified && "🔒"}
+              Fiyat Yönetimi
             </TabsTrigger>
             <TabsTrigger value="media">
               Medya Galerisi {!tabVerified && "🔒"}

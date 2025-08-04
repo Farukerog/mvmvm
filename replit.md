@@ -132,6 +132,7 @@ The application follows a monorepo structure with shared types between client an
 - **Priority System**: Admin pricing takes precedence over Sahibinden.com data
 - **Calculation Formula**: Property Value = Admin Price/m² × Property Area ± 15% tolerance
 - **Fixed Navigation**: Navbar reordered to Ana Sayfa → Kurumsal → İlanlar (prominent) → Analiz → Hizmetlerimiz → Medya → Ekibimiz → İletişim
+- **Password Removal**: Neighborhood pricing management tab no longer requires additional password verification - direct access like properties tab
 
 ### Sahibinden.com Filtering Standardization
 - **Date**: January 2025
