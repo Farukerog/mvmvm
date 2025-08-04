@@ -130,6 +130,8 @@ export default function Admin() {
     pricePerSqm: ""
   });
   const [editingPrice, setEditingPrice] = useState<NeighborhoodPriceInterface | null>(null);
+  const [bulkImportData, setBulkImportData] = useState("");
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   // Hero image form state
   const [heroImageForm, setHeroImageForm] = useState({
@@ -665,6 +667,62 @@ export default function Admin() {
     "15-20",
     "20+"
   ];
+
+  // Bulk import functions
+  const handleBulkImport = () => {
+    if (!bulkImportData.trim()) {
+      toast({ title: "Hata", description: "Lütfen veri girin", variant: "destructive" });
+      return;
+    }
+
+    const lines = bulkImportData.trim().split('\n');
+    const prices = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      
+      const parts = line.split(',').map(p => p.trim());
+      if (parts.length !== 4) {
+        toast({ 
+          title: "Hata", 
+          description: `Satır ${i + 1}: 4 sütun olmalı (İlçe,Mahalle,Bina Yaşı,Fiyat)`, 
+          variant: "destructive" 
+        });
+        return;
+      }
+      
+      const [district, neighborhood, buildingAge, priceStr] = parts;
+      const price = parseInt(priceStr);
+      
+      if (!district || !neighborhood || !buildingAge || isNaN(price)) {
+        toast({ 
+          title: "Hata", 
+          description: `Satır ${i + 1}: Geçersiz veri`, 
+          variant: "destructive" 
+        });
+        return;
+      }
+      
+      prices.push({ district, neighborhood, buildingAge, pricePerSqm: price, isActive: true });
+    }
+    
+    // Toplu ekleme
+    Promise.all(prices.map(priceData => 
+      fetch('/api/neighborhood-prices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(priceData)
+      })
+    )).then(() => {
+      queryClient.invalidateQueries({ queryKey: ['/api/neighborhood-prices'] });
+      setBulkImportData("");
+      setShowBulkImport(false);
+      toast({ title: "Başarılı", description: `${prices.length} fiyat eklendi` });
+    }).catch(() => {
+      toast({ title: "Hata", description: "Toplu ekleme sırasında hata oluştu", variant: "destructive" });
+    });
+  };
 
   const handleHeroVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1585,7 +1643,10 @@ export default function Admin() {
           <TabsContent value="neighborhood-prices" className="space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="text-xl font-semibold">Mahalle Fiyat Yönetimi</h2>
-              <Button className="bg-mvm-yellow text-black hover:bg-yellow-500">
+              <Button 
+                className="bg-mvm-yellow text-black hover:bg-yellow-500"
+                onClick={() => setShowBulkImport(true)}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Toplu İçe Aktarım
               </Button>
@@ -1731,6 +1792,58 @@ export default function Admin() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Bulk Import Dialog */}
+            {showBulkImport && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold">Toplu Fiyat İçe Aktarım</h3>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowBulkImport(false)}
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        Her satırda: İlçe,Mahalle,Bina Yaşı,Fiyat formatında veri girin:
+                      </p>
+                      <div className="bg-gray-100 p-3 rounded text-xs font-mono">
+                        Meram,Lalebahçe,0-5,18000<br/>
+                        Selçuklu,Yazır,5-10,15000<br/>
+                        Karatay,Emek,10-15,12000
+                      </div>
+                    </div>
+                    
+                    <textarea
+                      className="w-full h-40 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mvm-yellow"
+                      placeholder="İlçe,Mahalle,Bina Yaşı,Fiyat&#10;Meram,Lalebahçe,0-5,18000&#10;Selçuklu,Yazır,5-10,15000"
+                      value={bulkImportData}
+                      onChange={(e) => setBulkImportData(e.target.value)}
+                    />
+                    
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleBulkImport}
+                        className="bg-mvm-yellow text-black hover:bg-yellow-500"
+                      >
+                        İçe Aktar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowBulkImport(false)}
+                      >
+                        İptal
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           {/* Media Gallery Tab */}

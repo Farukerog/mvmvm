@@ -89,19 +89,19 @@ const locationsData = [
 ];
 
 interface ValuationResult {
-  estimatedValue: number;
-  minValue: number;
-  maxValue: number;
-  pricePerSquareMeter: number;
-  marketTrend: string;
-  confidence: number;
-  factors: {
+  estimatedValue?: number;
+  minValue?: number;
+  maxValue?: number;
+  pricePerSquareMeter?: number;
+  marketTrend?: string;
+  confidence?: number;
+  factors?: {
     location: string;
     condition: string;
     amenities: string;
     marketDemand: string;
   };
-  comparables: Array<{
+  comparables?: Array<{
     address: string;
     price: number;
     area: number;
@@ -109,8 +109,10 @@ interface ValuationResult {
     distance: string;
     source: string;
   }>;
-  dataSource: string;
-  analysisDate: string;
+  dataSource?: string;
+  analysisDate?: string;
+  error?: string;
+  message?: string;
 }
 
 export default function AIAnalysis() {
@@ -230,11 +232,18 @@ export default function AIAnalysis() {
       });
     },
     onError: (error: Error) => {
-      toast({
-        title: "Değerleme Hatası",
-        description: error.message,
-        variant: "destructive",
-      });
+      if (error.message === 'emsal_bulunamadi') {
+        setResult({
+          error: 'emsal_bulunamadi',
+          message: 'Bu mahalle için emsal bulunamadı. Gerçek fiyat tam değerleme için bizimle iletişime geçin.'
+        });
+      } else {
+        toast({
+          title: "Değerleme Hatası",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -555,7 +564,40 @@ export default function AIAnalysis() {
               </Card>
             )}
 
-            {result && (
+            {result && result.error === 'emsal_bulunamadi' && (
+              <Card className="border-2 border-orange-500 bg-orange-50">
+                <CardHeader>
+                  <CardTitle className="text-2xl text-orange-800 flex items-center gap-2">
+                    <MapPin className="w-6 h-6" />
+                    Emsal Bulunamadı
+                  </CardTitle>
+                  <CardDescription className="text-orange-700">
+                    Bu mahalle için henüz fiyat verisi sistemimizde bulunmuyor
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <div className="bg-white rounded-lg p-6 shadow-lg mb-6">
+                      <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                        {result.message}
+                      </h3>
+                      <p className="text-gray-600 mb-6">
+                        Bu mahalle için detaylı piyasa analizi ve doğru değerleme yapmak için 
+                        uzman ekibimizle görüşmenizi öneriyoruz.
+                      </p>
+                      <Button 
+                        onClick={() => window.location.href = 'tel:+905324537325'}
+                        className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-3"
+                      >
+                        Hemen Ara: 0532 453 73 25
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {result && !result.error && (
               <>
                 {/* Ana Değerleme Sonucu */}
                 <Card className="border-2 border-green-200 bg-green-50">

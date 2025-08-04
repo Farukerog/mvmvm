@@ -1,7 +1,23 @@
 import OpenAI from "openai";
 import { scrapeRealSahibindenListings, type ScrapedListing } from "./webScraper";
+import { storage } from "./storage";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+// Check if we have neighborhood pricing data
+async function checkNeighborhoodPricing(district: string, neighborhood: string, buildingAge: string) {
+  try {
+    const neighborhoodPrices = await storage.getNeighborhoodPrices();
+    return neighborhoodPrices.find(price => 
+      price.district === district && 
+      price.neighborhood === neighborhood && 
+      price.buildingAge === buildingAge &&
+      price.isActive
+    );
+  } catch (error) {
+    return null;
+  }
+}
 
 export interface PropertyAnalysisRequest {
   location: string;
@@ -102,6 +118,17 @@ export async function fetchRealSahibindenData(request: PropertyAnalysisRequest):
 
 export async function analyzeRealEstateWithAI(request: PropertyAnalysisRequest): Promise<PropertyAnalysisResult> {
   try {
+    // İlk olarak mahalle fiyat verisi var mı kontrol et
+    const [district, neighborhood] = request.location.split(',').map(s => s.trim());
+    const buildingAge = request.buildingAge || "5-10";
+    
+    const neighborhoodPrice = await checkNeighborhoodPricing(district, neighborhood, buildingAge);
+    
+    if (!neighborhoodPrice) {
+      // Mahalle fiyat verisi yoksa "emsal bulunamadı" döndür
+      throw new Error('emsal_bulunamadi');
+    }
+    
     // Önce gerçek Sahibinden verilerini çek
     const realListings = await fetchRealSahibindenData(request);
     
