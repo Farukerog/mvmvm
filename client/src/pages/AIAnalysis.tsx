@@ -1,6 +1,6 @@
 import Footer from "@/components/Footer";
 import { useState, useMemo, useEffect } from "react";
-import { Calculator, TrendingUp, MapPin, Building, Home, Loader2, ArrowRight, DollarSign, BarChart3, Brain, ExternalLink } from "lucide-react";
+import { Calculator, TrendingUp, MapPin, Building, Home, Loader2, ArrowRight, DollarSign, BarChart3, Brain, ExternalLink, Phone, MessageCircle, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,7 +126,7 @@ export default function AIAnalysis() {
   });
   
   // İlk consultant'ın telefon numarasını al (varsa)
-  const primaryPhone = consultants[0]?.phone || "+905555555555";
+  const primaryPhone = (consultants as any[])[0]?.phone || "+905555555555";
   
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ValuationResult | null>(null);
@@ -823,22 +823,22 @@ export default function AIAnalysis() {
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <div className="text-center p-4 border border-gray-200 rounded-lg">
-                <div className="w-16 h-16 bg-mvm-yellow/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Calculator className="w-8 h-8 text-mvm-yellow" />
+              <div className="text-center p-6 border-2 border-mvm-yellow/20 rounded-lg bg-gradient-to-br from-mvm-yellow/5 to-transparent hover:border-mvm-yellow/40 transition-colors">
+                <div className="w-20 h-20 bg-mvm-yellow rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <Calculator className="w-10 h-10 text-black" />
                 </div>
-                <h4 className="font-semibold mb-2">Profesyonel Değerleme</h4>
-                <p className="text-gray-600 text-sm">
+                <h4 className="font-bold text-lg mb-3 text-gray-900">Profesyonel Değerleme</h4>
+                <p className="text-gray-700 text-sm leading-relaxed">
                   Saha araştırması ile desteklenen detaylı değerleme raporu
                 </p>
               </div>
               
-              <div className="text-center p-4 border border-gray-200 rounded-lg">
-                <div className="w-16 h-16 bg-mvm-yellow/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Home className="w-8 h-8 text-mvm-yellow" />
+              <div className="text-center p-6 border-2 border-mvm-yellow/20 rounded-lg bg-gradient-to-br from-mvm-yellow/5 to-transparent hover:border-mvm-yellow/40 transition-colors">
+                <div className="w-20 h-20 bg-mvm-yellow rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <Home className="w-10 h-10 text-black" />
                 </div>
-                <h4 className="font-semibold mb-2">Satış Danışmanlığı</h4>
-                <p className="text-gray-600 text-sm">
+                <h4 className="font-bold text-lg mb-3 text-gray-900">Satış Danışmanlığı</h4>
+                <p className="text-gray-700 text-sm leading-relaxed">
                   Gayrimenkulünüzü en iyi şartlarda satma stratejileri
                 </p>
               </div>
@@ -847,28 +847,31 @@ export default function AIAnalysis() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button 
                 onClick={() => window.open(`tel:${primaryPhone}`, '_self')}
-                className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-3 rounded-lg flex items-center gap-2"
+                className="bg-green-600 hover:bg-green-700 text-white font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
               >
-                📞 Hemen Ara
+                <Phone className="w-6 h-6" />
+                Hemen Ara
               </Button>
               
               <Button 
                 onClick={() => window.open(`https://wa.me/${primaryPhone.replace(/[^0-9]/g, '')}`, '_blank')}
-                className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-3 rounded-lg flex items-center gap-2"
+                className="bg-green-500 hover:bg-green-600 text-white font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
               >
-                💬 WhatsApp
+                <MessageCircle className="w-6 h-6" />
+                WhatsApp
               </Button>
               
               <Button 
                 onClick={() => window.location.href = '/iletisim'}
                 variant="outline"
-                className="text-mvm-yellow border-mvm-yellow hover:bg-mvm-yellow hover:text-black text-lg px-8 py-3 rounded-lg"
+                className="text-mvm-yellow border-2 border-mvm-yellow hover:bg-mvm-yellow hover:text-black font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
               >
-                📧 İletişim Formu
+                <Mail className="w-6 h-6" />
+                İletişim Formu
               </Button>
             </div>
             
-            <p className="text-gray-500 text-sm mt-4">
+            <p className="text-gray-600 font-medium text-base mt-6 px-4 py-2 bg-gray-100 rounded-lg inline-block">
               Pazartesi - Cumartesi: 09:00 - 18:00 | Pazar: 10:00 - 16:00
             </p>
           </div>
