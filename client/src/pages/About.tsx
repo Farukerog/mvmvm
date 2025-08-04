@@ -75,12 +75,12 @@ export default function About() {
               KONYA'NIN GÜVENİLİR GAYRİMENKUL PARTNERI
             </Badge>
             <h1 className="text-5xl md:text-7xl font-bold mb-8 leading-tight">
-              <span className="text-mvm-yellow">MVM</span>{" "}
-              <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+              <span className="text-mvm-yellow drop-shadow-2xl">MVM</span>{" "}
+              <span className="bg-gradient-to-r from-yellow-200 via-yellow-300 to-yellow-400 bg-clip-text text-transparent drop-shadow-lg">
                 Gayrimenkul
               </span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-300 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-xl md:text-2xl text-yellow-100 leading-relaxed max-w-3xl mx-auto font-medium">
               15 yılı aşkın tecrübemizle Konya'da gayrimenkul sektörünün öncü firmalarından biri olarak, 
               müşterilerimize en kaliteli hizmeti sunma misyonuyla çalışıyoruz.
             </p>
@@ -99,10 +99,10 @@ export default function About() {
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-mvm-yellow rounded-full mb-4 group-hover:scale-110 transition-transform duration-300">
                     <Icon className="w-8 h-8 text-black" />
                   </div>
-                  <div className="text-4xl md:text-5xl font-bold text-mvm-yellow mb-2">
+                  <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent mb-2 drop-shadow-lg">
                     {stat.number}
                   </div>
-                  <div className="text-gray-300 font-medium">
+                  <div className="text-yellow-200 font-semibold">
                     {stat.label}
                   </div>
                 </div>
@@ -118,9 +118,9 @@ export default function About() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <h2 className="text-4xl md:text-5xl font-bold mb-8">
-                <span className="text-mvm-yellow">Hikayemiz</span>
+                <span className="bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent drop-shadow-lg">Hikayemiz</span>
               </h2>
-              <div className="space-y-6 text-lg text-gray-300 leading-relaxed">
+              <div className="space-y-6 text-lg text-yellow-100 leading-relaxed font-medium">
                 <p>
                   MVM Gayrimenkul, 2008 yılında Konya'da kurulmuş, güvenilirlik ve müşteri memnuniyeti 
                   prensibiyle hareket eden bir emlak firmasıdır. Şirketimiz, kurulduğu günden bu yana 
@@ -148,8 +148,8 @@ export default function About() {
                         <MapPin className="w-6 h-6 text-black" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-white">Merkez Ofis</h3>
-                        <p className="text-gray-300">Meram, Konya</p>
+                        <h3 className="font-bold text-yellow-200">Merkez Ofis</h3>
+                        <p className="text-yellow-100">Meram, Konya</p>
                       </div>
                     </div>
                     <Separator className="bg-gray-600" />
@@ -158,8 +158,8 @@ export default function About() {
                         <Phone className="w-6 h-6 text-black" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-white">İletişim</h3>
-                        <p className="text-gray-300">444 68 63</p>
+                        <h3 className="font-bold text-yellow-200">İletişim</h3>
+                        <p className="text-yellow-100">444 68 63</p>
                       </div>
                     </div>
                     <Separator className="bg-gray-600" />
@@ -168,8 +168,8 @@ export default function About() {
                         <Mail className="w-6 h-6 text-black" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-white">E-posta</h3>
-                        <p className="text-gray-300">info@mvmgayrimenkul.com</p>
+                        <h3 className="font-bold text-yellow-200">E-posta</h3>
+                        <p className="text-yellow-100">info@mvmgayrimenkul.com</p>
                       </div>
                     </div>
                   </div>
@@ -185,9 +185,9 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              <span className="text-mvm-yellow">Değerlerimiz</span>
+              <span className="bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent drop-shadow-lg">Değerlerimiz</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+            <p className="text-xl text-yellow-100 max-w-3xl mx-auto font-medium">
               İş yapış şeklimizi belirleyen temel prensiplerimiz
             </p>
           </div>
@@ -201,8 +201,8 @@ export default function About() {
                     <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${value.color} group-hover:scale-110 transition-transform duration-300`}>
                       <Icon className="w-8 h-8" />
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-3">{value.title}</h3>
-                    <p className="text-gray-300 leading-relaxed">{value.description}</p>
+                    <h3 className="text-xl font-bold text-yellow-200 mb-3">{value.title}</h3>
+                    <p className="text-yellow-100 leading-relaxed font-medium">{value.description}</p>
                   </CardContent>
                 </Card>
               );
@@ -216,9 +216,9 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              <span className="text-mvm-yellow">Hizmetlerimiz</span>
+              <span className="bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent drop-shadow-lg">Hizmetlerimiz</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+            <p className="text-xl text-yellow-100 max-w-3xl mx-auto font-medium">
               Gayrimenkul alanında sunduğumuz profesyonel hizmetler
             </p>
           </div>
@@ -229,7 +229,7 @@ export default function About() {
                 <div className="flex-shrink-0">
                   <CheckCircle className="w-6 h-6 text-mvm-yellow group-hover:scale-110 transition-transform duration-300" />
                 </div>
-                <span className="text-lg text-gray-300 group-hover:text-white transition-colors duration-300">
+                <span className="text-lg text-yellow-100 group-hover:text-yellow-50 transition-colors duration-300 font-medium">
                   {service}
                 </span>
               </div>
@@ -248,9 +248,9 @@ export default function About() {
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-mvm-yellow rounded-full mb-4">
                     <Target className="w-8 h-8 text-black" />
                   </div>
-                  <h3 className="text-3xl font-bold text-mvm-yellow">Misyonumuz</h3>
+                  <h3 className="text-3xl font-bold bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent">Misyonumuz</h3>
                 </div>
-                <p className="text-lg text-gray-300 leading-relaxed text-center">
+                <p className="text-lg text-yellow-100 leading-relaxed text-center font-medium">
                   Konya'da gayrimenkul sektöründe müşteri memnuniyetini en üst seviyede tutarak, 
                   güvenilir, şeffaf ve profesyonel hizmet anlayışımızla sektörün lider firması 
                   olmak ve müşterilerimizin gayrimenkul yatırımlarında en doğru kararları 
@@ -265,9 +265,9 @@ export default function About() {
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-mvm-yellow rounded-full mb-4">
                     <Star className="w-8 h-8 text-black" />
                   </div>
-                  <h3 className="text-3xl font-bold text-mvm-yellow">Vizyonumuz</h3>
+                  <h3 className="text-3xl font-bold bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 bg-clip-text text-transparent">Vizyonumuz</h3>
                 </div>
-                <p className="text-lg text-gray-300 leading-relaxed text-center">
+                <p className="text-lg text-yellow-100 leading-relaxed text-center font-medium">
                   Türkiye'nin ve bölgenin en güvenilir gayrimenkul firması olarak, 
                   teknoloji ve inovasyonu kullanarak müşterilerimize en kaliteli hizmeti 
                   sunmak, sektörde standartları belirleyen öncü firma olmak ve sürdürülebilir 

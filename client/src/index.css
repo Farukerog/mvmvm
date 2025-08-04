@@ -35,7 +35,9 @@
   --radius: 0.5rem;
   
   /* MVM Custom Colors */
-  --mvm-yellow: #ead825;
+  --mvm-yellow: #fbbf24;
+  --mvm-gold: #f59e0b;
+  --mvm-bright-yellow: #fde047;
   --mvm-black: hsl(0, 0%, 0%);
   --mvm-gray: hsl(0, 0%, 20%);
 }
