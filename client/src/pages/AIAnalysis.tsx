@@ -508,125 +508,28 @@ export default function AIAnalysis() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <Button 
-                    type="button"
-                    onClick={handleFetchListings}
-                    variant="outline"
-                    className="w-full border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black font-semibold py-3 text-lg"
-                    disabled={fetchListingsMutation.isPending}
-                  >
-                    {fetchListingsMutation.isPending ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        İlanlar Getiriliyor...
-                      </>
-                    ) : (
-                      <>
-                        <ExternalLink className="w-5 h-5 mr-2" />
-                        Güncel İlanları Önizle (5 adet)
-                      </>
-                    )}
-                  </Button>
-                  
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-mvm-yellow hover:bg-mvm-yellow/90 text-black font-bold text-lg py-3 h-auto"
-                    disabled={analysisMutation.isPending}
-                  >
-                    {analysisMutation.isPending ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Sahibinden.com'dan Veri Çekiliyor...
-                      </>
-                    ) : (
-                      <>
-                        <Brain className="w-5 h-5 mr-2" />
-                        Gerçek Verilerle AI Analizi
-                        <ArrowRight className="w-5 h-5 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                </div>
+                <Button 
+                  type="submit" 
+                  className="w-full bg-mvm-yellow hover:bg-mvm-yellow/90 text-black font-bold text-lg py-3 h-auto"
+                  disabled={analysisMutation.isPending}
+                >
+                  {analysisMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Hesaplanıyor...
+                    </>
+                  ) : (
+                    <>
+                      <Calculator className="w-5 h-5 mr-2" />
+                      Hesapla
+                    </>
+                  )}
+                </Button>
               </form>
             </CardContent>
           </Card>
 
-          {/* Gerçek İlanlar Önizleme */}
-          {realListings.length > 0 && (
-            <Card className="border-2 border-blue-200 bg-blue-50">
-              <CardHeader>
-                <CardTitle className="flex items-center text-2xl text-blue-900">
-                  <ExternalLink className="w-7 h-7 mr-3 text-blue-600" />
-                  Güncel Sahibinden.com İlanları ({realListings.length} adet)
-                </CardTitle>
-                <p className="text-blue-700">
-                  Aşağıdaki ilanlar şu anda Sahibinden.com'da aktif olarak yayınlanan gerçek ilanlardan alınmıştır.
-                </p>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {realListings.map((listing: any, index: number) => (
-                    <div key={index} className="bg-white rounded-lg p-4 border hover:border-blue-300 transition-colors">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-lg text-gray-900">{listing.title}</h4>
-                          <p className="text-gray-600 text-sm mt-1">{listing.location}</p>
-                          <div className="flex flex-wrap gap-2 mt-2">
-                            {listing.area && (
-                              <Badge variant="secondary" className="text-xs">
-                                {listing.area}m²
-                              </Badge>
-                            )}
-                            {listing.rooms && (
-                              <Badge variant="secondary" className="text-xs">
-                                {listing.rooms}
-                              </Badge>
-                            )}
-                            {listing.buildingAge && (
-                              <Badge variant="secondary" className="text-xs">
-                                {listing.buildingAge}
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-green-600">
-                            {formatPrice(listing.price)}
-                          </div>
-                          {listing.area && (
-                            <div className="text-sm text-gray-500">
-                              {formatPrice(listing.price / listing.area)}/m²
-                            </div>
-                          )}
-                          {listing.url && (
-                            <a
-                              href={listing.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center mt-2 text-blue-600 hover:text-blue-800 font-medium"
-                            >
-                              <ExternalLink className="w-4 h-4 mr-1" />
-                              Sahibinden.com'da Gör
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-4 p-3 bg-green-100 rounded-lg border-l-4 border-green-500">
-                  <p className="text-green-800 text-sm font-medium">
-                    ✅ Bu ilanlar şu anda Sahibinden.com'da aktif olan GERÇEK ilanlardan alınmıştır. 
-                  </p>
-                  <p className="text-green-700 text-xs mt-1">
-                    Sahte veya örnek veri kullanılmamıştır. Tüm fiyatlar ve detaylar güncel ve gerçektir.
-                    İletişime geçmek için "Sahibinden.com'da Gör" linklerini kullanabilirsiniz.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+
 
           {/* Sonuç Bölümü */}
           <div className="space-y-6">
@@ -747,6 +650,82 @@ export default function AIAnalysis() {
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* Gerçek İlanlar Önizleme - Analiz Sonuçlarının Altında */}
+                {realListings.length > 0 && (
+                  <Card className="border-2 border-blue-200 bg-blue-50">
+                    <CardHeader>
+                      <CardTitle className="flex items-center text-2xl text-blue-900">
+                        <ExternalLink className="w-7 h-7 mr-3 text-blue-600" />
+                        Değerleme Yapılan Güncel İlanlar ({realListings.length} adet)
+                      </CardTitle>
+                      <p className="text-blue-700">
+                        Bu değerleme, aşağıdaki gerçek Sahibinden.com ilanları kullanılarak yapılmıştır.
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {realListings.map((listing: any, index: number) => (
+                          <div key={index} className="bg-white rounded-lg p-4 border hover:border-blue-300 transition-colors">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <h4 className="font-semibold text-lg text-gray-900">{listing.title}</h4>
+                                <p className="text-gray-600 text-sm mt-1">{listing.location}</p>
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                  {listing.area && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      {listing.area}m²
+                                    </Badge>
+                                  )}
+                                  {listing.rooms && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      {listing.rooms}
+                                    </Badge>
+                                  )}
+                                  {listing.buildingAge && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      {listing.buildingAge}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-2xl font-bold text-green-600">
+                                  {formatPrice(listing.price)}
+                                </div>
+                                {listing.area && (
+                                  <div className="text-sm text-gray-500">
+                                    {formatPrice(listing.price / listing.area)}/m²
+                                  </div>
+                                )}
+                                {listing.url && (
+                                  <a
+                                    href={listing.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center mt-2 text-blue-600 hover:text-blue-800 font-medium"
+                                  >
+                                    <ExternalLink className="w-4 h-4 mr-1" />
+                                    Sahibinden.com'da Gör
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-4 p-3 bg-green-100 rounded-lg border-l-4 border-green-500">
+                        <p className="text-green-800 text-sm font-medium">
+                          ✅ Bu ilanlar şu anda Sahibinden.com'da aktif olan GERÇEK ilanlardan alınmıştır. 
+                        </p>
+                        <p className="text-green-700 text-xs mt-1">
+                          Sahte veya örnek veri kullanılmamıştır. Tüm fiyatlar ve detaylar güncel ve gerçektir.
+                          İletişime geçmek için "Sahibinden.com'da Gör" linklerini kullanabilirsiniz.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </>
             )}
 
