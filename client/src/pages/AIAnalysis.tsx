@@ -217,8 +217,13 @@ export default function AIAnalysis() {
       
       return await response.json();
     },
-    onSuccess: (data: ValuationResult) => {
+    onSuccess: (data: any) => {
       setResult(data);
+      // Response'tan gerçek ilanları al
+      if (data.realListings) {
+        setRealListings(data.realListings);
+        console.log("Gerçek ilanlar frontend'e geldi:", data.realListings.length);
+      }
       toast({
         title: "AI Değerleme Tamamlandı",
         description: "Sahibinden.com verilerinden güncel analiz yapıldı.",
