@@ -86,8 +86,80 @@ export async function analyzeRealEstateWithAI(request: PropertyAnalysisRequest):
       throw new Error('Bu kriterlere uygun güncel ilan bulunamadı. Lütfen arama kriterlerinizi genişletin.');
     }
 
-    // Gerçek verilerle analiz yap
-    const analysisPrompt = `Konya emlak piyasası için aşağıdaki GERÇEK Sahibinden.com verilerini analiz et:
+    // OpenAI API mevcutsa AI analiz, yoksa manuel analiz yap
+    try {
+      return await performAIAnalysis(request, realListings);
+    } catch (openaiError: any) {
+      if (openaiError.status === 429 || openaiError.code === 'insufficient_quota') {
+        console.log('OpenAI API kotası dolmuş, manuel analiz yapılıyor...');
+        return performManualAnalysis(request, realListings);
+      }
+      throw openaiError;
+    }
+  } catch (error) {
+    console.error("AI analiz hatası:", error);
+    throw new Error(`Emlak analizi yapılamadı: ${error instanceof Error ? error.message : 'Bilinmeyen hata'}`);
+  }
+}
+
+// Manuel analiz fonksiyonu - gerçek verilerle matematiksel hesaplama
+function performManualAnalysis(request: PropertyAnalysisRequest, realListings: ScrapedListing[]): PropertyAnalysisResult {
+  const prices = realListings.map(listing => listing.price).filter(price => price > 0);
+  const areas = realListings.map(listing => listing.area).filter(area => area > 0);
+  
+  if (prices.length === 0) {
+    throw new Error('Geçerli fiyat verisi bulunamadı');
+  }
+
+  // Temel istatistikler
+  const avgPrice = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+  
+  // M² fiyatları
+  const pricePerSqm = areas.length > 0 
+    ? areas.map((area, index) => prices[index] / area).filter(price => price > 0)
+    : [];
+  
+  const avgPricePerSqm = pricePerSqm.length > 0 
+    ? pricePerSqm.reduce((sum, price) => sum + price, 0) / pricePerSqm.length
+    : avgPrice / parseInt(request.area);
+
+  // Değerleme hesaplaması
+  const requestedArea = parseInt(request.area);
+  const estimatedValue = Math.round(avgPricePerSqm * requestedArea);
+  const minValue = Math.round(estimatedValue * 0.9);
+  const maxValue = Math.round(estimatedValue * 1.1);
+
+  return {
+    estimatedValue,
+    minValue,
+    maxValue,
+    pricePerSquareMeter: Math.round(avgPricePerSqm),
+    marketTrend: 'sabit',
+    confidence: realListings.length >= 3 ? 85 : 70,
+    factors: {
+      location: `${request.location} bölgesinde ${realListings.length} aktif ilan`,
+      condition: 'Gerçek ilanlardan hesaplandı',
+      amenities: `${request.roomCount} oda, ${request.buildingAge || 'belirtilmemiş'} yaş`,
+      marketDemand: 'Sahibinden.com verilerine dayalı'
+    },
+    comparables: realListings.slice(0, 3).map(listing => ({
+      address: listing.location,
+      price: listing.price,
+      area: listing.area,
+      rooms: listing.rooms,
+      distance: '0-2 km',
+      source: 'Sahibinden.com'
+    })),
+    dataSource: 'Sahibinden.com - Gerçek Zamanlı (Manuel Analiz)',
+    analysisDate: new Date().toISOString().split('T')[0]
+  };
+}
+
+// AI analiz fonksiyonu
+async function performAIAnalysis(request: PropertyAnalysisRequest, realListings: ScrapedListing[]): Promise<PropertyAnalysisResult> {
+  const analysisPrompt = `Konya emlak piyasası için aşağıdaki GERÇEK Sahibinden.com verilerini analiz et:
 
 Analiz Edilecek Gayrimenkul:
 - Konum: ${request.location}
