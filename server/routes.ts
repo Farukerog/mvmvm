@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { smsService } from "./smsService";
 import { insertPropertySchema, insertConsultantSchema, insertHeroImageSchema, insertHeroVideoSchema, insertContactSubmissionSchema, insertMediaGallerySchema } from "@shared/schema";
-import { analyzeRealEstateWithAI, type PropertyAnalysisRequest } from "./realEstateAnalysis";
+import { analyzeRealEstateWithAI, fetchRealSahibindenData, type PropertyAnalysisRequest } from "./realEstateAnalysis";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -436,6 +436,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting media gallery item:", error);
       res.status(400).json({ message: "Failed to delete media gallery item" });
+    }
+  });
+
+  // Gerçek Sahibinden ilanlarını getir
+  app.post('/api/fetch-real-listings', async (req, res) => {
+    try {
+      const { location, propertyType, area, roomCount } = req.body;
+      
+      if (!location || !propertyType || !area || !roomCount) {
+        return res.status(400).json({ 
+          message: "Gerekli alanlar eksik: location, propertyType, area, roomCount" 
+        });
+      }
+
+      const analysisRequest: PropertyAnalysisRequest = {
+        location,
+        propertyType,
+        area,
+        roomCount
+      };
+
+      console.log("Gerçek Sahibinden ilanları çekiliyor:", analysisRequest);
+      
+      const realListings = await fetchRealSahibindenData(analysisRequest);
+      
+      console.log("Gerçek ilanlar alındı:", realListings.length, "adet");
+      
+      res.json({ listings: realListings });
+    } catch (error) {
+      console.error('Sahibinden veri çekme hatası:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : 'Güncel veriler alınamadı' 
+      });
     }
   });
 

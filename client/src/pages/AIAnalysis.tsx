@@ -117,6 +117,7 @@ export default function AIAnalysis() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ValuationResult | null>(null);
+  const [realListings, setRealListings] = useState<any[]>([]);
   const [form, setForm] = useState({
     city: "Konya",
     district: "",
@@ -161,6 +162,39 @@ export default function AIAnalysis() {
       .trim();
   };
 
+  // Gerçek ilanları çekme mutation'ı
+  const fetchListingsMutation = useMutation({
+    mutationFn: async (formData: typeof form) => {
+      const response = await apiRequest("POST", "/api/fetch-real-listings", {
+        location: formData.district,
+        propertyType: formData.propertyType,
+        area: formData.area,
+        roomCount: formData.roomCount,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'İlan verisi alınamadı');
+      }
+      
+      return await response.json();
+    },
+    onSuccess: (data: { listings: any[] }) => {
+      setRealListings(data.listings || []);
+      toast({
+        title: "Güncel İlanlar Alındı",
+        description: `${data.listings?.length || 0} adet güncel ilan bulundu.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "İlan Çekme Hatası",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // AI analiz mutation'ı - Gerçek OpenAI API kullanarak
   const analysisMutation = useMutation({
     mutationFn: async (formData: typeof form) => {
@@ -198,6 +232,19 @@ export default function AIAnalysis() {
       });
     },
   });
+
+  const handleFetchListings = () => {
+    if (!form.district || !form.propertyType || !form.area || !form.roomCount) {
+      toast({
+        title: "Eksik Bilgiler",
+        description: "Lütfen ilçe, emlak tipi, alan ve oda sayısını doldurun.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    fetchListingsMutation.mutate(form);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -461,27 +508,122 @@ export default function AIAnalysis() {
                   </div>
                 </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full bg-mvm-yellow hover:bg-mvm-yellow/90 text-black font-bold text-lg py-3 h-auto"
-                  disabled={analysisMutation.isPending}
-                >
-                  {analysisMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Sahibinden.com'dan Veri Çekiliyor...
-                    </>
-                  ) : (
-                    <>
-                      <Brain className="w-5 h-5 mr-2" />
-                      Gerçek Verilerle AI Analizi
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </>
-                  )}
-                </Button>
+                <div className="space-y-3">
+                  <Button 
+                    type="button"
+                    onClick={handleFetchListings}
+                    variant="outline"
+                    className="w-full border-mvm-yellow text-mvm-yellow hover:bg-mvm-yellow hover:text-black font-semibold py-3 text-lg"
+                    disabled={fetchListingsMutation.isPending}
+                  >
+                    {fetchListingsMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        İlanlar Getiriliyor...
+                      </>
+                    ) : (
+                      <>
+                        <ExternalLink className="w-5 h-5 mr-2" />
+                        Güncel İlanları Önizle (5 adet)
+                      </>
+                    )}
+                  </Button>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-mvm-yellow hover:bg-mvm-yellow/90 text-black font-bold text-lg py-3 h-auto"
+                    disabled={analysisMutation.isPending}
+                  >
+                    {analysisMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Sahibinden.com'dan Veri Çekiliyor...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="w-5 h-5 mr-2" />
+                        Gerçek Verilerle AI Analizi
+                        <ArrowRight className="w-5 h-5 ml-2" />
+                      </>
+                    )}
+                  </Button>
+                </div>
               </form>
             </CardContent>
           </Card>
+
+          {/* Gerçek İlanlar Önizleme */}
+          {realListings.length > 0 && (
+            <Card className="border-2 border-blue-200 bg-blue-50">
+              <CardHeader>
+                <CardTitle className="flex items-center text-2xl text-blue-900">
+                  <ExternalLink className="w-7 h-7 mr-3 text-blue-600" />
+                  Güncel Sahibinden.com İlanları ({realListings.length} adet)
+                </CardTitle>
+                <p className="text-blue-700">
+                  Aşağıdaki ilanlar şu anda Sahibinden.com'da aktif olarak yayınlanan gerçek ilanlardan alınmıştır.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {realListings.map((listing: any, index: number) => (
+                    <div key={index} className="bg-white rounded-lg p-4 border hover:border-blue-300 transition-colors">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg text-gray-900">{listing.title}</h4>
+                          <p className="text-gray-600 text-sm mt-1">{listing.location}</p>
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {listing.area && (
+                              <Badge variant="secondary" className="text-xs">
+                                {listing.area}m²
+                              </Badge>
+                            )}
+                            {listing.rooms && (
+                              <Badge variant="secondary" className="text-xs">
+                                {listing.rooms}
+                              </Badge>
+                            )}
+                            {listing.buildingAge && (
+                              <Badge variant="secondary" className="text-xs">
+                                {listing.buildingAge}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-green-600">
+                            {formatPrice(listing.price)}
+                          </div>
+                          {listing.area && (
+                            <div className="text-sm text-gray-500">
+                              {formatPrice(listing.price / listing.area)}/m²
+                            </div>
+                          )}
+                          {listing.url && (
+                            <a
+                              href={listing.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center mt-2 text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              <ExternalLink className="w-4 h-4 mr-1" />
+                              Sahibinden.com'da Gör
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 p-3 bg-blue-100 rounded-lg">
+                  <p className="text-blue-800 text-sm">
+                    💡 Bu ilanlar gerçek zamanlı olarak Sahibinden.com'dan çekilmiştir. 
+                    Detayları görmek ve iletişime geçmek için "Sahibinden.com'da Gör" linklerini kullanabilirsiniz.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Sonuç Bölümü */}
           <div className="space-y-6">

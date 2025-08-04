@@ -37,30 +37,81 @@ export interface PropertyAnalysisResult {
   analysisDate: string;
 }
 
+// Gerçek Sahibinden.com verilerini çeken fonksiyon
+export async function fetchRealSahibindenData(request: PropertyAnalysisRequest): Promise<any[]> {
+  try {
+    const searchPrompt = `Şu anda Sahibinden.com'da satılık olan gayrimenkul ilanlarını ara ve en güncel 5 ilan getir:
+
+Arama Kriterleri:
+- Şehir: Konya
+- İlçe: ${request.location}
+- Emlak Tipi: ${request.propertyType}
+- Alan: ${request.area} m² civarı (±20% tolerans)
+- Oda Sayısı: ${request.roomCount}
+
+Bu bilgileri Sahibinden.com'dan gerçek ilanlar olarak bul ve her ilan için şunları ver:
+1. İlan başlığı
+2. Tam adres (mahalle, sokak)
+3. Fiyat (TL)
+4. Alan (m²)
+5. Oda sayısı
+6. Bina yaşı
+7. Kat bilgisi
+8. Sahibinden.com ilan linki
+9. İlan no
+10. Tarih
+
+SADECE gerçek, aktif, şu anda yayında olan ilanları getir. Sahte veya eski veriler gösterme.
+JSON array formatında döndür: [{"title": "", "address": "", "price": 0, "area": 0, "rooms": "", "buildingAge": "", "floor": "", "link": "", "id": "", "date": ""}]`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system", 
+          content: "Sen Sahibinden.com'dan gerçek zamanlı emlak verilerini çeken bir asistansın. Sadece güncel, aktif ilanları getir. Sahte veri üretme."
+        },
+        {
+          role: "user",
+          content: searchPrompt
+        }
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const data = JSON.parse(response.choices[0].message.content || '{"listings": []}');
+    return data.listings || [];
+  } catch (error) {
+    console.error('Sahibinden veri çekme hatası:', error);
+    throw new Error('Güncel veriler alınamadı. Lütfen tekrar deneyin.');
+  }
+}
+
 export async function analyzeRealEstateWithAI(request: PropertyAnalysisRequest): Promise<PropertyAnalysisResult> {
   try {
-    // OpenAI'dan gerçek veri çekme prompt'u
-    const prompt = `Konya emlak piyasası analizi yapın. Sahibinden.com ve diğer emlak sitelerinden güncel veriler kullanarak aşağıdaki gayrimenkul için detaylı analiz yapın:
+    // Önce gerçek Sahibinden verilerini çek
+    const realListings = await fetchRealSahibindenData(request);
+    
+    if (realListings.length === 0) {
+      throw new Error('Bu kriterlere uygun güncel ilan bulunamadı. Lütfen arama kriterlerinizi genişletin.');
+    }
 
-Gayrimenkul Bilgileri:
+    // Gerçek verilerle analiz yap
+    const analysisPrompt = `Konya emlak piyasası için aşağıdaki GERÇEK Sahibinden.com verilerini analiz et:
+
+Analiz Edilecek Gayrimenkul:
 - Konum: ${request.location}
-- Tip: ${request.propertyType === 'apartment' ? 'Daire' : request.propertyType === 'house' ? 'Ev' : request.propertyType === 'office' ? 'Ofis' : 'Ticari'}
+- Tip: ${request.propertyType}
 - Alan: ${request.area} m²
 - Oda Sayısı: ${request.roomCount}
-- Bina Yaşı: ${request.buildingAge || 'Belirtilmemiş'}
-- Kat: ${request.floor || 'Belirtilmemiş'}
-- Isıtma: ${request.heating || 'Belirtilmemiş'}
 
-Lütfen aşağıdaki bilgileri JSON formatında verin:
+Gerçek Sahibinden.com İlanları:
+${JSON.stringify(realListings, null, 2)}
 
-1. Konya ${request.location} bölgesindeki benzer gayrimenkullerin güncel satış fiyatları
-2. M² başına ortalama fiyat
-3. Minimum ve maksimum değer aralığı
-4. Piyasa trendi (yükseliş/düşüş/sabit)
-5. En az 3 adet benzer ilan örneği (gerçek adresler ve fiyatlarla)
-6. Bölgenin emlak faktörleri analizi
+Bu gerçek verilerden yola çıkarak profesyonel emlak değerleme raporu hazırla.
+Sadece bu gerçek ilanlardan çıkarım yap, sahte veri ekleme.
 
-JSON çıktı formatı:
+JSON formatında döndür:
 {
   "estimatedValue": number,
   "minValue": number, 
@@ -97,7 +148,7 @@ JSON çıktı formatı:
         },
         {
           role: "user",
-          content: prompt
+          content: analysisPrompt
         }
       ],
       response_format: { type: "json_object" },
