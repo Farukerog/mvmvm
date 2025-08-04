@@ -16,6 +16,7 @@ import Vizyon from "@/pages/vizyonumuz";
 import Hizmet from "@/pages/hizmetlerimiz";
 import Media from "@/pages/Media";
 import AIAnalysis from "@/pages/AIAnalysis";
+import About from "@/pages/About";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/vizyonumuz" component={Vizyon} />
       <Route path="/hizmetlerimiz" component={Hizmet} />
       <Route path="/medya" component={Media} />
+      <Route path="/hakkimizda" component={About} />
       <Route component={NotFound} />
     </Switch>
   );
