@@ -863,10 +863,9 @@ export default function AIAnalysis() {
               
               <Button 
                 onClick={() => window.location.href = '/iletisim'}
-                variant="outline"
-                className="text-mvm-yellow border-2 border-mvm-yellow hover:bg-mvm-yellow hover:text-black font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px]"
+                className="bg-mvm-yellow text-black hover:bg-mvm-yellow/90 hover:text-black font-bold text-lg px-10 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 min-w-[200px] border-2 border-mvm-yellow"
               >
-                <Mail className="w-6 h-6" />
+                <Mail className="w-6 h-6 text-black" />
                 İletişim Formu
               </Button>
             </div>
