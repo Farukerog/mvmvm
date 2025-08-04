@@ -763,10 +763,10 @@ export default function PropertyDetail() {
             <div className="w-full lg:w-[220px] flex-shrink-0 flex flex-col justify-between h-full space-y-2 mt-2 lg:mt-0">
               {/* Danışman Kartı */}
               <div
-                className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg" : "relative"}`}
+                className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "fixed top-20 right-4 z-30 w-[200px] shadow-2xl rounded-lg" : "relative sticky top-4"}`}
               >
                 <Card
-                  className={`bg-white ${isScrolled && window.innerWidth >= 1024 ? "shadow-2xl border border-gray-300 rounded-lg backdrop-blur-sm bg-white/95" : "shadow-md"}`}
+                  className={`bg-white ${isScrolled && window.innerWidth >= 1024 ? "shadow-2xl border border-gray-300 rounded-lg backdrop-blur-sm bg-white/95" : "shadow-lg border border-gray-200"}`}
                 >
                   <CardContent className={`p-3 ${isScrolled && window.innerWidth >= 1024 ? "p-2" : ""}`}>
                     {consultant ? (
@@ -809,7 +809,7 @@ export default function PropertyDetail() {
 
                           {/* İletişim Butonları */}
                           <div
-                            className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "flex gap-1 justify-center" : "space-y-1"}`}
+                            className={`transition-all duration-300 ${isScrolled && window.innerWidth >= 1024 ? "flex gap-1 justify-center flex-wrap" : "space-y-1"}`}
                           >
                             {consultant.phone && (
                               <a
@@ -902,7 +902,7 @@ export default function PropertyDetail() {
 
                           {/* İletişim Butonları */}
                           <div
-                            className={`transition-all duration-300 ${isScrolled ? "flex gap-1 justify-center" : "space-y-2"}`}
+                            className={`transition-all duration-300 ${isScrolled ? "flex gap-1 justify-center flex-wrap" : "space-y-2"}`}
                           >
                             <a
                               href="tel:+904448663"
