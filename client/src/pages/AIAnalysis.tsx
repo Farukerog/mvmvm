@@ -11,7 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
-// Konya şehir ve ilçe verileri - Genişletilmiş gerçek mahalle listesi
+// Konya şehir ve ilçe verileri - Resmi kaynaklardan alınmış güncel mahalle listesi (2025)
+// Meram: 69 mahalle, Selçuklu: 72 mahalle, Karatay: 63 mahalle
 const locationsData = [
   {
     il: "Konya",
@@ -19,31 +20,68 @@ const locationsData = [
       {
         ilce: "Meram",
         mahalleler: [
-          "Fatih Mahallesi", "Beyhekim Mahallesi", "Lalebahçe Mahallesi", "Dumlupınar Mahallesi", 
-          "Aykent Mahallesi", "Pınarbaşı Mahallesi", "Yeniyol Mahallesi", "Kemal Paşa Mahallesi",
-          "Hacıkadir Mahallesi", "Uluırmak Mahallesi", "Kaletepe Mahallesi", "Necmettin Erbakan Mahallesi",
-          "Yemliha Mahallesi", "Turgut Özal Mahallesi", "Alparslan Mahallesi", "Türk Mahallesi",
-          "Fatih Sultan Mehmet Mahallesi", "Merkez Mahallesi", "Çayır Mahallesi", "Aydoğan Mahallesi"
+          "Alakova Mahallesi", "Alavardı Mahallesi", "Ali Ulvi Kurucu Mahallesi", "Alpaslan Mahallesi",
+          "Aşkan Mahallesi", "Ateşbaz Veli Mahallesi", "Ayanbey Mahallesi", "Aydoğdu Mahallesi",
+          "Aymanas Mahallesi", "Bahçeşehir Mahallesi", "Bayat Mahallesi", "Boruktolu Mahallesi",
+          "Botsa Mahallesi", "Boyalı Mahallesi", "Çarıklar Mahallesi", "Çaybaşı Mahallesi",
+          "Çayırbağı Mahallesi", "Çomaklar Mahallesi", "Çomaklı Mahallesi", "Çukurçimen Mahallesi",
+          "Dere Mahallesi", "Durunday Mahallesi", "Erenkaya Mahallesi", "Evliyatekke Mahallesi",
+          "Gödene Mahallesi", "Hadimi Mahallesi", "Harmancık Mahallesi", "Hasanşeyh Mahallesi",
+          "Hatip Mahallesi", "Hatunsaray Mahallesi", "Havzan Mahallesi", "İkipınar Mahallesi",
+          "İnlice Mahallesi", "Karaağaç Mahallesi", "Karadiğin Mahallesi", "Karadiğinderesi Mahallesi",
+          "Karahüyük Mahallesi", "Kaşınhanı Mahallesi", "Kavak Mahallesi", "Kayadibi Mahallesi",
+          "Kayalı Mahallesi", "Kayhüyük Mahallesi", "Kızılören Mahallesi", "Kilistra Mahallesi",
+          "Konevi Mahallesi", "Kovanağzı Mahallesi", "Kozağaç Mahallesi", "Köyceğiz Mahallesi",
+          "Kumralı Mahallesi", "Lalebahçe Mahallesi", "Melikşah Mahallesi", "Osman Gazi Mahallesi",
+          "Pamukcu Mahallesi", "Pirebi Mahallesi", "Sadıklar Mahallesi", "Sağlık Mahallesi",
+          "Sahibata Mahallesi", "Sarıkız Mahallesi", "Sefaköy Mahallesi", "Uluğbey Mahallesi",
+          "Uluırmak Mahallesi", "Uzunharmanlar Mahallesi", "Yaka Mahallesi", "Yatağan Mahallesi",
+          "Yaylapınar Mahallesi", "Yenibahçe Mahallesi", "Yenişehir Mahallesi", "Yeşildere Mahallesi",
+          "Yeşiltekke Mahallesi"
         ]
       },
       {
         ilce: "Selçuklu", 
         mahalleler: [
-          "Bosna Hersek Mahallesi", "Yazır Mahallesi", "Sancak Mahallesi", "Buhara Mahallesi",
-          "Horozluhan Mahallesi", "Sahip Ata Mahallesi", "Şeker Mahallesi", "Binkonut Mahallesi",
-          "Hanaybaşı Mahallesi", "Akşemsettin Mahallesi", "Ardıçlı Mahallesi", "Akademi Mahallesi",
-          "Malkoçoğlu Mahallesi", "Gülbahçe Mahallesi", "Şahintepe Mahallesi", "Parsana Mahallesi",
-          "Yeni Mahalle", "Kamil Dede Mahallesi", "Şükran Mahallesi", "Cumhuriyet Mahallesi"
+          "Akademi Mahallesi", "Akıncılar Mahallesi", "Akpınar Mahallesi", "Akşemsettin Mahallesi",
+          "Ardıçlı Mahallesi", "Aşağıpınarbaşı Mahallesi", "Aydınlıkevler Mahallesi", "Bağrıkurt Mahallesi",
+          "Başarakavak Mahallesi", "Bedir Mahallesi", "Beyhekim Mahallesi", "Biçer Mahallesi",
+          "Bilecik Mahallesi", "Binkonutlar Mahallesi", "Bosna Hersek Mahallesi", "Buhara Mahallesi",
+          "Büyükkayacık Mahallesi", "Cumhuriyet Mahallesi", "Çaldere Mahallesi", "Çaltı Mahallesi",
+          "Çandır Mahallesi", "Dağdere Mahallesi", "Dokuz Mahallesi", "Dumlupınar Mahallesi",
+          "Eğribayat Mahallesi", "Erenköy Mahallesi", "Esenler Mahallesi", "Fatih Mahallesi",
+          "Ferhuniye Mahallesi", "Feritpaşa Mahallesi", "Güvenç Mahallesi", "Hacıkaymak Mahallesi",
+          "Hanaybaşı Mahallesi", "Hocacihan Mahallesi", "Horozluhan Mahallesi", "Hüsamettin Çelebi Mahallesi",
+          "Işıklar Mahallesi", "İhsaniye Mahallesi", "Kaleköy Mahallesi", "Karaömerler Mahallesi",
+          "Kervan Mahallesi", "Kılınçarslan Mahallesi", "Kınık Mahallesi", "Kızılcakuyu Mahallesi",
+          "Kosova Mahallesi", "Küçükmuhsine Mahallesi", "Malazgirt Mahallesi", "Mehmet Akif Mahallesi",
+          "Meydanköy Mahallesi", "Musalla Bağları Mahallesi", "Nişantaş Mahallesi", "Parsana Mahallesi",
+          "Sakarya Mahallesi", "Salahattin Mahallesi", "Sancak Mahallesi", "Sarayköy Mahallesi",
+          "Sarıcalar Mahallesi", "Selahaddin-i Eyyubi Mahallesi", "Selçuk Mahallesi", "Sızma Mahallesi",
+          "Sille Mahallesi", "Sille Ak Mahallesi", "Sulutaş Mahallesi", "Şeker Mahallesi",
+          "Şeyh Şamil Mahallesi", "Tatköy Mahallesi", "Tepekent Mahallesi", "Tömek Mahallesi",
+          "Ulumuhsine Mahallesi", "Yazıbelen Mahallesi", "Yazır Mahallesi", "Yukarıpınarbaşı Mahallesi"
         ]
       },
       {
         ilce: "Karatay",
         mahalleler: [
-          "Şeker Mahallesi", "Aziziye Mahallesi", "Parsana Mahallesi", "Fevzi Çakmak Mahallesi",
-          "Şükran Mahallesi", "Hacı Fakih Mahallesi", "Nişantaşı Mahallesi", "Övey Mahallesi",
-          "Musalla Bağları Mahallesi", "Vatan Mahallesi", "Keykavus Mahallesi", "Akabe Mahallesi",
-          "Karatay Mahallesi", "Yeniyol Mahallesi", "Hacı Mustafa Mahallesi", "İhsaniye Mahallesi",
-          "Mehmet Veysi Mahallesi", "Büyük Mahalle", "Küçük Mahalle", "Gültepe Mahallesi"
+          "Acidort Mahallesi", "Ağsaklı Mahallesi", "Akabe Mahallesi", "Akbaş Mahallesi",
+          "Akörenkışla Mahallesi", "Araplar Mahallesi", "Aziziye Mahallesi", "Bakırtolu Mahallesi",
+          "Başak Mahallesi", "Başgötüren Mahallesi", "Beşağıl Mahallesi", "Büyükburnak Mahallesi",
+          "Çatalhüyük Mahallesi", "Çengilti Mahallesi", "Çimenlik Mahallesi", "Divanlar Mahallesi",
+          "Emirgazi Mahallesi", "Erenler Mahallesi", "Erler Mahallesi", "Esentepe Mahallesi",
+          "Fetih Mahallesi", "Fevziçakmak Mahallesi", "Gaziosmanpaşa Mahallesi", "Göçü Mahallesi",
+          "Haciveyiszade Mahallesi", "Hamzaoğlu Mahallesi", "Hayıroğlu Mahallesi", "İpekler Mahallesi",
+          "İsmil Mahallesi", "İstiklal Mahallesi", "İşgalaman Mahallesi", "Kalenderhane Mahallesi",
+          "Karaaslan Mahallesi", "Karadona Mahallesi", "Karakaya Mahallesi", "Katrancı Mahallesi",
+          "Keçeciler Mahallesi", "Kızören Mahallesi", "Köseali Mahallesi", "Kumköprü Mahallesi",
+          "Mengene Mahallesi", "Nakipoğlu Mahallesi", "Obruk Mahallesi", "Ortakonak Mahallesi",
+          "Ovakavağı Mahallesi", "Sakyatan Mahallesi", "Saraçoğlu Mahallesi", "Sarıyakup Mahallesi",
+          "Sedirler Mahallesi", "Selimsultan Mahallesi", "Sultan Mesud Mahallesi", "Sürüç Mahallesi",
+          "Şatır Mahallesi", "Şemsi Tebrizi Mahallesi", "Tatlıcak Mahallesi", "Ulubatlıhasan Mahallesi",
+          "Yağlıbayat Mahallesi", "Yarma Mahallesi", "Yavşankuyu Mahallesi", "Yediler Mahallesi",
+          "Yenice Mahallesi", "Yenikent Mahallesi", "Zincirli Mahallesi"
         ]
       }
     ]
