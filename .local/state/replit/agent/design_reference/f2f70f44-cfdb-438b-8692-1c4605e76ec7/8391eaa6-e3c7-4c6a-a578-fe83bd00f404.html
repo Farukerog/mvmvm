@@ -1,0 +1,950 @@
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVM Gayrimenkul - Konya'da Emlak Sektörünün Öncü Firması</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'mvm-gold': '#FFD700',
+                        'mvm-orange': '#FFA500',
+                        'mvm-black': '#000000',
+                        'mvm-dark': '#1E1E1E',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-inter bg-mvm-black text-white">
+
+    <!-- @COMPONENT: Navigation [Fixed header with logo and menu items] -->
+    <nav class="fixed top-0 w-full bg-mvm-black bg-opacity-95 backdrop-blur-sm z-50 border-b border-mvm-gold">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="bg-mvm-gold text-mvm-black px-3 py-1 rounded font-bold text-lg">
+                        MVM
+                    </div>
+                    <span class="ml-2 text-sm text-gray-300">mvmgayrimenkul.com</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-mvm-gold hover:text-white transition-colors">ANA SAYFA</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">KURUMSAL</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">HİZMETLERİMİZ</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">İLANLAR</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">EKİBİMİZ</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">MEDYA</a>
+                    <a href="#" class="text-white hover:text-mvm-gold transition-colors">İLETİŞİM</a>
+                </div>
+
+                <!-- Admin Login Button -->
+                <div class="hidden md:flex">
+                    <button onclick="openAdminModal()" class="bg-mvm-gold text-mvm-black px-4 py-2 rounded hover:bg-yellow-600 transition-colors font-medium">
+                        <i class="fas fa-user-shield mr-2"></i>Admin
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-mvm-black border-t border-mvm-gold">
+            <div class="px-4 py-2 space-y-2">
+                <a href="#" class="block text-mvm-gold py-2">ANA SAYFA</a>
+                <a href="#" class="block text-white py-2">KURUMSAL</a>
+                <a href="#" class="block text-white py-2">HİZMETLERİMİZ</a>
+                <a href="#" class="block text-white py-2">İLANLAR</a>
+                <a href="#" class="block text-white py-2">EKİBİMİZ</a>
+                <a href="#" class="block text-white py-2">MEDYA</a>
+                <a href="#" class="block text-white py-2">İLETİŞİM</a>
+                <button onclick="openAdminModal()" class="w-full bg-mvm-gold text-mvm-black px-4 py-2 rounded mt-2">
+                    Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- @COMPONENT: Hero Section [Main header with aerial view and headline] -->
+    <section class="relative min-h-screen flex items-center justify-center">
+        <!-- Aerial view of residential buildings in Konya with modern apartment complexes -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=2000&h=1000" 
+                 alt="Konya şehir manzarası ve modern apartmanlar" 
+                 class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-60"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                <span class="text-white">Konya'da</span>
+                <span class="text-mvm-gold block">Emlak Sektörünün</span>
+                <span class="text-white">Öncü Firması</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
+                Güven, bilgi ve doğru yönlendirme gerektiren gayrimenkul sektöründe uzman kadromuzla hizmetinizdeyiz
+            </p>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Company Message [About section with video thumbnail] -->
+    <section class="py-20 bg-mvm-dark">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8">
+                        <span class="text-mvm-gold">MVM GAYRİMENKUL'DEN</span>
+                        <span class="text-white block">SİZE ÖZEL BİR MESAJ</span>
+                    </h2>
+                    
+                    <div class="space-y-6 text-gray-300">
+                        <p class="leading-relaxed">
+                            <strong class="text-white">Değerli Müşterilerimiz,</strong>
+                        </p>
+                        <p class="leading-relaxed">
+                            Tanıtım videmuzu izlediğiniz ve bize zaman ayırdığınız için teşekkür ederiz. 
+                            Sizleri daha yakından bilgilendirmek adına firmamız hakkında bazı detayları paylaşmak istiyoruz.
+                        </p>
+                        <p class="leading-relaxed">
+                            MVM Gayrimenkul, Konya merkezli olarak kurulmuş, sektörde yenilikçi ve güvenilir 
+                            hizmet anlayışıyla faaliyet gösteren bir gayrimenkul danışmanlık firmasıdır.
+                        </p>
+                        <div class="space-y-4">
+                            <h3 class="text-mvm-gold font-semibold text-lg">Hizmet Alanlarımız:</h3>
+                            <ul class="space-y-2 pl-4">
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-mvm-gold mt-1 mr-3"></i>
+                                    <span>Gayrimenkul Alım-Satım Danışmanlığı</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-mvm-gold mt-1 mr-3"></i>
+                                    <span>Kiralama Hizmetleri</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-mvm-gold mt-1 mr-3"></i>
+                                    <span>Yatırım Danışmanlığı</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check text-mvm-gold mt-1 mr-3"></i>
+                                    <span>Kurumsal Gayrimenkul Danışmanlığı</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <!-- Company promotional video/office image -->
+                    <div class="relative rounded-lg overflow-hidden shadow-2xl">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                             alt="MVM Gayrimenkul ofis ve ekip tanıtım görseli" 
+                             class="w-full h-80 object-cover">
+                        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                            <button class="bg-mvm-gold bg-opacity-90 text-mvm-black p-4 rounded-full hover:bg-opacity-100 transition-all transform hover:scale-110">
+                                <i class="fas fa-play text-2xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <p class="text-mvm-gold font-semibold">MVM GAYRİMENKUL</p>
+                        <p class="text-gray-400">TANITIM FİLMİ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Company Message -->
+
+    <!-- @COMPONENT: Property Listings [Property cards display] -->
+    <section class="py-20 bg-mvm-black">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">
+                <span class="text-mvm-gold">İLANLARIMIZ</span>
+            </h2>
+
+            <!-- @MAP: properties.map(property => ( -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Property Card 1 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- Modern apartment building in Konya residential area -->
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da satılık modern daire" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-green-600 text-white px-3 py-1 rounded text-sm font-semibold">SATILIK</span>
+                            <span class="text-mvm-gold font-bold text-xl" data-bind="property.price">₺ 850.000</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2" data-bind="property.title">3+1 Lüks Daire</h3>
+                        <p class="text-gray-400 mb-4" data-bind="property.location">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Selçuklu, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-bed text-mvm-gold"></i>
+                                <p data-bind="property.bedrooms">3</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-bath text-mvm-gold"></i>
+                                <p data-bind="property.bathrooms">2</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-ruler-combined text-mvm-gold"></i>
+                                <p data-bind="property.area">120 m²</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Property Card 2 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- Luxury villa with garden in Konya suburbs -->
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da satılık müstakil villa" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-green-600 text-white px-3 py-1 rounded text-sm font-semibold">SATILIK</span>
+                            <span class="text-mvm-gold font-bold text-xl">₺ 1.250.000</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">Müstakil Villa</h3>
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Meram, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-bed text-mvm-gold"></i>
+                                <p>4</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-bath text-mvm-gold"></i>
+                                <p>3</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-ruler-combined text-mvm-gold"></i>
+                                <p>200 m²</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Property Card 3 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- Commercial office space in Konya city center -->
+                    <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da kiralık ticari alan" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold">KİRALIK</span>
+                            <span class="text-mvm-gold font-bold text-xl">₺ 8.500 /ay</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">Ticari Alan</h3>
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Karatay, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-store text-mvm-gold"></i>
+                                <p>Ofis</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-parking text-mvm-gold"></i>
+                                <p>Park</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-ruler-combined text-mvm-gold"></i>
+                                <p>150 m²</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Property Card 4 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- New development project apartments in Konya -->
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da yeni proje daireler" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-purple-600 text-white px-3 py-1 rounded text-sm font-semibold">PROJE</span>
+                            <span class="text-mvm-gold font-bold text-xl">₺ 650.000</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">Yeni Proje 2+1</h3>
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Selçuklu, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-bed text-mvm-gold"></i>
+                                <p>2</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-bath text-mvm-gold"></i>
+                                <p>1</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-ruler-combined text-mvm-gold"></i>
+                                <p>95 m²</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Property Card 5 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- Land plot for development in Konya outskirts -->
+                    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da satılık arsa" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-green-600 text-white px-3 py-1 rounded text-sm font-semibold">SATILIK</span>
+                            <span class="text-mvm-gold font-bold text-xl">₺ 450.000</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">İmarlı Arsa</h3>
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Beyşehir Yolu, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-expand-arrows-alt text-mvm-gold"></i>
+                                <p>500 m²</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-hammer text-mvm-gold"></i>
+                                <p>İmarlı</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-road text-mvm-gold"></i>
+                                <p>Asfalt</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Property Card 6 -->
+                <div class="bg-mvm-dark rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow">
+                    <!-- Rental apartment with balcony in Konya center -->
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Konya'da kiralık daire balkonlu" 
+                         class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold">KİRALIK</span>
+                            <span class="text-mvm-gold font-bold text-xl">₺ 4.200 /ay</span>
+                        </div>
+                        <h3 class="text-white font-semibold text-lg mb-2">2+1 Balkonlu Daire</h3>
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-map-marker-alt mr-2"></i>Meram, Konya
+                        </p>
+                        <div class="grid grid-cols-3 gap-4 text-sm text-gray-300 mb-4">
+                            <div class="text-center">
+                                <i class="fas fa-bed text-mvm-gold"></i>
+                                <p>2</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-bath text-mvm-gold"></i>
+                                <p>1</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-ruler-combined text-mvm-gold"></i>
+                                <p>85 m²</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-mvm-gold text-mvm-black py-2 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Detayları Gör
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <div class="text-center mt-12">
+                <button class="bg-mvm-gold text-mvm-black px-8 py-3 rounded-lg font-semibold hover:bg-yellow-600 transition-colors">
+                    Tüm İlanları Görüntüle
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Property Listings -->
+
+    <!-- @COMPONENT: Contact Footer [Contact information and footer] -->
+    <footer class="bg-mvm-dark py-20">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8">
+                        <span class="text-white">BİZİMLE</span>
+                        <span class="text-mvm-gold block">İLETİŞİME GEÇİN</span>
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-map-marker-alt text-mvm-gold text-xl mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-white mb-1">Konum</h3>
+                                <p class="text-gray-300">Bedir, Amir Sk. No: 13/B, 42080 Selçuklu/Konya</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-phone text-mvm-gold text-xl mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-white mb-1">İletişim</h3>
+                                <p class="text-gray-300">444 6863</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-envelope text-mvm-gold text-xl mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-white mb-1">E-posta</h3>
+                                <p class="text-gray-300">info@mvmgayrimenkul.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-clock text-mvm-gold text-xl mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-white mb-1">Çalışma Saatleri</h3>
+                                <p class="text-gray-300">Pazartesi - Cumartesi: 09:00 - 18:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-mvm-black p-8 rounded-lg">
+                    <h3 class="text-2xl font-bold text-white mb-6">Hızlı İletişim</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <input type="text" placeholder="Adınız Soyadınız" 
+                                   class="w-full bg-mvm-dark text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <input type="tel" placeholder="Telefon Numaranız" 
+                                   class="w-full bg-mvm-dark text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <textarea placeholder="Mesajınız" rows="4" 
+                                      class="w-full bg-mvm-dark text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-mvm-gold text-mvm-black py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            Mesaj Gönder
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-12 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-mvm-gold text-mvm-black px-3 py-1 rounded font-bold text-lg mr-3">
+                            MVM
+                        </div>
+                        <span class="text-gray-400">© 2024 MVM Gayrimenkul. Tüm hakları saklıdır.</span>
+                    </div>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-mvm-gold transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-mvm-gold transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-mvm-gold transition-colors">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Contact Footer -->
+
+    <!-- @COMPONENT: Admin Modal [Two-factor authentication login] -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-mvm-dark rounded-lg p-8 max-w-md w-full">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Admin Giriş</h2>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- @STATE: loginStep = 'credentials' | 'twoFactor' | 'dashboard' -->
+            <div id="loginStep1">
+                <form id="adminLoginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-white mb-2">Kullanıcı Adı</label>
+                        <input type="text" id="adminUsername" required 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-white mb-2">Şifre</label>
+                        <input type="password" id="adminPassword" required 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-mvm-gold text-mvm-black py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                        Giriş Yap
+                    </button>
+                </form>
+            </div>
+
+            <div id="loginStep2" class="hidden">
+                <div class="text-center mb-6">
+                    <i class="fas fa-mobile-alt text-mvm-gold text-4xl mb-4"></i>
+                    <p class="text-white">Telefonunuza gönderilen 6 haneli kodu giriniz</p>
+                </div>
+                <form id="twoFactorForm" class="space-y-4">
+                    <div>
+                        <input type="text" id="twoFactorCode" placeholder="6 haneli kod" maxlength="6" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none text-center text-2xl tracking-widest">
+                    </div>
+                    <button type="submit" class="w-full bg-mvm-gold text-mvm-black py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                        Doğrula
+                    </button>
+                    <button type="button" onclick="resendCode()" class="w-full text-mvm-gold hover:text-white transition-colors">
+                        Kodu Tekrar Gönder
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Admin Modal -->
+
+    <!-- @COMPONENT: Admin Dashboard [Property and consultant management] -->
+    <div id="adminDashboard" class="fixed inset-0 bg-mvm-black z-50 hidden overflow-y-auto">
+        <div class="min-h-screen">
+            <!-- Admin Header -->
+            <div class="bg-mvm-dark border-b border-mvm-gold">
+                <div class="container mx-auto px-4">
+                    <div class="flex items-center justify-between h-16">
+                        <div class="flex items-center">
+                            <div class="bg-mvm-gold text-mvm-black px-3 py-1 rounded font-bold text-lg mr-3">
+                                MVM
+                            </div>
+                            <span class="text-white font-semibold">Admin Panel</span>
+                        </div>
+                        <button onclick="logoutAdmin()" class="text-white hover:text-mvm-gold transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Çıkış Yap
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Navigation -->
+            <div class="bg-mvm-dark border-b border-gray-700">
+                <div class="container mx-auto px-4">
+                    <div class="flex space-x-8">
+                        <button onclick="showAdminSection('properties')" class="admin-nav-btn active py-4 px-2 text-mvm-gold border-b-2 border-mvm-gold">
+                            İlan Yönetimi
+                        </button>
+                        <button onclick="showAdminSection('consultants')" class="admin-nav-btn py-4 px-2 text-white hover:text-mvm-gold transition-colors">
+                            Danışman Yönetimi
+                        </button>
+                        <button onclick="showAdminSection('messages')" class="admin-nav-btn py-4 px-2 text-white hover:text-mvm-gold transition-colors">
+                            Mesajlar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Content -->
+            <div class="container mx-auto px-4 py-8">
+                <!-- Property Management Section -->
+                <div id="adminProperties" class="admin-section">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold text-white">İlan Yönetimi</h2>
+                        <button onclick="openPropertyModal()" class="bg-mvm-gold text-mvm-black px-6 py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Yeni İlan Ekle
+                        </button>
+                    </div>
+
+                    <!-- Property List -->
+                    <div class="bg-mvm-dark rounded-lg overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-800">
+                                <tr>
+                                    <th class="text-left p-4 text-white">Görsel</th>
+                                    <th class="text-left p-4 text-white">Başlık</th>
+                                    <th class="text-left p-4 text-white">Konum</th>
+                                    <th class="text-left p-4 text-white">Fiyat</th>
+                                    <th class="text-left p-4 text-white">Durum</th>
+                                    <th class="text-left p-4 text-white">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-4">
+                                        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=75" 
+                                             alt="Property" class="w-16 h-12 object-cover rounded">
+                                    </td>
+                                    <td class="p-4 text-white">3+1 Lüks Daire</td>
+                                    <td class="p-4 text-gray-300">Selçuklu, Konya</td>
+                                    <td class="p-4 text-mvm-gold">₺ 850.000</td>
+                                    <td class="p-4">
+                                        <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Aktif</span>
+                                    </td>
+                                    <td class="p-4">
+                                        <button class="text-blue-400 hover:text-blue-300 mr-3">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-400 hover:text-red-300">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Additional property rows would be generated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Consultant Management Section -->
+                <div id="adminConsultants" class="admin-section hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold text-white">Danışman Yönetimi</h2>
+                        <button onclick="openConsultantModal()" class="bg-mvm-gold text-mvm-black px-6 py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Yeni Danışman Ekle
+                        </button>
+                    </div>
+
+                    <!-- Consultant List -->
+                    <div class="bg-mvm-dark rounded-lg overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-800">
+                                <tr>
+                                    <th class="text-left p-4 text-white">Fotoğraf</th>
+                                    <th class="text-left p-4 text-white">Ad Soyad</th>
+                                    <th class="text-left p-4 text-white">Telefon</th>
+                                    <th class="text-left p-4 text-white">E-posta</th>
+                                    <th class="text-left p-4 text-white">Pozisyon</th>
+                                    <th class="text-left p-4 text-white">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-700">
+                                    <td class="p-4">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                                             alt="Consultant" class="w-12 h-12 object-cover rounded-full">
+                                    </td>
+                                    <td class="p-4 text-white">Muhammed Işık</td>
+                                    <td class="p-4 text-gray-300">0532 XXX XXXX</td>
+                                    <td class="p-4 text-gray-300">muhammed@mvmgayrimenkul.com</td>
+                                    <td class="p-4 text-mvm-gold">Kurucu Ortak</td>
+                                    <td class="p-4">
+                                        <button class="text-blue-400 hover:text-blue-300 mr-3">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-400 hover:text-red-300">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Additional consultant rows would be generated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Messages Section -->
+                <div id="adminMessages" class="admin-section hidden">
+                    <h2 class="text-3xl font-bold text-white mb-8">Gelen Mesajlar</h2>
+                    
+                    <!-- Message List -->
+                    <div class="space-y-4">
+                        <div class="bg-mvm-dark p-6 rounded-lg">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-white font-semibold">Ahmet Yılmaz</h3>
+                                    <p class="text-gray-400 text-sm">05XX XXX XXXX</p>
+                                </div>
+                                <span class="text-gray-400 text-sm">2 saat önce</span>
+                            </div>
+                            <p class="text-gray-300">Selçuklu'da 3+1 daire arıyorum. Fiyat aralığım 800-900 bin TL arası. Detaylı bilgi alabilir miyim?</p>
+                            <div class="mt-4 flex space-x-3">
+                                <button class="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700">
+                                    Yanıtla
+                                </button>
+                                <button class="bg-gray-600 text-white px-4 py-2 rounded text-sm hover:bg-gray-700">
+                                    Okundu İşaretle
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Additional messages would be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Admin Dashboard -->
+
+    <!-- @COMPONENT: Property Modal [Add/Edit property form] -->
+    <div id="propertyModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-mvm-dark rounded-lg p-8 max-w-2xl w-full max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Yeni İlan Ekle</h2>
+                <button onclick="closePropertyModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form id="propertyForm" class="space-y-6">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white mb-2">İlan Türü</label>
+                        <select class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                            <option>Satılık</option>
+                            <option>Kiralık</option>
+                            <option>Proje</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-white mb-2">Emlak Türü</label>
+                        <select class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                            <option>Daire</option>
+                            <option>Villa</option>
+                            <option>Ofis</option>
+                            <option>Arsa</option>
+                            <option>Ticari</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white mb-2">Başlık</label>
+                    <input type="text" placeholder="İlan başlığı" 
+                           class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-white mb-2">Açıklama</label>
+                    <textarea rows="4" placeholder="İlan açıklaması" 
+                              class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-white mb-2">Oda Sayısı</label>
+                        <input type="number" placeholder="3" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-white mb-2">Banyo Sayısı</label>
+                        <input type="number" placeholder="2" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-white mb-2">Metrekare</label>
+                        <input type="number" placeholder="120" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white mb-2">Fiyat (TL)</label>
+                        <input type="number" placeholder="850000" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-white mb-2">Konum</label>
+                        <input type="text" placeholder="Selçuklu, Konya" 
+                               class="w-full bg-mvm-black text-white p-3 rounded border border-gray-600 focus:border-mvm-gold focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-white mb-2">Fotoğraflar</label>
+                    <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center">
+                        <i class="fas fa-cloud-upload-alt text-mvm-gold text-3xl mb-4"></i>
+                        <p class="text-gray-400 mb-2">Fotoğrafları sürükleyip bırakın veya seçin</p>
+                        <input type="file" multiple accept="image/*" class="hidden" id="propertyImages">
+                        <button type="button" onclick="document.getElementById('propertyImages').click()" 
+                                class="bg-mvm-gold text-mvm-black px-4 py-2 rounded hover:bg-yellow-600 transition-colors">
+                            Dosya Seç
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-mvm-gold text-mvm-black py-3 rounded font-semibold hover:bg-yellow-600 transition-colors">
+                        İlanı Kaydet
+                    </button>
+                    <button type="button" onclick="closePropertyModal()" class="flex-1 bg-gray-600 text-white py-3 rounded font-semibold hover:bg-gray-700 transition-colors">
+                        İptal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Property Modal -->
+
+    <script>
+        // Navigation functionality
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Admin modal functionality
+        function openAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('loginStep1').classList.remove('hidden');
+            document.getElementById('loginStep2').classList.add('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        // Admin login form handler
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // TODO: Implement actual authentication logic
+            
+            // Simulate authentication
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username && password) {
+                // Show two-factor step
+                document.getElementById('loginStep1').classList.add('hidden');
+                document.getElementById('loginStep2').classList.remove('hidden');
+            }
+        });
+
+        // Two-factor authentication form handler
+        document.getElementById('twoFactorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // TODO: Implement actual 2FA verification
+            
+            const code = document.getElementById('twoFactorCode').value;
+            
+            if (code && code.length === 6) {
+                // Close modal and show dashboard
+                closeAdminModal();
+                showAdminDashboard();
+            }
+        });
+
+        function resendCode() {
+            // TODO: Implement code resend functionality
+            alert('Yeni kod gönderildi');
+        }
+
+        // Admin dashboard functionality
+        function showAdminDashboard() {
+            document.getElementById('adminDashboard').classList.remove('hidden');
+        }
+
+        function logoutAdmin() {
+            document.getElementById('adminDashboard').classList.add('hidden');
+            // Reset forms
+            document.getElementById('adminLoginForm').reset();
+            document.getElementById('twoFactorForm').reset();
+        }
+
+        function showAdminSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-mvm-gold', 'border-b-2', 'border-mvm-gold');
+                btn.classList.add('text-white');
+            });
+            
+            event.target.classList.add('active', 'text-mvm-gold', 'border-b-2', 'border-mvm-gold');
+            event.target.classList.remove('text-white');
+        }
+
+        // Property modal functionality
+        function openPropertyModal() {
+            document.getElementById('propertyModal').classList.remove('hidden');
+        }
+
+        function closePropertyModal() {
+            document.getElementById('propertyModal').classList.add('hidden');
+        }
+
+        // Property form handler
+        document.getElementById('propertyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // TODO: Implement property save functionality
+            alert('İlan başarıyla kaydedildi!');
+            closePropertyModal();
+        });
+
+        function openConsultantModal() {
+            // TODO: Implement consultant modal
+            alert('Danışman ekleme modalı açılacak');
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            const adminModal = document.getElementById('adminModal');
+            const propertyModal = document.getElementById('propertyModal');
+            
+            if (e.target === adminModal) {
+                closeAdminModal();
+            }
+            if (e.target === propertyModal) {
+                closePropertyModal();
+            }
+        });
+    </script>
+</body>
+</html>
